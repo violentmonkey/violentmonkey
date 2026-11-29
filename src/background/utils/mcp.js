@@ -257,7 +257,6 @@ function registerTools(c) {
         id,
         message: '',
         bumpDate: true,
-        reloadTab: true,
         ...enabled != null && { config: { enabled: enabled ? 1 : 0 } },
       });
     } catch (e) {
