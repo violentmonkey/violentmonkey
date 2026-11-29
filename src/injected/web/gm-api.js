@@ -158,6 +158,17 @@ export const GM_API_CTX = {
   GM_xmlhttpRequest: GM4_ALIAS.xmlHttpRequest = function (opts) {
     return onRequestCreate(nullObjFrom(opts), this);
   },
+  /**
+   * Using the native console.log so the output has a clickable link to the caller's
+   * source, and reporting to the host for the MCP tools that read it back.
+   * Only JSON-serializable arguments reach the agent; anything else is reported as an
+   * `[unserializable: …]` placeholder.
+   * @this {GMContext}
+   */
+  GM_log(...args) {
+    safeApply(logging.log, logging, args);
+    reportLog(this, args);
+  },
 };
 
 /** Not bound to script context */
@@ -190,17 +201,6 @@ export const GM_API = {
   },
   GM_setClipboard(data, type) {
     bridge.post('SetClipboard', { data, type });
-  },
-  /**
-   * Using the native console.log so the output has a clickable link to the caller's
-   * source, and reporting to the host for the MCP tools that read it back.
-   * Only JSON-serializable arguments reach the agent; anything else is reported as an
-   * `[unserializable: …]` placeholder.
-   * @this {GMContext}
-   */
-  GM_log(...args) {
-    safeApply(logging.log, logging, args);
-    reportLog(this, args);
   },
 };
 
