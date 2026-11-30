@@ -225,7 +225,7 @@
 <script setup>
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import browser from '@/common/browser';
-import { kSortExec, VM_DOCS_INJECT_INTO, VM_DOCS_MATCHING } from '@/common/consts';
+import { kSortExec, kDiscard, VM_DOCS_INJECT_INTO, VM_DOCS_MATCHING } from '@/common/consts';
 import options from '@/common/options';
 import optionsDefaults, {
   kFiltersPopup, kPopupWidth, kUpdateEnabledScriptsOnly,
@@ -308,8 +308,10 @@ Object.assign(handlers, {
 function compareByCoord({ rect: a }, { rect: b }) {
   return a.top - b.top || a.left - b.left;
 }
-function reloadTab() {
-  return browser.tabs.reload(store.tab.id);
+async function reloadTab() {
+  const discard = store[kDiscard] && kDiscard;
+  await browser.tabs[discard || 'reload'](store.tab.id);
+  if (discard) location.reload();
 }
 function makeActiveLinks() {
   const script = extras.value;
@@ -393,6 +395,7 @@ function makeFindUrls() {
 }
 function makeReloadHint() {
   return (
+      store.failure === kDiscard ||
       store.failure === 'scripts-skipped' ||
       IS_APPLIED in store && store[IS_APPLIED] !== optionsData[IS_APPLIED] ||
       Object.values(needsReload).some(Boolean)
@@ -489,7 +492,7 @@ async function onInjectionFailureFix() {
   // TODO: promisify options.set, resolve on storage write, await it instead of makePause
   options.set('defaultInjectInto', AUTO);
   await makePause(100);
-  await browser.tabs.reload();
+  await reloadTab();
   window.close();
 }
 function onRemoveScript() {

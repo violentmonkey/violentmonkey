@@ -120,3 +120,5 @@ export const kSortExec = 'exec';
 export const kSortSize = 'size';
 export const kSortUpdate = 'update';
 export const kSortVisit = 'visit';
+
+export const kDiscard = 'discard';

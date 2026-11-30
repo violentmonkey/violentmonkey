@@ -1350,3 +1350,7 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: Visit Website
   touched: false
+vivaldiRuntimeBug:
+  message: >-
+    Please discard the tab manually or click "Reload tab" below because the tab
+    wasn't injected due to a browser bug.

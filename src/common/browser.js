@@ -2,8 +2,10 @@ let browser = !__.WEB && (__.MV3 ? chrome : global.browser);
 const kAddListener = 'addListener';
 const kRemoveListener = 'removeListener';
 const kSendMessage = 'sendMessage';
+const chromeRuntime = !__.WEB && __.MV3 && chrome.runtime;
+export const vivaldiRuntimeBug = __.INJECTED && __.MV3 && !chromeRuntime[kSendMessage];
 
-if (__.WEB) {
+if (__.WEB || vivaldiRuntimeBug) {
 // Since this also runs in a content script we'll guard against implicit global variables
 // for DOM elements with 'id' attribute which is a standard feature, more info:
 // https://github.com/mozilla/webextension-polyfill/pull/153
@@ -12,7 +14,6 @@ if (__.WEB) {
   const { bind } = setOwnProp; // any global function from safe-globals-shared.js
   const MESSAGE = 'message';
   const STACK = 'stack';
-  const runtime = chrome.runtime;
   /**
    * @param {Object} thisArg - original API group
    * @param {function} func - original API function
@@ -33,7 +34,7 @@ if (__.WEB) {
       const stackInfo = new SafeError(`callstack before invoking ${func.name || 'chrome API'}:`);
       // A single parameter `result` is fine because we don't use API that return more
       const cb = result => {
-        const runtimeErr = runtime.lastError;
+        const runtimeErr = chromeRuntime.lastError;
         const err = runtimeErr || (
           preprocessorFunc
             ? preprocessorFunc(resolve, result)
@@ -130,14 +131,14 @@ if (__.WEB) {
   if (__.MV3) {
     browser = chrome;
     let obj;
-    runtime[kSendMessage] = wrapSendMessage(runtime, runtime[kSendMessage]);
+    chromeRuntime[kSendMessage] = wrapSendMessage(chromeRuntime, chromeRuntime[kSendMessage]);
     if (__.EXT) {
       obj = chrome.tabs;
       obj[kSendMessage] = wrapSendMessage(obj, obj[kSendMessage]);
     }
-    obj = runtime.onMessage;
+    obj = chromeRuntime.onMessage;
     obj[kAddListener] = onMessageAddListener(obj, obj[kAddListener]);
-    if (__.SW && (obj = runtime.onUserScriptMessage)) {
+    if (__.SW && (obj = chromeRuntime.onUserScriptMessage)) {
       obj[kAddListener] = onMessageAddListener(obj, obj[kAddListener]);
     }
   } else {

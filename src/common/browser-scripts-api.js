@@ -17,6 +17,7 @@ export const executeScript = __.MV3
     [RUN_AT]: runAt,
   }))[0];
 
+/** @return {Promise<?string>} Nothing on success, error text otherwise */
 export const registerInjector = async (isInstall) => {
   let api;
   try {
