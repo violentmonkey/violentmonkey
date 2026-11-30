@@ -1,0 +1,1329 @@
+batchActionDisable:
+  description: Tooltip for batch disable (first click).
+  message: השבת את כל הסקריפטים
+batchActionDisableConfirm:
+  description: Tooltip for batch disable (confirm click).
+  message: אשר השבתה של כל הסקריפטים
+batchActionEnable:
+  description: Tooltip for batch enable (first click).
+  message: הפעל את כל הסקריפטים
+batchActionEnableConfirm:
+  description: Tooltip for batch enable (confirm click).
+  message: אשר הפעלה של כל הסקריפטים
+batchActionRemove:
+  description: Tooltip for batch remove (first click).
+  message: הסר את כל הסקריפטים
+batchActionRemoveConfirm:
+  description: Tooltip for batch remove (confirm click).
+  message: אשר הסרה של כל הסקריפטים
+batchActionUpdate:
+  description: Tooltip for batch update (first click).
+  message: עדכן את כל הסקריפטים
+batchActionUpdateConfirm:
+  description: Tooltip for batch update (confirm click).
+  message: אשר עדכון של כל הסקריפטים
+buttonApply:
+  description: Apply button on dialog that applies changes without closing the dialog.
+  message: החל
+buttonApprove:
+  description: Button to approve a request.
+  message: אשר
+buttonCancel:
+  description: Cancel button on dialog.
+  message: ביטול
+buttonCheckForUpdates:
+  description: Button to check a script for updates.
+  message: ''
+  touched: false
+buttonClose:
+  description: Button to close window.
+  message: סגור
+buttonConfirmInstallation:
+  description: Button to confirm installation of a script.
+  message: ''
+  touched: false
+buttonConfirmReinstallation:
+  description: Button to confirm re-installation when the script is already installed.
+  message: ''
+  touched: false
+buttonDisable:
+  description: Button to disable a script.
+  message: השבת
+buttonDisconnect:
+  description: Button to disconnect.
+  message: נתק
+buttonDownloadThemes:
+  description: Button in Violentmonkey settings for editor.
+  message: ''
+  touched: false
+buttonEdit:
+  description: Button to edit a script.
+  message: ערוך
+buttonEditClickHint:
+  description: Tooltip for the Edit button in popup.
+  message: ניתן גם ללחוץ לחיצה ימנית, Ctrl+לחיצה או לחיצה בגלגלת על שם הסקריפט.
+buttonEmptyRecycleBin:
+  description: Button to empty the recycle bin.
+  message: רוקן את סל המיחזור כעת!
+buttonEnable:
+  description: Button to enable a script.
+  message: הפעל
+buttonExportData:
+  description: Button to open the data export dialog.
+  message: ייצא לקובץ zip
+buttonFilter:
+  description: Button to show filters menu.
+  message: ''
+  touched: false
+buttonHome:
+  description: Button to open homepage.
+  message: דף הבית
+buttonImportData:
+  description: Button to choose a file for data import.
+  message: ייבא מקובץ zip
+buttonInstallFromURL:
+  description: Button to ask for URL of a user script.
+  message: התקן מכתובת URL
+buttonInstallOptions:
+  description: Button to show options of installation confirm page.
+  message: ''
+  touched: false
+buttonNew:
+  description: Button to create a new script.
+  message: חדש
+buttonNewFromFile:
+  description: Button to create a new script from a local file.
+  message: חדש מקובץ
+buttonOK:
+  description: OK button on dialog.
+  message: אישור
+buttonRecycleBin:
+  description: Button to list scripts in recycle bin.
+  message: סל המיחזור
+buttonReject:
+  description: Button to reject a request.
+  message: דחה
+buttonRemove:
+  description: Button to remove a script.
+  message: הסר
+buttonReplace:
+  description: Button to replace the current match.
+  message: החלף
+buttonReplaceAll:
+  description: Button to replace all matches.
+  message: הכול
+buttonReset:
+  description: Button to reset to default values.
+  message: אפס
+buttonResetSettings:
+  description: Button in settings page to reset all settings
+  message: אפס הגדרות
+buttonRestore:
+  description: Button to restore a removed script.
+  message: שחזר
+buttonSave:
+  description: Button to save modifications of a script.
+  message: שמור
+buttonSaveClose:
+  description: Button to save modifications of a script and then close the editing page.
+  message: שמור וסגור
+buttonSaved:
+  description: Button text after saving.
+  message: נשמר
+buttonShowEditorState:
+  description: Button to show the list of currently used CodeMirror options.
+  message: הצג מצב עורך
+buttonSupport:
+  description: Button to open support page.
+  message: דף תמיכה
+buttonSyncPullOnce:
+  description: Button to sync scripts from remote to local for once
+  message: משוך פעם אחת למחשב המקומי
+buttonSyncPushOnce:
+  description: Button to sync scripts from local to remote for once
+  message: דחוף פעם אחת לשרת המרוחק
+buttonUndo:
+  description: Button to undo removement of a script.
+  message: בטל
+buttonUpdate:
+  description: Button to update a script.
+  message: עדכן
+buttonUpdateAll:
+  description: Check all scripts for updates.
+  message: ''
+  touched: false
+buttonVacuum:
+  description: Button to vacuum extension data.
+  message: דחוס מסד נתונים
+buttonVacuumed:
+  description: Message shown when data is vacuumed.
+  message: הנתונים נדחסו
+buttonVacuuming:
+  description: Message shown when data vacuum is in progress.
+  message: דוחס נתונים...
+confirmManualUpdate:
+  description: Confirm message shown when clicking update button for a single script.
+  message: |-
+    העדכון האוטומטי מושבת עבור סקריפט זה!
+    לחץ על אישור כדי לעדכן אותו בכל זאת.
+confirmNotSaved:
+  description: Confirm message shown when there are unsaved script modifications.
+  message: |-
+    השינויים לא נשמרו!
+    לחץ על אישור כדי למחוק אותם או על ביטול כדי להישאר.
+confirmUndoImport:
+  description: >-
+    Tooltip of the Undo button after importing a zip in settings. The same text
+    is also shown as a confirmation dialog after clicking this button.
+  message: בטל את כל השינויים שבוצעו במסד הנתונים (ייבוא, עדכון, עריכה, התאמה אישית)
+descBlacklist:
+  description: Description for the global injection blacklist.
+  message: רשימת חסימה להזרקה (סקריפטים לא ירוצו באתרים התואמים)
+descBlacklistNet:
+  description: Description for the global network blacklist.
+  message: רשימת חסימה לרשת (סקריפטים לא יתחברו לאתרים התואמים ולעוגיות שלהם)
+descCustomCSS:
+  description: Description of custom CSS section.
+  message: >-
+    CSS מותאם אישית עבור דף האפשרויות ודף התקנת הסקריפטים. אם אינך בטוח למה זה
+    משמש, נא לא לערוך זאת.
+descEditorOptions:
+  description: Description of editor options JSON section.
+  message: >-
+    אפשרויות מותאמות אישית עבור CodeMirror והתוספים שלו כאובייקט JSON, למשל
+    <code>{"indentUnit":2, "smartIndent":true}</code>, אך שים לב שחלקן עלולות
+    שלא לעבוד ב-Violentmonkey. ראה <a
+    href="https://codemirror.net/doc/manual.html#config" target="_blank"
+    rel="noopener noreferrer">רשימה מלאה</a>.
+descEditorOptionsGeneric:
+  description: Description of editor options in VM settings.
+  message: >-
+    ניתן להחליף אפשרויות בוליאניות בלחיצה כפולה על הערך: <code>true</code> =
+    מופעל, <code>false</code> = מושבת. אפשרויות מספריות המסתיימות
+    ב-<code>Delay</code>, <code>Interval</code>, <code>Rate</code>,
+    <code>Time</code> הן באלפיות שנייה.
+descEditorOptionsVM:
+  description: Description of nonstandard editor options in VM settings.
+  message: >-
+    אפשרויות לא סטנדרטיות: <code>autocompleteOnTyping</code> הוא השהיה באלפיות
+    שנייה להצגת רמזי השלמה אוטומטית לאחר ההקלדה (<code>0</code> = השבת),
+    <code>killTrailingSpaceOnSave</code> מסיר אוטומטית רווחים נגררים בכל שורה
+    בעת השמירה, <code>showTrailingSpace</code> מציג רווחים נגררים כנקודות.
+descScriptTemplate:
+  description: Description of script template section.
+  message: >-
+    משתנים נתמכים: <{{name}}>, <{{url}}>, <{{icon}}>, <{{date}}>,
+    <{{date:format}}> בפורמט תואם MomentJS, לדוגמה <{{date:YYYY-MM-DD}}>.
+descSyncGitRepoPreexisting:
+  description: >-
+    Note explaining the repository must already exist; Violentmonkey never
+    creates it.
+  message: >-
+    המאגר חייב להיות קיים מראש — Violentmonkey לעולם אינו יוצר או מאתחל אותו
+    עבורך.
+disabledScriptsGroup:
+  description: 'Used as "Disabled scripts: group"'
+  message: קבץ
+disabledScriptsHide:
+  description: 'Used as "Disabled scripts: hide"'
+  message: הסתר
+disabledScriptsSelector:
+  description: Label of the option.
+  message: 'סקריפטים מושבתים:'
+disabledScriptsShow:
+  description: 'Used as "Disabled scripts: show"'
+  message: הצג
+editHelpDocumentation:
+  description: Label in the editor help tab for the documentation link.
+  message: 'תיעוד על בלוק המטא-דאטה של סקריפט המשתמש וממשק <code>GM</code>:'
+editHelpKeyboard:
+  description: Label in the editor help tab for the keyboard shortcuts.
+  message: 'קיצורי מקלדת:'
+editHowToHint:
+  description: The text of the how-to link in the editor header.
+  message: להשתמש בעורך אחר?
+editLabelMeta:
+  description: Metadata section in settings tab of script editor.
+  message: מטא-דאטה מותאם אישית
+editLabelSettings:
+  description: Settings section in settings tab of script editor.
+  message: הגדרות סקריפט
+editLongLine:
+  description: Shown in the editor in lines that were cut due to being too long
+  message: השורה ארוכה מדי
+editLongLineTooltip:
+  description: Tooltip shown in the editor in lines that were cut due to being too long
+  message: |-
+    שורה זו ארוכה מדי ולכן הטקסט שלה מכווץ כדי למנוע עיכובים בעריכה.
+    ניתן להתאים את המגבלה בהגדרות המתקדמות, לדוגמה:
+    "maxDisplayLength": 20000
+editNavCode:
+  description: Label of code tab in script editor.
+  message: קוד
+editNavSettings:
+  description: Label of settings tab in script editor.
+  message: הגדרות
+editNavValues:
+  description: Label of values tab in script editor.
+  message: ערכים
+editValueAll:
+  description: Button to show/edit the entire script value storage.
+  message: ''
+  touched: false
+editValueAllHint:
+  description: Tooltip for the 'all' button.
+  message: הצג/ערוך את כל אחסון הערכים של הסקריפט
+extDescription:
+  description: Description for this extension, will be displayed in web store
+  message: מנהל סקריפטי משתמש בקוד פתוח התומך בדפדפנים רבים
+extName:
+  description: Name of this extension.
+  message: Violentmonkey
+failureReasonBlacklisted:
+  description: Shown for blacklisted URLs (in the extension icon tooltip, in the popup)
+  message: ברשימת החסימה בהגדרות של Violentmonkey
+failureReasonNoninjectable:
+  description: >-
+    Shown for URLs that cannot be processed (same places as
+    failureBlacklistedUrl)
+  message: >-
+    Violentmonkey אינו יכול להריץ סקריפטי משתמש בדף זה
+
+    (דוגמאות נפוצות: ממשק הדפדפן, תוסף, חסום באמצעות מדיניות, אתר מנוע חיפוש
+    ב-Opera)
+failureReasonRestarted:
+  description: Shown in the popup.
+  message: >-
+    Violentmonkey הופעל מחדש. נא לטעון מחדש את הכרטיסייה כדי להריץ סקריפטי
+    משתמש.
+fileInstallBlocked:
+  description: Text in the installer when a local file is dropped into the browser window.
+  message: >-
+    ישנן מספר שיטות להתקנה או למעקב אחר עריכות בקובץ מקומי: <1> גרור ושחרר את
+    הקובץ לתוך דף או חלון קופץ פתוח של Violentmonkey, כולל זה. <2> התקן שרת HTTP
+    מקומי עבור קובץ זה ופתח אותו דרך http://localhost. <3> הפעל את "אפשר גישה
+    לכתובות URL של קבצים" בפרטי Violentmonkey בדף chrome://extensions. פעולה זו
+    מסוכנת מכיוון שכל סקריפט משתמש עלול לקרוא כל קובץ מקומי.
+fileInstallBlockedFF:
+  description: Text in the installer when a local file is dropped into Firefox window.
+  message: >-
+    פתח את about:addons, לחץ על "Violentmonkey", לחץ על "הרשאות ונתונים", והפעל
+    את "גישה לקבצים מקומיים במחשב שלך".
+filterAlphabeticalOrder:
+  description: Label for option to sort scripts in alphabetical order.
+  message: אלפביתי
+filterExecutionOrder:
+  description: Label for option to sort scripts in execution order.
+  message: סדר הרצה
+filterLastUpdateOrder:
+  description: Label for option to sort scripts by last update time.
+  message: זמן עדכון אחרון
+filterLastVisitOrder:
+  description: >-
+    Label for option to sort scripts by the last time the user visited any site
+    targeted by this script.
+  message: זמן ביקור אחרון
+filterLastVisitOrderTooltip:
+  description: Tooltip for option to sort scripts.
+  message: הפעם האחרונה שביקרת באתר כלשהו שאליו מכוון סקריפט זה.
+filterScopeAll:
+  description: Option in dashboard's search scope filter.
+  message: ''
+  touched: false
+filterScopeCode:
+  description: Option in dashboard's search scope filter.
+  message: ''
+  touched: false
+filterScopeName:
+  description: Option in dashboard's search scope filter.
+  message: ''
+  touched: false
+filterSize:
+  description: Label for option to sort scripts by size.
+  message: גודל
+genericError:
+  description: Label for generic error.
+  message: שגיאה
+genericOff:
+  description: To indicate something is turned off or disabled, similar to "no".
+  message: כבוי
+genericOn:
+  description: To indicate something is turned on or enabled, similar to "yes".
+  message: פועל
+genericUseGlobal:
+  description: To indicate some per-script option will use its analog in global settings.
+  message: השתמש בהגדרה הגלובלית
+hashPatternWarning:
+  description: Warning shown in the editor, $1 is the pattern(s).
+  message: 'תבניות "#" פועלות רק בעת פתיחת האתר לראשונה או טעינת הכרטיסייה מחדש: $1'
+headerRecycleBin:
+  description: Text shown in the header when scripts in recycle bin are listed.
+  message: סל המיחזור
+helpForLocalFile:
+  description: Label of the checkbox.
+  message: הצג עזרה כאשר לא ניתן להתקין סקריפט מקומי
+hintForBatchAction:
+  description: Hint shown next to the buttons for batch actions.
+  message: עבור $1 סקריפטים תואמים
+hintGrantNone:
+  description: Don't translate back-quoted terms.
+  message: '`@grant none` משבית את כל מפתחות ה-`@grant` האחרים.'
+hintGrantless:
+  description: >-
+    1) This is a tooltip so preserve the line breaks to ensure it's not too
+    wide. 2) Don't translate back-quoted terms like `window` or `@grant none`.
+  message: |-
+    סקריפט בסביבת בידוד (sandbox) אינו יכול לשנות מאפיינים גלובליים אלה: $1.
+    כדי לתקן את הסקריפט, הוסף `@grant none` לביטול סביבת הבידוד,
+    או השתמש ב-`unsafeWindow` במקום `window`.
+hintInputURL:
+  description: Hint for a prompt box to input URL of a user script.
+  message: 'הזן כתובת URL:'
+hintInvalidCron:
+  description: Error shown for an invalid five-field cron expression
+  message: ביטוי cron בן 5 שדות אינו תקין
+hintRecycleBin:
+  description: Hint for recycle bin.
+  message: סקריפטים שהוסרו מופיעים כאן ויישמרו למשך 7 ימים.
+hintUseDownloadURL:
+  description: Shown as a place holder for @updateURL when it is not assigned
+  message: השתמש ב-@downloadURL
+hintVacuum:
+  description: Hint for vacuuming data.
+  message: מחק משאבים מיותרים ונסה לטעון מחדש משאבים חסרים במטמון.
+install:
+  description: Label for button to install a script.
+  message: התקן
+installFrom:
+  description: Label for button to install script from a userscript site.
+  message: התקן מתוך $1
+installOptionClose:
+  description: Option to close confirm window after installation.
+  message: ''
+  touched: false
+installOptionTrackTooltip:
+  description: >-
+    Tooltip in Firefox 68+ for the option to track the loading local file before
+    window is closed.
+  message: ב-Firefox 68 ומעלה יש להשאיר את כרטיסיית קובץ המקור פתוחה.
+labelAbout:
+  description: Label shown on top of the about page.
+  message: ''
+  touched: false
+labelAdvanced:
+  description: Label for button to show advanced settings.
+  message: מתקדם
+labelAllowUpdate:
+  description: Option to allow checking updates for a script.
+  message: אפשר עדכון
+labelAuthor:
+  description: Label of author shown in the details of a script.
+  message: 'יוצר: '
+labelAutoReloadCurrentTab:
+  description: Option to reload current tab after a script is switched on or off from menu.
+  message: טען מחדש את הכרטיסייה הנוכחית לאחר הפעלה/כיבוי של סקריפט מהתפריט
+labelAutoReloadCurrentTabDisabled:
+  description: >-
+    Tooltip in menu after Violentmonkey is switched off if auto-reload is
+    disabled.
+  message: ''
+  touched: false
+labelAutoUpdate:
+  description: Option to allow automatically checking scripts for updates
+  message: ''
+  touched: false
+labelBackup:
+  description: Label of the import/export section in settings.
+  message: גיבוי
+labelBackupMaintenance:
+  description: Label of the import/export/maintenance section in settings.
+  message: גיבוי ותחזוקה
+labelBadge:
+  description: Label for option to show number on badge.
+  message: 'תג:'
+labelBadgeColors:
+  description: Label for option group to set badge colors.
+  message: 'צבעי תג: '
+labelBadgeNone:
+  description: Option to display nothing on badge.
+  message: ללא
+labelBadgeTotal:
+  description: Option to display total number of running scripts on badge.
+  message: מספר הסקריפטים הפועלים
+labelBadgeUnique:
+  description: Option to display number of unique running scripts on badge.
+  message: מספר הסקריפטים הייחודיים הפועלים
+labelBlacklist:
+  description: Label for global blacklist settings in security section.
+  message: רשימת חסימה
+labelComment:
+  description: Label for a comment text in the script editor settings.
+  message: הערה
+labelContributors:
+  description: Label for link to contributors.
+  message: תורמים
+labelCronDaily:
+  description: Shortcut for a daily cron schedule.
+  message: יומי
+labelCronDayOfMonth:
+  description: Label for the day-of-month field in a cron expression.
+  message: יום בחודש
+labelCronDayOfWeek:
+  description: Label for the day-of-week field in a cron expression.
+  message: יום בשבוע
+labelCronHour:
+  description: Label for the hour field in a cron expression.
+  message: שעה
+labelCronHourly:
+  description: Shortcut for an hourly cron schedule.
+  message: שעתי
+labelCronMinute:
+  description: Label for the minute field in a cron expression.
+  message: דקה
+labelCronMonth:
+  description: Label for the month field in a cron expression.
+  message: חודש
+labelCronTwiceADay:
+  description: Shortcut for a cron schedule that runs twice a day.
+  message: פעמיים ביום
+labelCurrentLang:
+  description: Label of current language.
+  message: 'שפה נוכחית: '
+labelCustomCSS:
+  description: Label for custom CSS section.
+  message: סגנון מותאם אישית
+labelDataExport:
+  description: Section title of data export.
+  message: ''
+  touched: false
+labelDataImport:
+  description: Section title of data import.
+  message: ''
+  touched: false
+labelDonate:
+  description: Label of link to donate page.
+  message: ''
+  touched: false
+labelDownloadURL:
+  description: Label of script @downloadURL in custom meta data.
+  message: 'כתובת URL להורדה:'
+labelEditValue:
+  description: Label shown in the panel to edit a script value.
+  message: עריכת ערך סקריפט
+labelEditValueAll:
+  description: Label shown in the panel to edit the entire script value storage.
+  message: עריכת אחסון סקריפט
+labelEditor:
+  description: Label for Editor settings
+  message: עורך
+labelEnabledScriptsOnly:
+  description: Sub-option for autoupdate option, begins with a lowercase letter.
+  message: סקריפטים מופעלים בלבד
+labelExclude:
+  description: Label of @exclude rules.
+  message: כללי @exclude
+labelExcludeMatch:
+  description: Label of @exclude-match rules.
+  message: כללי @exclude-match
+labelExportScriptData:
+  description: Option to export script data along with scripts.
+  message: ייצא נתוני סקריפט
+labelExposeStatus:
+  description: Option in advanced settings.
+  message: 'חשוף גרסה מותקנת באתרי קטלוג סקריפטי משתמש: $1'
+labelFastInject:
+  description: (`$1` will be shown as `page`) Option in Advanced settings.
+  message: מצב $1 חלופי
+labelFastInjectHint:
+  description: Tooltip hint for the option in Advanced settings.
+  message: >-
+    שיטת הזרקה חלופית עבור סקריפטים מסוג <document-start>, מהירה יותר ממצב ברירת
+    המחדל. בדומה ל"מצב דף סינכרוני", היא גם מגדילה את צריכת הזיכרון, ולכן ייתכן
+    שתרצה להשבית אותה אם הסקריפטים שלך פועלים כשורה בלעדיה.
+labelFeedback:
+  description: Label of link to feedback page.
+  message: משוב
+labelFirefoxPatchCsp:
+  description: Option in Advanced settings.
+  message: עקוף CSP ב-Firefox
+labelFirefoxPatchCspHint:
+  description: >-
+    (`$1` will be shown as <page>, $2 is <wrappedJSObject>) Hint for the option
+    in Advanced settings.
+  message: >-
+    מוסיף ערך אקראי ל-CSP של דפי אינטרנט שרק Violentmonkey יכול להשתמש בו להרצת
+    סקריפטים במצב הזרקה $1, אחרת יש לערוך את הסקריפטים לשימוש ב-$2.
+labelFirefoxPatchCspPopup:
+  description: >-
+    ($1 is <content>, $2 is a translation for "Bypass CSP") Message for a script
+    in the popup's extras menu.
+  message: מצב $1 מבודד עלול להגביל את הפונקציונליות, ראה "$2" באפשרויות.
+labelGeneral:
+  description: Label for general settings.
+  message: ''
+  touched: false
+labelGmDownloadViaApi:
+  description: Option in Advanced settings to use the browser download API for GM_download.
+  message: השתמש ב-API ההורדות של הדפדפן
+labelGmDownloadViaApiHint:
+  description: Tooltip for the browser download option in Advanced settings.
+  message: >-
+    מאפשר לסקריפטים לשמור קבצים בתיקיות משנה בתוך תיקיית ההורדות שלך ומציג את
+    התקדמות ההורדה בסרגל ההורדות של הדפדפן.
+labelGrantPermission:
+  description: Button to request the API permission.
+  message: הענק הרשאה
+labelHelpTranslate:
+  description: Label for link to localization guide in about tab
+  message: עזור בתרגום
+labelHomepage:
+  description: Label for home page in about tab.
+  message: דף הבית
+labelHomepageURL:
+  description: Label of script @homepageURL in custom meta data.
+  message: 'כתובת URL של דף הבית:'
+labelHttpOnlyCookie:
+  description: Option in Advanced settings to enable HTTP-only cookies for GM_cookie.
+  message: אפשר ל-GM_cookie גישה לעוגיות HTTP-only
+labelHttpOnlyCookieHint:
+  description: Tooltip for the HTTP-only cookie option.
+  message: >-
+    כאשר אפשרות זו מופעלת, סקריפטים יכולים לקרוא ולכתוב עוגיות עם דגל HTTP-only.
+    זה מאפשר לסקריפטים לגשת לעוגיות שלא ניתן לגשת אליהן דרך JavaScript. השתמש
+    בזהירות מכיוון שזה עלול להוות סיכון אבטחה.
+labelIconURL:
+  description: Label for the input.
+  message: 'כתובת URL של סמל:'
+labelImportScriptData:
+  description: Option to import script data along with scripts.
+  message: ייבא נתוני סקריפט
+labelImportSettings:
+  description: Label for option to import settings from zip file.
+  message: ייבא הגדרות
+labelInclude:
+  description: Label of @include rules.
+  message: כללי @include
+labelInjectionMode:
+  description: >-
+    Label for option in advanced settings and in script settings. Don't forget
+    the space after ":" if the translated language separates words with spaces.
+  message: 'מצב הזרקה: '
+labelInstall:
+  description: Shown in the title of the confirm page while trying to install a script.
+  message: מתקין סקריפט
+labelKeepOriginal:
+  description: Option to keep the original match or ignore rules.
+  message: שמור מקורי
+labelLastUpdatedAt:
+  description: Label shown on last updated time.
+  message: עודכן לאחרונה ב-$1
+labelLineNumber:
+  description: Label for line number jumper.
+  message: 'מספר שורה: '
+labelMatch:
+  description: Label of @match rules.
+  message: כללי @match
+labelMcp:
+  description: Title of the MCP (Model Context Protocol) section in settings.
+  message: גישת סוכן AI (MCP)
+labelMcpAll:
+  description: Checkbox that grants or revokes every listed tab at once.
+  message: הכול
+labelMcpCapturing:
+  description: Tooltip of the icon shown for a granted tab whose logs are being captured.
+  message: היומנים מתועדים
+labelMcpClosed:
+  description: Shown when the MCP server rejected or closed the connection.
+  message: שרת ה-MCP סגר את החיבור. פתח כתובת חיבור חדשה כדי לנסות שוב.
+labelMcpConnected:
+  description: Status text for an MCP connection. $1 is the port number.
+  message: 'שרת MCP ביציאה $1: מחובר'
+labelMcpConnecting:
+  description: Status text while connecting to an MCP server. $1 is the port number.
+  message: מתחבר לשרת MCP ביציאה $1...
+labelMcpGrantTitle:
+  description: Small title above the list of tabs that can be granted to an AI agent.
+  message: הענק גישה לכרטיסייה
+labelMcpGuide:
+  description: Link text pointing to the MCP setup guide.
+  message: למד כיצד לחבר סוכן AI
+labelMcpNoRequests:
+  description: Shown when no MCP server is connected and no request is pending.
+  message: אין בקשות ממתינות.
+labelMcpNoTabs:
+  description: >-
+    Shown when no open tab is a web page, so there is nothing an AI agent could
+    be granted.
+  message: אין דף אינטרנט פתוח.
+labelMcpPending:
+  description: Shown when an MCP server requests a connection. $1 is the port number.
+  message: >-
+    שרת MCP ביציאה $1 מבקש לקרוא ולערוך את הסקריפטים שלך. אשר רק אם אתה הפעלת
+    אותו.
+labelMcpTabs:
+  description: Column header of the tab title in the MCP tab list.
+  message: כרטיסיות
+labelName:
+  description: Label of script name.
+  message: 'שם:'
+labelNoFrames:
+  description: Label of script @noframes properties in custom meta data.
+  message: 'הרץ במסגרות: '
+labelNoName:
+  description: Text as the name of a script when no @name is assigned.
+  message: ללא שם
+labelNoSearchScripts:
+  description: Message shown when no script is found in search results.
+  message: לא נמצא סקריפט.
+labelNotifyThisUpdated:
+  description: >-
+    A per-script option in editor to enable notification when this script is
+    updated. The text follows "Allow update" checkbox option so it's like a
+    continuation of the phrase.
+  message: ', ואז שלח התראה:'
+labelNotifyUpdates:
+  description: Option to show notification when script is updated.
+  message: הודע על עדכוני סקריפט
+labelNotifyUpdatesGlobal:
+  description: Option to prioritize global notification option over script's setting.
+  message: התעלם מהתראה פרטנית לסקריפט (לשונית "הגדרות" בעורך)
+labelPageMenuCommands:
+  description: Checkbox item in page context menu and option to enable script commands.
+  message: הצג פקודות סקריפט בתפריט הדף
+labelPrivacyPolicy:
+  description: Label of link to privacy policy
+  message: מדיניות פרטיות
+labelReinstall:
+  description: >-
+    Shown in the title of the confirm page while trying to install a script
+    that's already installed.
+  message: מתקין סקריפט מחדש
+labelRelated:
+  description: Label of related links.
+  message: 'קישורים קשורים: '
+labelRemovedAt:
+  description: Label for the time when the script is removed.
+  message: הוסר ב-$1
+labelReplace:
+  description: Label for replace input in search box.
+  message: 'החלף ב: '
+labelRunAt:
+  description: Label of script @run-at properties in custom meta data.
+  message: 'זמן הרצה (Run-At): '
+labelRunAtDefault:
+  description: Shown when custom @run-at is not assigned.
+  message: (ברירת מחדל)
+labelScriptOptionRequired:
+  description: Shown after some global options in settings
+  message: (רק עבור סקריפטים שאפשרות זו מופעלת בהגדרותיהם)
+labelScriptOptionRequiredGlobal:
+  description: Shown after some options in a script's settings
+  message: (אפשרות זו חייבת להיות מופעלת גם בהגדרות הכלליות)
+labelScriptTemplate:
+  description: Label for custom script template.
+  message: תבנית סקריפט מותאמת אישית
+labelSearch:
+  description: Label for search input in search box.
+  message: 'חפש: '
+labelSearchScript:
+  description: Placeholder for script search box.
+  message: חפש סקריפטים...
+labelSettings:
+  description: Label shown on the top of settings page
+  message: הגדרות
+labelShowOrder:
+  description: Label for option in dashboard -> script list
+  message: הצג מיקומים בסדר ההרצה
+labelShowVisited:
+  description: Label for option in dashboard -> script list
+  message: הצג זמן ביקור אחרון
+labelSize:
+  description: $1 is a size number like "1.1 MB".
+  message: 'גודל: $1'
+labelSync:
+  description: Label for sync options.
+  message: סנכרון
+labelSyncAnonymous:
+  description: Label for using anonymous account.
+  message: השתמש בחשבון אנונימי
+labelSyncAuthorize:
+  description: Label for button to authorize a service.
+  message: הענק הרשאה
+labelSyncAuthorizing:
+  description: Label for button when authorization is in progress.
+  message: מאמת הרשאה
+labelSyncAutomatically:
+  description: Label for option to sync automatically.
+  message: סנכרן אוטומטית
+labelSyncDisabled:
+  description: Label for option to disable sync service.
+  message: ללא
+labelSyncGitApiBase:
+  description: Label for the Git API base URL input (GitHub/GHES/Gitea/Forgejo).
+  message: 'כתובת URL בסיסית של API: '
+labelSyncGitBranch:
+  description: Label for the Git branch input.
+  message: 'ענף (Branch): '
+labelSyncGitCreateMethod:
+  description: >-
+    Label for the Git file-creation-method select, matching the createMethod
+    option key.
+  message: 'שיטת יצירת קבצים: '
+labelSyncGitOwner:
+  description: Label for the Git repository owner input.
+  message: 'בעלים: '
+labelSyncGitPathPrefix:
+  description: Label for the Git path-prefix input (folder within the repo).
+  message: 'קידומת נתיב: '
+labelSyncGitRepo:
+  description: Label for the Git repository name input.
+  message: 'מאגר: '
+labelSyncGitToken:
+  description: Label for the Git access token input.
+  message: 'אסימון גישה: '
+labelSyncPassword:
+  description: Label for input to hold password.
+  message: 'סיסמה: '
+labelSyncReauthorize:
+  description: Option to reauthorize sync service when expired.
+  message: ''
+  touched: false
+labelSyncRevoke:
+  description: Label for button to revoke authorization for a service.
+  message: בטל הרשאה
+labelSyncS3AccessKeyId:
+  description: Label for S3 access key ID input.
+  message: 'מזהה מפתח גישה: '
+labelSyncS3Bucket:
+  description: Label for S3 bucket name input.
+  message: 'דלי (Bucket): '
+labelSyncS3Endpoint:
+  description: Label for custom S3-compatible endpoint URL input (leave blank for AWS).
+  message: 'נקודת קצה מותאמת אישית: '
+labelSyncS3Prefix:
+  description: Label for S3 key prefix input (folder within the bucket).
+  message: 'קידומת מפתח: '
+labelSyncS3Region:
+  description: Label for S3 region input.
+  message: 'אזור: '
+labelSyncS3SecretAccessKey:
+  description: Label for S3 secret access key input.
+  message: 'מפתח גישה סודי: '
+labelSyncScriptStatus:
+  description: Label for option to sync script status.
+  message: סנכרן מצב סקריפט
+labelSyncServerUrl:
+  description: Label for input to hold server URL.
+  message: 'כתובת URL של השרת: '
+labelSyncService:
+  description: Label for sync service select.
+  message: סנכרן אל
+labelSyncUsername:
+  description: Label for input to hold username.
+  message: 'שם משתמש: '
+labelTags:
+  description: Label for custom tags. Don't translate @tag.
+  message: '@tag / תגיות'
+labelTheme:
+  description: Label for the visual theme option.
+  message: 'ערכת נושא: '
+labelTranslator:
+  description: Label of translator.
+  message: ''
+  touched: false
+labelUpdateCustom:
+  description: Option to enter a custom five-field cron expression for script update checks
+  message: ביטוי cron מותאם אישית
+labelUpdateDaily:
+  description: Option to check for script updates every day at noon
+  message: יומי
+labelUpdateDisabled:
+  description: Option to disable automatic script update checks
+  message: מושבת
+labelUpdateSchedule:
+  description: Option to configure automatic script update checks
+  message: בדוק עדכוני סקריפטים
+labelUpdateURL:
+  description: Label of script @updateURL in custom meta data.
+  message: 'כתובת URL לעדכון:'
+labelViewSingleColumn:
+  description: >-
+    Label for option in dashboard script list to show the scripts in single
+    column.
+  message: עמודה אחת
+labelViewTable:
+  description: Label for option in dashboard script list to show the scripts as a table.
+  message: תצוגת טבלה
+labelWidth:
+  description: Width.
+  message: 'רוחב:'
+labelXhrInject:
+  description: >-
+    (`$1` will be shown as `page`) Option in Advanced settings to enable
+    synchronous injection.
+  message: מצב $1 סינכרוני
+labelXhrInjectHint:
+  description: Tooltip of the `Synchronous page mode` option in Advanced settings.
+  message: >-
+    הפעל רק אם יש לך סקריפט שצריך לרוץ לפני שהדף מתחיל להיטען וכעת הוא רץ מאוחר
+    מדי. בדומה למצב הזרקה מיידית (Instant) ב-Tampermonkey, אפשרות זו משתמשת
+    ב-XHR סינכרוני מיושן, כך שב-Chrome/Chromium תראה אזהרות במסוף כלי הפיתוח, אך
+    ניתן להתעלם מהן בבטחה מכיוון שההשפעות השליליות זניחות במקרה זה. תוכל להסתיר
+    את האזהרות לצמיתות בלחיצה ימנית על אחת מהן.
+labelXhrInjectNote:
+  description: Shown to the right of "synchronous page mode" in options.
+  message: (למעט גלישה בסתר ואתרים עם עוגיות מושבתות)
+lastSync:
+  description: Label for last sync timestamp.
+  message: סנכרון אחרון ב-$1
+learnBlacklist:
+  description: Refers to a link to introduce blacklist patterns.
+  message: למד עוד על תבניות רשימת חסימה.
+learnInjectionMode:
+  description: Refers to a link to introduce injection modes.
+  message: למד עוד על מצבי הזרקה.
+linkManageRemoteFiles:
+  description: Label for link to manage remote files.
+  message: נהל קבצים מרוחקים
+menuCommands:
+  description: Menu item to list script commands.
+  message: ''
+  touched: false
+menuDashboard:
+  description: Label for menu item to open dashboard.
+  message: פתח לוח בקרה
+menuExclude:
+  description: >-
+    Shown in popup menu after clicking script's "..." dropdown so try to keep
+    the label short.
+  message: אל תכלול...
+menuExcludeHint:
+  description: Shown in popup menu after clicking "Exclude..." in script's "..." dropdown.
+  message: |-
+    הכרטיסייה הנוכחית תיטען מחדש אוטומטית אם הפעלת אפשרות זו בהגדרות הכלליות.
+    כדי להחיל שינויים על כל שאר הכרטיסיות, טען אותן מחדש ידנית.
+    השתמש בלשונית "הגדרות" של העורך לגמישות רבה יותר.
+menuFeedback:
+  description: >-
+    Menu item in popup to open the selected script's feedback page. Please use a
+    short word in translation to keep the menu narrow.
+  message: משוב
+menuFindScripts:
+  description: Menu item to find scripts for a site.
+  message: מצא סקריפטים עבור אתר זה
+menuInjectionFailed:
+  description: Injection error.
+  message: לא ניתן היה להזריק חלק מהסקריפטים.
+menuInjectionFailedFix:
+  description: Injection error fix, shown in case the default mode is "page".
+  message: נסה שוב במצב "auto"
+menuMatchedDisabledScripts:
+  description: >-
+    Label for menu listing matched disabled scripts when the option to group
+    disabled scripts is selected.
+  message: סקריפטים מושבתים תואמים
+menuMatchedFrameScripts:
+  description: Label for menu listing matching scripts in sub-frames.
+  message: סקריפטים למסגרות משנה בלבד
+menuMatchedScripts:
+  description: Label for menu listing matched scripts.
+  message: סקריפטים תואמים
+menuNewScript:
+  description: Menu item to create a new script.
+  message: צור סקריפט חדש
+menuScriptDisabled:
+  description: Menu item showing the status of Violentmonkey, when disabled.
+  message: הסקריפטים מושבתים
+menuScriptEnabled:
+  description: Menu item showing the status of Violentmonkey, when enabled.
+  message: הסקריפטים מופעלים
+msgCheckingForUpdate:
+  description: Message shown when a script is being checked for updates by version numbers.
+  message: בודק עדכונים...
+msgDateFormatInfo:
+  description: Help text of the info icon in VM settings for the export file name.
+  message: >-
+    לחץ לפתיחת תיעוד MomentJS. אסימונים מותרים: $1. השתמש ב[סוגריים מרובעים] כדי
+    להגן על טקסט מילולי.
+msgErrorFetchingResource:
+  description: >-
+    Message shown when Violentmonkey fails fetching a resource/require/icon of
+    the script.
+  message: שגיאה באחזור המשאב!
+msgErrorFetchingScript:
+  description: Message shown when Violentmonkey fails fetching a new version of the script.
+  message: שגיאה באחזור הסקריפט!
+msgErrorFetchingUpdateInfo:
+  description: Message shown when Violentmonkey fails fetching version data of the script.
+  message: אחזור מידע העדכון נכשל.
+msgErrorLoadingData:
+  description: >-
+    Message shown on confirm page when the script to be installed cannot be
+    loaded.
+  message: שגיאה בטעינת נתוני הסקריפט.
+msgErrorLoadingDependency:
+  description: Message shown when not all requirements are loaded successfully.
+  message: שגיאה בטעינת התלויות.
+msgImported:
+  description: >-
+    Message shown after import. There is an argument referring to the count of
+    scripts imported.
+  message: $1 פריטים יובאו.
+msgIncognitoChanges:
+  description: >-
+    Message shown in popup and installation tab when opened in an incognito
+    window.
+  message: שינויים שתבצע במצב גלישה בסתר חלים גם על הפרופיל הראשי שלך.
+msgInstalled:
+  description: Message shown when a script is installed.
+  message: הסקריפט הותקן.
+msgInvalidScript:
+  description: Message shown when script is invalid.
+  message: סקריפט לא תקין!
+msgLoadedData:
+  description: >-
+    Message shown in the confirm page when a javascript file to be installed is
+    loaded.
+  message: ''
+  touched: false
+msgLoading:
+  description: Message shown in the options page before script list is loaded.
+  message: ''
+  touched: false
+msgLoadingData:
+  description: Message shown on confirm page when the script to be installed is loading.
+  message: טוען נתוני סקריפט...
+msgLoadingDependency:
+  description: Message shown on confirm page when the requirements are being downloaded.
+  message: טוען תלויות... ($1/$2)
+msgMissingResources:
+  description: >-
+    Notification title shown for a missing @require or other resource when
+    running such scripts.
+  message: משאבים נדרשים חסרים.
+msgNamespaceConflict:
+  description: >-
+    Message shown when namespace of the new script conflicts with an existent
+    one.
+  message: >-
+    סקריפט כזה כבר מותקן.
+
+    נא להשתמש כאן ב-@name וב-@namespace שונים, או לערוך את הסקריפט הקיים במקום
+    זאת.
+msgNamespaceConflictRestore:
+  description: >-
+    Message shown when namespace of the script to restore from recycle bin
+    conflicts with an existent one.
+  message: סקריפט עם אותו @name ואותו @namespace כבר מותקן.
+msgNewVersion:
+  description: >-
+    Message shown when a new version of script is found by @updateURL, but no
+    @downloadURL is provided.
+  message: נמצאה גרסה חדשה.
+msgNoUpdate:
+  description: Message shown when there is no new version of a script.
+  message: לא נמצא עדכון.
+msgOpenUpdateErrors:
+  description: Shown at the beginning of a notification (Chrome) or in its title (Firefox).
+  message: שגיאה בעדכון סקריפטים. לחץ כדי לפתוח אותם.
+msgReinstallScripts:
+  description: >-
+    Notification body shown for a missing @require or other resource when
+    running such scripts.
+  message: 'נא לשמור מחדש או להתקין מחדש את הסקריפטים הבאים:'
+msgRestartToUpdate:
+  description: $1 is the old version, $2 is the new version.
+  message: יש להפעיל מחדש את Violentmonkey כדי לסיים את העדכון מ-$1 ל-$2.
+msgSameCode:
+  description: Shown inside the title when re-installing a script that's already installed.
+  message: ' (הקוד זהה)'
+msgSavedBlacklist:
+  description: Message shown when blacklist are saved.
+  message: ''
+  touched: false
+msgSavedCustomCSS:
+  description: Message shown when custom CSS is saved.
+  message: ''
+  touched: false
+msgSavedEditorOptions:
+  description: Message shown when editor options are saved.
+  message: ''
+  touched: false
+msgSavedScriptTemplate:
+  description: Message shown when custom script template is saved.
+  message: ''
+  touched: false
+msgScriptUpdated:
+  description: Notification message for script updates.
+  message: הסקריפט [$1] עודכן!
+msgShowHide:
+  description: Tooltip or text shown on a toggle that shows/hides stuff
+  message: הצג/הסתר
+msgSyncError:
+  description: Message shown when sync failed.
+  message: שגיאת סנכרון!
+msgSyncInit:
+  description: Message shown when sync service is initializing.
+  message: מאתחל...
+msgSyncInitError:
+  description: Message shown when sync fails in initialization.
+  message: שגיאת אתחול!
+msgSyncNoAuthYet:
+  description: Message shown when the selected sync provider hasn't been authorized yet.
+  message: טרם אושרה גישה.
+msgSyncReady:
+  description: Message shown when sync will start soon.
+  message: ''
+  touched: false
+msgSyncRepoNotFound:
+  description: >-
+    Message shown when the configured Git repository was not found, or the token
+    can't access it. Violentmonkey never creates it automatically.
+  message: המאגר לא נמצא. צור אותו תחילה, ולאחר מכן ודא שלאסימון שלך יש גישה אליו.
+msgSyncing:
+  description: Message shown when sync is in progress.
+  message: הסנכרון מתבצע...
+msgSyntaxError:
+  description: Shown in popup when a script didn't run and we don't know the exact reason.
+  message: שגיאת תחביר?
+msgTardyMatch:
+  description: Shown in popup for scripts that missed their chance to run.
+  message: >-
+    הסקריפט לא היה קיים או לא התאים לכתובת ה-URL בעת טעינת הדף, מה שקורה באתרי
+    יישום דף יחיד (SPA) כמו fb או instagram המשתמשים בניווט מדומה. ניתן לטעון
+    מחדש את הכרטיסייה כדי להריץ את הסקריפט. כדי לתקן את הסקריפט, השתמש ב-@match
+    עבור האתר כולו ולאחר מכן זהה שינויים באמצעות MutationObserver או
+    window.navigation API.
+msgUpdated:
+  description: Message shown when a script is updated/reinstalled.
+  message: הסקריפט עודכן.
+msgUpdating:
+  description: Message shown when a new version of script is being fetched.
+  message: מעדכן...
+noValues:
+  description: Label shown when there is no value for current script.
+  message: אין ערך שמור
+optionEditorWindow:
+  description: Label for the option in settings
+  message: פתח עורך מהחלון הקופץ בחלון חדש
+optionEditorWindowHint:
+  description: >-
+    Tooltip for optionEditorWindow in case the browser doesn't support
+    onBoundsChanged
+  message: מיקום חלון העורך יישמר רק בעת שינוי גודל או שמירה
+optionEditorWindowSimple:
+  description: Label for the editor window type
+  message: הסתר תיבת כתובת (omnibox)
+optionPopup:
+  description: Label of the popup menu section in settings.
+  message: תפריט קופץ וסמל
+optionPopupEnabledFirst:
+  description: Option to show enabled scripts first in popup.
+  message: מופעלים תחילה
+optionPopupGroupDisabled:
+  description: Option to group disabled scripts in popup.
+  message: ''
+  touched: false
+optionPopupGroupRunAt:
+  description: Option to group scripts in popup shown only when sorting by execution order.
+  message: קבץ לפי שלב @run-at
+optionPopupHideDisabled:
+  description: Option to hide disabled scripts in popup.
+  message: ''
+  touched: false
+optionPopupShowDisabled:
+  description: Option to show disabled scripts in popup.
+  message: ''
+  touched: false
+optionShowEnabledFirst:
+  description: Option to show enabled scripts first in alphabetical order.
+  message: הצג סקריפטים מופעלים תחילה
+optionUiTheme:
+  description: Label for the theme selector in Advanced settings.
+  message: 'ערכת נושא לממשק: '
+optionUiThemeAuto:
+  description: Name of a theme selector value in settings.
+  message: אוטומטי
+optionUiThemeDark:
+  description: Name of a theme selector value in settings.
+  message: כהה
+optionUiThemeLight:
+  description: Name of a theme selector value in settings.
+  message: בהיר
+optionUpdate:
+  description: >-
+    Label of the update section in settings and notification title for script
+    updates.
+  message: עדכון
+popupSettings:
+  description: Item inside the popup's "⋮" menu
+  message: הגדרות תפריט קופץ
+popupSettingsHint:
+  description: Hint for the config button in the popup
+  message: 'לחיצה ימנית: הגדרות תפריט קופץ'
+readonly:
+  description: Text in the editor's header for non-editable scripts.
+  message: לקריאה בלבד
+readonlyNote:
+  description: Warning when trying to type in the editor.
+  message: >-
+    סקריפט המתעדכן אוטומטית הוא לקריאה בלבד, אלא אם תשבית עדכונים או תאפשר
+    עריכה.
+readonlyOpt:
+  description: Option label in the editor, displayed along with readonlyOptWarn.
+  message: אפשר עריכה
+readonlyOptWarn:
+  description: Text next to readonlyOpt label in the editor.
+  message: (העדכון הבא ידרוס אותם)
+reinstall:
+  description: Button to reinstall a script
+  message: התקן מחדש
+reloadTab:
+  description: Label of action to reload the tab
+  message: טען כרטיסייה מחדש
+reloadTabTrackHint:
+  description: Tooltip for "Reload tab" checkbox when installer is tracking a local file.
+  message: >-
+    אם אפשרות זו מופעלת, הכרטיסייה הפעילה תיטען מחדש כאשר יזוהו שינויים וסקריפט
+    זה מתאים לכתובת ה-URL של הכרטיסייה.
+removeAllScripts:
+  description: Button to remove all scripts
+  message: ''
+  touched: false
+removeAllScriptsConfirm:
+  description: Confirmation shown after clicking the `Remove all scripts` button.
+  message: ''
+  touched: false
+searchCaseSensitive:
+  description: Option to perform a case-sensitive search
+  message: תלוי רישיות
+searchUseRegex:
+  description: Option to perform a regular expression search
+  message: השתמש בביטוי רגולרי (Regex)
+sideMenuAbout:
+  description: 'Side menu: About'
+  message: אודות
+sideMenuInstalled:
+  description: 'Side menu: Installed scripts'
+  message: סקריפטים מותקנים
+sideMenuScripts:
+  description: 'Side menu: Scripts'
+  message: סקריפטים
+sideMenuSettings:
+  description: 'Side menu: Settings'
+  message: הגדרות
+skipScripts:
+  description: Title of the hotkey in the browser UI for customizing the hotkeys.
+  message: טען דף מחדש ללא סקריפטי משתמש
+skipScriptsMsg:
+  description: Message shown in the popup if the tab was reloaded without scripts.
+  message: >-
+    השבתת סקריפטי משתמש עבור דף זה. כדי להריץ אותם, טען מחדש או נווט את
+    הכרטיסייה.
+sortOrder:
+  description: Label for the script sort order in dashboard, settings, popup settings.
+  message: 'סדר מיון:'
+stopTracking:
+  description: Button in a script installation dialog when actually tracking local file.
+  message: הפסק מעקב
+titleBadgeColor:
+  description: Tooltip for option to set badge color.
+  message: צבע תג רגיל
+titleBadgeColorBlocked:
+  description: Tooltip for option to set badge color of non-injectable tabs.
+  message: צבע תג כאשר האתר אינו ניתן להזרקה (ברשימת חסימה או לא נתמך)
+titleSearchHint:
+  description: Hover title for search icon in dashboard.
+  message: ''
+  touched: false
+titleSearchHintV2:
+  description: >-
+    Hover title for search icon in dashboard. Do not translate content between
+    <code>...</code>.
+  message: >-
+    * התנאים מופרדים ברווחים
+
+    * כל התנאים חייבים להתאים
+
+    * ללא תלות ברישיות עבור תנאים באותיות קטנות ללא מירכאות או עם קידומת
+    <code>re:</code>
+
+    * תלוי רישיות עבור אותיות מעורבות, "טקסט במירכאות", <code>/re/</code> ללא
+    דגל "i"
+
+    * חיפוש לפי מטא-דאטה: <code>"Awesome Script" "Description"</code>
+
+    * חיפוש לפי תגיות: <code>#tag1 #tag2</code>
+
+    * חיפוש לפי שם סקריפט: <code>name:"awesome name"</code>
+
+    * חיפוש לפי קוד סקריפט: <code>code:"awesome code"</code>
+
+    * חיפוש שלילה: <code>!#tag2 !name:"unwanted"</code>
+
+    * ביטויים רגולריים: <code>/\w+?/</code>, <code>/\w+?/gi</code>,
+    <code>name:/\w+?/</code>, <code>name+re:"\w+? with space"</code>
+titleSyncGitCreateMethod:
+  description: >-
+    Hover title for the Git file-creation-method select, explaining when to
+    change it.
+  message: אם הסנכרון נכשל בעת יצירת הקובץ בפעם הראשונה, נסה את השיטה האחרת.
+titleSyncGitPathPrefix:
+  description: Hover title for the Git path-prefix input, clarifying what it does.
+  message: סנכרן לתוך תיקיית משנה זו במאגר במקום לתיקיית השורש שלו. אופציונלי.
+titleSyncGitToken:
+  description: Hover title for the Git access token input, clarifying required permissions.
+  message: דרושה גישת קריאה/כתיבה לתוכן המאגר (המאגר חייב להיות קיים מראש).
+toggleInjection:
+  description: Label for a keyboard shortcut.
+  message: הפעל/כבה הזרקת סקריפטי משתמש
+trackEdits:
+  description: Button in a script installation dialog.
+  message: עקוב אחר עריכות חיצוניות
+trackEditsNote:
+  description: Text shown in installer when starting to track a local file.
+  message: השאר דף זה פתוח כדי לעקוב אחר עריכותיך בקובץ מקומי
+updateListedCmd:
+  description: >-
+    Command to update scripts e.g. in the extension popup, number of scripts in
+    parentheses.
+  message: עדכן סקריפטים ($1)
+updateScript:
+  description: Button to update one script.
+  message: עדכן
+updateScriptForced:
+  description: Tooltip for the update icon.
+  message: לחיצה ימנית או לחיצה ארוכה כדי לאלץ עדכון כולל תלויות
+updateScriptsAll:
+  description: Command/button to update all scripts.
+  message: עדכן את כל הסקריפטים
+updateScriptsInTab:
+  description: Command/button to update scripts that run in current tab.
+  message: עדכן את הסקריפטים של הכרטיסייה הנוכחית
+userScriptsPermissionNote:
+  description: Text in the popup or dashboard.
+  message: >-
+    נא להפעיל את "אפשר סקריפטי משתמש" בפרטי Violentmonkey בדף
+    chrome://extensions ולטעון מחדש את הכרטיסייה
+userScriptsPermissionNoteOld:
+  description: Text in the popup or dashboard in older browsers.
+  message: נא להפעיל "מצב פיתוח" בדף chrome://extensions ולטעון מחדש את הכרטיסייה
+valueLabelKey:
+  description: Label for key of a script value.
+  message: מפתח (מחרוזת)
+valueLabelValue:
+  description: Label for value of a script value.
+  message: ערך (מסודר כ-JSON)
+valueLabelValueAll:
+  description: Label for input of entire script value storage.
+  message: כל הערכים (מסודרים כ-JSON)
+valueLabelValueOr:
+  description: $1 is "[x] string"
+  message: ערך (מסודר כ-JSON או $1)
+valueLabelValueString:
+  description: '$1 is the checkbox: "Value (serialized as JSON or [x] string)"'
+  message: מחרוזת $1
+visitWebsite:
+  description: Label for link to open Violentmonkey website.
+  message: ''
+  touched: false
