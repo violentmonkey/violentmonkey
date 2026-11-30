@@ -2,7 +2,7 @@ let browser = !__.WEB && (__.MV3 ? chrome : global.browser);
 const kAddListener = 'addListener';
 const kRemoveListener = 'removeListener';
 const kSendMessage = 'sendMessage';
-const chromeRuntime = !__.WEB && __.MV3 && chrome.runtime;
+const chromeRuntime = !__.WEB && !IS_FIREFOX_MV2 && chrome.runtime;
 export const vivaldiRuntimeBug = __.INJECTED && __.MV3 && !chromeRuntime[kSendMessage];
 
 if (__.WEB || vivaldiRuntimeBug) {
