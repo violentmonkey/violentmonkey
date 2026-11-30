@@ -1,4 +1,5 @@
 import { ensureArray, ignoreChromeErrors, isEmpty, keepAlive } from '@/common';
+import browser from '@/common/browser';
 import initCache from '@/common/cache';
 import { INFERRED, WATCH_STORAGE } from '@/common/consts';
 import { deepCopy, deepCopyDiff, deepSize, forEachEntry } from '@/common/object';

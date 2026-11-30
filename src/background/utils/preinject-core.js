@@ -1,4 +1,5 @@
 import { noop, sendTabCmd } from '@/common';
+import browser from '@/common/browser';
 import { executeScript, INJECTED_API_ID, INJECTED_DATA_ID } from '@/common/browser-scripts-api';
 import initCache from '@/common/cache';
 import {

@@ -1,4 +1,5 @@
 import { debounce, keepAlive, noop, normalizeKeys } from '@/common';
+import browser from '@/common/browser';
 import { kMainFrame, TIMEOUT_HOUR } from '@/common/consts';
 import {
   SYNC_MERGE,

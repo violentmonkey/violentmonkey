@@ -1,4 +1,5 @@
 import { getActiveTab, sendTabCmd } from '@/common';
+import browser from '@/common/browser';
 import { CACHE_KEYS, kDownloadMode, PROMISE } from '@/common/consts';
 import { deepCopy } from '@/common/object';
 import { getScriptsByURL } from './db';

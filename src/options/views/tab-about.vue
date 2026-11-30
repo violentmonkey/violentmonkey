@@ -22,6 +22,7 @@
 
 <script setup>
 import { i18n } from '@/common';
+import browser from '@/common/browser';
 import { VM_HOME } from '@/common/consts';
 import { EXTERNAL_LINK_PROPS } from '@/common/ui';
 import VmVersion from '@/common/ui/vm-version.vue';

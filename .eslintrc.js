@@ -49,7 +49,6 @@ module.exports = {
     files: ['*'],
     excludedFiles: [...ovr.FILES_INJECTED, ...ovr.FILES_SHARED],
     globals: {
-      browser: false,
       ...ovr.GLOBALS_COMMON,
     },
   }, {

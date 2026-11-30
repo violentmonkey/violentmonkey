@@ -1,4 +1,5 @@
 import { i18n, ignoreChromeErrors, makeDataUri, noop } from '@/common';
+import browser from '@/common/browser';
 import { registerInjector } from '@/common/browser-scripts-api';
 import { BLACKLIST } from '@/common/consts';
 import loadIconData from '@/common/load-icon-data';

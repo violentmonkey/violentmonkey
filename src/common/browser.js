@@ -9,38 +9,10 @@ if (__.WEB) {
 // https://github.com/mozilla/webextension-polyfill/pull/153
 // https://html.spec.whatwg.org/multipage/window-object.html#named-access-on-the-window-object
 } else if (__.MV3 || !IS_FIREFOX_MV2 && !browser?.runtime) {
-  const { Proxy: SafeProxy } = global;
-  const { bind } = SafeProxy;
-  const safeObjectCreate = Object.create; // eslint-disable-line no-restricted-syntax
+  const { bind } = setOwnProp; // any global function from safe-globals-shared.js
   const MESSAGE = 'message';
   const STACK = 'stack';
   const runtime = chrome.runtime;
-  const isSyncMethodName = key => key === kAddListener
-    || key === kRemoveListener
-    || key === 'hasListener'
-    || key === 'hasListeners';
-  /** API types or enums or literal constants */
-  const proxyHandler = {
-    __proto__: null,
-    get({ src, meta }, key, target) {
-      let res = src[key];
-      if (res != null) {
-        meta = meta?.[key];
-        if (isFunction(meta)) {
-          res = meta(src, res);
-        } else if (isFunction(res)) {
-          res = meta === 0 || isSyncMethodName(key) || !hasOwnProperty(src, key)
-            ? res::bind(src)
-            : wrapAsync(src, res);
-        } else if (meta !== 0 && isObject(res)) {
-          res = proxifyGroup(res, meta);
-        }
-      }
-      setOwnProp(target, key, res);
-      return res;
-    },
-  };
-  const proxifyGroup = (src, meta) => safeObjectCreate(new SafeProxy({ src, meta }, proxyHandler));
   /**
    * @param {Object} thisArg - original API group
    * @param {function} func - original API function
@@ -169,6 +141,35 @@ if (__.WEB) {
       obj[kAddListener] = onMessageAddListener(obj, obj[kAddListener]);
     }
   } else {
+    const SafeProxy = Proxy;
+    const safeObjectCreate = Object.create; // eslint-disable-line no-restricted-syntax
+    /** API types or enums or literal constants */
+    const proxyHandler = {
+      __proto__: null,
+      get({ src, meta }, key, target) {
+        let res = src[key];
+        if (res != null) {
+          meta = meta?.[key];
+          if (isFunction(meta)) {
+            res = meta(src, res);
+          } else if (isFunction(res)) {
+            res = meta === 0
+            || key === kAddListener
+            || key === kRemoveListener
+            || key === 'hasListener'
+            || key === 'hasListeners'
+            || !hasOwnProperty(src, key)
+              ? res::bind(src)
+              : wrapAsync(src, res);
+          } else if (meta !== 0 && isObject(res)) {
+            res = proxifyGroup(res, meta);
+          }
+        }
+        setOwnProp(target, key, res);
+        return res;
+      },
+    };
+    const proxifyGroup = (src, meta) => safeObjectCreate(new SafeProxy({ src, meta }, proxyHandler));
     /**
      * 0 = non-async method or the entire group
      * function = transformer like (originalObj, originalFunc): function
@@ -191,7 +192,7 @@ if (__.WEB) {
       },
     });
   }
-  global.browser = browser;
+  if (!__.INJECTED) global.browser = browser; // for debugging in devtools
 } else if (__.DEBUG && IS_FIREFOX) {
   /* eslint-disable no-restricted-syntax */// this is a debug-only section
   let counter = 0;

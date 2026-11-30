@@ -1,4 +1,5 @@
 import { isEmpty } from '@/common';
+import browser from '@/common/browser';
 import { kDownloads } from '@/common/consts';
 import { FORBIDDEN_HEADER_RE, requests } from './requests-core';
 import { downloads, flushSession } from './session-data';

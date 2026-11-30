@@ -121,6 +121,7 @@ import {
   debounce, formatByteLength, getFullUrl, getLocaleString, getScriptHome, i18n, isRemote,
   makePause, sendCmdDirectly, trueJoin,
 } from '@/common';
+import browser from '@/common/browser';
 import { FMT_SIZE_KB_MB } from '@/common/consts';
 import { keyboardService, isMacintosh } from '@/common/keyboard';
 import initCache from '@/common/cache';

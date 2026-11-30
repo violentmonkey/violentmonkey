@@ -1,3 +1,4 @@
+import browser from '@/common/browser';
 import { i18n } from '@/common/util';
 
 export const INJECTED_DATA_ID = '1000';

@@ -1,4 +1,5 @@
 import { i18n, defaultImage, sendTabCmd, trueJoin } from '@/common';
+import browser from '@/common/browser';
 import { addPublicCommands, commands, init } from './init';
 import sessionData, { flushSession, kNotifications, notifications } from './session-data';
 import { tabOpen } from './tabs';
