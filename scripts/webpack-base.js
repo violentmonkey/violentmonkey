@@ -4,6 +4,7 @@ const escapeStringRegexp = require('escape-string-regexp').default;
 const { alias, extensions, isProd, DIST } = require('./common');
 const { getBrowserTargets } = require('./manifest-helper');
 const minimizer = isProd && require('./webpack-minimizer');
+require('./webpack-simplify-output');
 
 const PUBLIC_LIB = '/public/lib';
 const sharedPlugins = [
