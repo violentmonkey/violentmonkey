@@ -236,13 +236,13 @@ import {
 } from '@/common';
 import handlers from '@/common/handlers';
 import { objectPick } from '@/common/object';
-import { EXTERNAL_LINK_PROPS, getActiveElement } from '@/common/ui';
+import { EXTERNAL_LINK_PROPS, getActiveElement, isTouch } from '@/common/ui';
 import Icon from '@/common/ui/icon';
 import SettingsPopup from '@/common/ui/settings-popup.vue';
 import { getSortModes } from '@/common/ui/script-sort-modes.vue';
 import VmVersion from '@/common/ui/vm-version.vue';
 import { handleTabNavigation, isInput, kbdTypable, keyboardService } from '@/common/keyboard';
-import { isFullscreenPopup, store } from '../utils';
+import { store } from '../utils';
 
 let mousedownElement;
 const HOME = extensionManifest.homepage_url.split('/')[2];
@@ -286,7 +286,9 @@ options.hook((changes) => {
         ? { ...optionsData[key], ...v }
         : v;
       if (key === kPopupWidth) {
-        document.body.style.width = isFullscreenPopup ? 'auto' : v + 'px';
+        document.body.style.width = isTouch && innerWidth > screen.availWidth - 200
+          ? 'auto'
+          : v + 'px';
       }
     }
   }

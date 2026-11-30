@@ -2,10 +2,10 @@ import { getScriptName, i18n, sendCmdDirectly } from '@/common';
 import browser from '@/common/browser';
 import handlers from '@/common/handlers';
 import { loadCommandIcon, loadScriptIcon } from '@/common/load-script-icon';
-import { render } from '@/common/ui';
+import { isTouch, render } from '@/common/ui';
 import '@/common/ui/style';
 import App from './views/app';
-import { emptyStore, isFullscreenPopup, store } from './utils';
+import { emptyStore, store } from './utils';
 
 const CMD_FRAME_IDS = Symbol('frameIds'); // a Symbol doesn't clash with user-specified keys
 let idMapMain, idMapFrames;
@@ -131,7 +131,9 @@ async function setPopup(data, { [kFrameId]: frameId, url }) {
     hPrev = Math.max(innerHeight, 100); // ignore the not-yet-resized popup e.g. in Firefox
     window.onresize = onResize;
     // Mobile browsers show the popup maximized to the entire screen, no resizing
-    if (isFullscreenPopup && hPrev > document.body.clientHeight) onResize();
+    if (isTouch && innerHeight > screen.availHeight - 200 && hPrev > document.body.clientHeight) {
+      onResize();
+    }
   }
 }
 
