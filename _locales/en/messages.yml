@@ -843,6 +843,9 @@ labelTranslator:
   description: Label of translator.
   message: 'Translator: '
   touched: false
+labelTopLevelAwait:
+  description: Label of a script setting in custom meta data editor, $1 is replaced with <await>
+  message: 'Top-level $1: '
 labelUpdateCustom:
   description: Option to enter a custom five-field cron expression for script update checks
   message: Custom cron expression

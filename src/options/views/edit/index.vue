@@ -154,6 +154,12 @@ const CUSTOM_ENUM = [
   RUN_AT,
 ];
 const toEnum = val => val || null; // `null` removes the prop from script object
+const CUSTOM_NUMBOOL = [
+  'noframes',
+  'topLevelAwait',
+];
+/** @return { 0 | 1 | null } */
+const stringToNullBool = val => val ? +val : null;
 const K_PREV_PANEL = 'Alt-PageUp';
 const K_NEXT_PANEL = 'Alt-PageDown';
 const compareString = (a, b) => (a < b ? -1 : a > b);
@@ -341,8 +347,6 @@ async function save() {
   if (shouldSavePositionOnSave) savePosition();
   const scr = script.value;
   const { config, custom } = scr;
-  const { notifyUpdates } = config;
-  const { noframes } = custom;
   try {
     const id = scr.props.id;
     const res = await sendCmdDirectly('ParseScript', {
@@ -351,14 +355,14 @@ async function save() {
       config: {
         enabled: +config.enabled,
         httpOnly: +config.httpOnly,
-        notifyUpdates: notifyUpdates ? +notifyUpdates : null, // 0, 1, null
+        notifyUpdates: stringToNullBool(config.notifyUpdates),
         shouldUpdate: collectShouldUpdate(config), // 0, 1, 2
       },
       custom: {
         ...objectPick(custom, Object.keys(CUSTOM_PROPS), toProp),
         ...objectPick(custom, CUSTOM_LISTS, toList),
         ...objectPick(custom, CUSTOM_ENUM, toEnum),
-        noframes: noframes ? +noframes : null,
+        ...objectPick(custom, CUSTOM_NUMBOOL, stringToNullBool),
       },
       // User created scripts MUST be marked `isNew` so that
       // the backend is able to check namespace conflicts,
@@ -428,7 +432,6 @@ function onScript(scr) {
   config.httpOnly = !!config.httpOnly;
   config.shouldUpdate = !!shouldUpdate;
   config.notifyUpdates = nullBool2string(config.notifyUpdates);
-  custom.noframes = nullBool2string(custom.noframes);
   // Adding placeholders for any missing values so deepEqual can work properly
   for (const key in CUSTOM_PROPS) {
     if (custom[key] == null) custom[key] = CUSTOM_PROPS[key];
@@ -440,6 +443,9 @@ function onScript(scr) {
     const val = custom[key];
     // Adding a new row so the user can click it and type, just like in an empty textarea.
     custom[key] = val ? `${val.join('\n')}${val.length ? '\n' : ''}` : '';
+  }
+  for (const key of CUSTOM_NUMBOOL) {
+    custom[key] = nullBool2string(custom[key]);
   }
   onChange();
   if (!config.removed) savedCopy = deepCopy(scr);

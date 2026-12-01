@@ -16,7 +16,11 @@
         }}</tooltip>
       </label>
     </div>
-    <h4 v-text="i18n('editLabelMeta')"></h4>
+    <h4>{{i18n('editLabelMeta')}}
+      <a :href="VM_HOME + '/api/metadata-block'" class="ml-1" target="_blank">
+        <icon name="info"/>
+      </a>
+    </h4>
     <dl class="grid3">
       <dd>
         <code>@run-at</code>
@@ -44,6 +48,19 @@
           <option value="" v-text="i18n('labelRunAtDefault')"/>
           <option value="0" v-text="i18n('genericOn')"/>
           <option value="1" v-text="i18n('genericOff')"/>
+        </select>
+      </dd>
+      <dd>
+        <code>@top-level-await</code>
+      </dd>
+      <dd>
+        <locale-group i18n-key="labelTopLevelAwait"><code>await</code></locale-group>
+      </dd>
+      <dd>
+        <select v-model="custom.topLevelAwait" :disabled="readOnly">
+          <option value="" v-text="i18n('labelRunAtDefault')"/>
+          <option value="1" v-text="i18n('genericOn')"/>
+          <option value="0" v-text="i18n('genericOff')"/>
         </select>
       </dd>
       <dd>
@@ -105,9 +122,11 @@
 
 <script setup>
 import { computed, nextTick, onActivated, onDeactivated, ref, shallowRef } from 'vue';
+import Icon from '@/common/ui/icon.vue';
+import LocaleGroup from '@/common/ui/locale-group.vue';
 import Tooltip from '@/common/ui/tooltip';
 import { getScriptHome, i18n } from '@/common';
-import { ESC_STR_RE, KNOWN_INJECT_INTO, kOrigTag, kTag } from '@/common/consts';
+import { ESC_STR_RE, KNOWN_INJECT_INTO, kOrigTag, kTag, VM_HOME } from '@/common/consts';
 import hookSetting from '@/common/hook-setting';
 import { objectPick } from '@/common/object';
 import { kGmCookieHttpOnly } from '@/common/options-defaults';

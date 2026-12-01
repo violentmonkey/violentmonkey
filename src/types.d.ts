@@ -225,6 +225,7 @@ declare interface VMScript {
     runAt?: VMScriptRunAt;
     /** @since v2.36 */
     tag?: string[];
+    topLevelAwait?: boolean;
   };
   meta: {
     author?: string;
