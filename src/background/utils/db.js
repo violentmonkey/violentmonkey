@@ -122,12 +122,9 @@ addOwnCommands({
   ParseMetaErrors: data => parseMetaWithErrors(data).errors,
   ParseScript: parseScript,
   /** @return {Promise<void>} */
-  UpdateScriptInfo({ id, config, custom }) {
-    return updateScriptInfo(id, {
-      config,
-      custom,
-      props: { lastModified: Date.now() },
-    });
+  UpdateScriptInfo({ id, ...data }) {
+    data.props = { lastModified: Date.now() };
+    return updateScriptInfo(id, data);
   },
   /** @return {Promise<number>} */
   Vacuum: vacuum,
@@ -603,15 +600,16 @@ export function checkRemove({ force } = {}) {
  * @param {DeepPartial<VMScript>} data
  */
 export async function updateScriptInfo(id, data) {
+  const enabled = data.config?.enabled;
   const script = scriptMap[id];
   // A toggle bumps the global clock so sync merges `config.enabled` like `position`:
   // last syncer wins by comparing global `lastModified` with the remote meta timestamp.
-  if (data.config?.enabled != null
-  && getInt(script.config.enabled) !== getInt(data.config.enabled)) {
+  if (enabled != null && getInt(enabled) !== getInt(script.config.enabled)) {
     updateLastModified();
   }
   for (const key in data) { // shallow merge
-    if (script[key]) Object.assign(script[key], data[key]);
+    const dst = script[key];
+    if (dst) data[key]::forEachEntry(([k, v]) => v == null ? delete dst[k] : dst[k] = v);
   }
   await Promise.all([
     storage.api.set({ [S_SCRIPT_PRE + id]: script }),
