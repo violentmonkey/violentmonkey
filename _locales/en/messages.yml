@@ -536,8 +536,11 @@ labelExportScriptData:
   description: Option to export script data along with scripts.
   message: Export script data
 labelExposeStatus:
-  description: Option in advanced settings.
-  message: 'Expose installed version on userscript catalog sites: $1'
+  description: >-
+    Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
+  message: >-
+    Sites allowed to check the version number of your script to show an update
+    button: $1
 labelFastInject:
   description: (`$1` will be shown as `page`) Option in Advanced settings.
   message: Alternative $1 mode
