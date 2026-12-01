@@ -7,6 +7,18 @@
         <span v-text="i18n('buttonEnable')"/>
       </label>
     </div>
+    <div class="mb-2">
+      <label>
+        <component class="icon" style="margin: 0 -2px"
+                   :is="config[INCOGNITO] !== '0' ? IconIncognito : IconIncognitoOff"
+                   :class="{ unset: !config[INCOGNITO] }"/>
+        <select v-model="config[INCOGNITO]" :disabled="readOnly" style="border: none">
+          <option value="" v-text="INCOGNITO_TITLES[2]"/>
+          <option value="1" v-text="INCOGNITO_TITLES[1]"/>
+          <option value="0" v-text="INCOGNITO_TITLES[0]"/>
+        </select>
+      </label>
+    </div>
     <VMSettingsUpdate v-bind="{script}" class="mb-2"/>
     <div class="mb-2" v-if="hasGmCookie || config.httpOnly">
       <label>
@@ -123,10 +135,12 @@
 <script setup>
 import { computed, nextTick, onActivated, onDeactivated, ref, shallowRef } from 'vue';
 import Icon from '@/common/ui/icon.vue';
+import IconIncognito from '~icons/mdi/incognito';
+import IconIncognitoOff from '~icons/mdi/incognito-off';
 import LocaleGroup from '@/common/ui/locale-group.vue';
 import Tooltip from '@/common/ui/tooltip';
 import { getScriptHome, i18n } from '@/common';
-import { ESC_STR_RE, KNOWN_INJECT_INTO, kOrigTag, kTag, VM_HOME } from '@/common/consts';
+import { ESC_STR_RE, INCOGNITO, KNOWN_INJECT_INTO, kOrigTag, kTag, VM_HOME } from '@/common/consts';
 import hookSetting from '@/common/hook-setting';
 import { objectPick } from '@/common/object';
 import { kGmCookieHttpOnly } from '@/common/options-defaults';
@@ -134,7 +148,7 @@ import VMSettingsUpdate from './settings-update';
 import {
   kDownloadURL, kExclude, kExcludeMatch, kHomepageURL, kIcon, kInclude, kMatch, kName, kOrigExclude,
   kOrigExcludeMatch, kOrigInclude, kOrigMatch, kUpdateURL, kComment,
-  store, updateTags,
+  store, updateTags, INCOGNITO_TITLES,
 } from '../../utils';
 
 const props = defineProps({

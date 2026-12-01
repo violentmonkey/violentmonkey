@@ -153,12 +153,15 @@
           :viewTable="filters.viewTable"
           :hotkeys="scriptHotkeys"
           :activeTags
-          @remove="handleActionRemove"
-          @restore="handleActionRestore"
-          @toggle="handleActionToggle"
-          @update="handleActionUpdate"
-          @scrollDelta="handleSmoothScroll"
-          @clickTag="handleClickTag"
+          v-on="{
+            [REMOVE]: handleActionRemove,
+            [RESTORE]: handleActionRestore,
+            [TOGGLE]: handleActionToggle,
+            [INCOGNITO]: handleActionToggleIncognito,
+            [UPDATE]: handleActionUpdate,
+            [SCROLL_DELTA]: handleSmoothScroll,
+            [CLICK_TAG]: handleClickTag,
+          }"
         />
       </div>
     </div>
@@ -183,7 +186,9 @@ import { computed, reactive, nextTick, onMounted, watch, ref, onBeforeUnmount } 
 import Dropdown from '@/common/ui/dropdown';
 import Tooltip from '@/common/ui/tooltip';
 import { i18n, sendCmdDirectly, debounce, ensureArray, trueJoin, formatByteLength, readBlob } from '@/common';
-import { INFERRED, kSortAlpha, kSortAuthor, kSortExec, kSortSize, kSortUpdate, kSortVisit } from '@/common/consts';
+import {
+  INCOGNITO, INFERRED, kSortAlpha, kSortAuthor, kSortExec, kSortSize, kSortUpdate, kSortVisit,
+} from '@/common/consts';
 import handlers from '@/common/handlers';
 import options from '@/common/options';
 import hookSetting from '@/common/hook-setting';
@@ -208,11 +213,11 @@ import IconUser from '~icons/tdesign/user-arrow-up';
 import IconUserDown from '~icons/tdesign/user-arrow-down';
 import SettingCheck from '@/common/ui/setting-check';
 import { customCssElem, onMediaWidth, NARROW_WIDTH } from '@/common/ui/style';
-import ScriptSortModes from '@/common/ui/script-sort-modes.vue';
-import { getSortModes } from '@/common/ui/script-sort-modes.vue';
+import ScriptSortModes, { getSortModes } from '@/common/ui/script-sort-modes.vue';
 import {
   createSearchRules, filteredScripts, formatSizesStr, markRemove, performSearch, runInBatch, setLocationHash,
   SIZE_TITLES, sortedScripts, store, TOGGLE_OFF, TOGGLE_ON,
+  CLICK_TAG, EDIT, REMOVE, RESTORE, SCROLL_DELTA, TOGGLE, UNDO, UPDATE,
 } from '../utils';
 import toggleDragging from '../utils/dragging';
 import ScriptItem from './script-item';
@@ -231,12 +236,6 @@ const NEW_LINKS = [
   [i18n('buttonInstallFromURL'),
     { tabIndex: 0, onclick: handleInstallFromURL }],
 ];
-const EDIT = 'edit';
-const REMOVE = 'remove';
-const RESTORE = 'restore';
-const TOGGLE = 'toggle';
-const UNDO = 'undo';
-const UPDATE = 'update';
 const sortModes = getSortModes({
   [kSortExec]: [IconSort, IconSortDown],
   [kSortAlpha]: [IconAlpha, IconAlphaDown],
@@ -271,6 +270,7 @@ const conditionScriptFocusedWithoutButton = `${conditionNotSearch} && !buttonFoc
 const conditionHotkeys = `${conditionNotSearch} && selectedScript && showHotkeys`;
 const scriptHotkeys = {
   [EDIT]: 'e',
+  [INCOGNITO]: 'i',
   [TOGGLE]: 'space',
   [UPDATE]: 'r',
   [RESTORE]: 'r',
@@ -645,6 +645,15 @@ function handleActionToggle(script) {
     id: script.props.id,
     config: {
       enabled: script.config.enabled ? 0 : 1,
+    },
+  });
+}
+function handleActionToggleIncognito(script) {
+  const val = script.config[INCOGNITO];
+  return sendCmdDirectly('UpdateScriptInfo', {
+    id: script.props.id,
+    config: {
+      [INCOGNITO]: script.config[INCOGNITO] = val ? 0 : (val ?? 1) || null,
     },
   });
 }

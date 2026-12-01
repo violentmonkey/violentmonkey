@@ -42,6 +42,15 @@ export const kUpdateURL = 'updateURL';
 export const TOGGLE_ON = 'toggle-on';
 export const TOGGLE_OFF = 'toggle-off';
 
+export const CLICK_TAG = 'clickTag';
+export const EDIT = 'edit';
+export const REMOVE = 'remove';
+export const RESTORE = 'restore';
+export const SCROLL_DELTA = 'scrollDelta';
+export const TOGGLE = 'toggle';
+export const UNDO = 'undo';
+export const UPDATE = 'update';
+
 // Same order as getSizes and sizesPrefixRe
 export const SIZE_TITLES = [
   i18n('editNavCode'),
@@ -49,6 +58,11 @@ export const SIZE_TITLES = [
   i18n('editNavValues'),
   '@require',
   '@resource',
+];
+export const INCOGNITO_TITLES = [
+  /*0*/i18n('toggleIncognitoNot'),
+  /*1*/i18n('toggleIncognitoOnly'),
+  /*?*/i18n('toggleIncognito'),
 ];
 /** Prevent wrapping for big space-separated numbers */
 export const formatSizesStr = str => str.trim().replace(/\x20/g, '\xA0');

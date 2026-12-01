@@ -4,8 +4,8 @@ import {
   trueJoin,
 } from '@/common';
 import {
-  CACHE_KEYS, FETCH_OPTS, INFERRED, kDownloads, kTag, PROMISE, REQ_KEYS, TIMEOUT_24HOURS,
-  TIMEOUT_WEEK, TL_AWAIT, VALUE_IDS,
+  AREA_INCOGNITO, AREA_TOP, CACHE_KEYS, FETCH_OPTS, INCOGNITO, INFERRED, kDownloads, kTag, PROMISE,
+  REQ_KEYS, TIMEOUT_24HOURS, TIMEOUT_WEEK, TL_AWAIT, VALUE_IDS,
 } from '@/common/consts';
 import { deepCopy, deepSize, forEachEntry, forEachKey, forEachValue } from '@/common/object';
 import { isGmStorageGranted } from '@/common/script';
@@ -17,7 +17,9 @@ import {
 } from './script';
 import { testBlacklist, testerBatch, testScript } from './tester';
 import { getImageData } from './icon';
-import { addOwnCommands, addPublicCommands, commands, init, resolveInit } from './init';
+import {
+  addOwnCommands, addPublicCommands, commands, incognitoAllowed, init, resolveInit,
+} from './init';
 import { installedOver, NEW_INSTALL } from './on-installed';
 import patchDB from './patch-db';
 import { permissionDownloads } from './permissions';
@@ -323,16 +325,17 @@ const notifiedBadScripts = new Set();
 /**
  * @desc Get scripts to be injected to page with specific URL.
  * @param {string} url
- * @param {boolean} isTop
+ * @param {number} area
  * @param {Array} [errors] - omit to enable EnvDelayed mode
  * @param {Object} [prevIds] - used by the popup to return an object with only new ids
  *   (disabled, newly installed, non-matching due to SPA navigation)
  * @return {VMInjection.EnvStart | VMInjection.EnvDelayed | Object | void }
  */
-export function getScriptsByURL(url, isTop, errors, prevIds) {
+export function getScriptsByURL(url, area, errors, prevIds) {
   if (testBlacklist(url)) return;
   const allIds = {};
   const isDelayed = !errors;
+  const isTop = area & AREA_TOP;
   /** @type {VMInjection.EnvStart} */
   let envStart;
   /** @type {VMInjection.EnvDelayed} */
@@ -341,12 +344,13 @@ export function getScriptsByURL(url, isTop, errors, prevIds) {
   testerBatch(errors || true);
   for (const script of aliveScripts) {
     const {
-      config: { enabled },
+      config: { enabled, [INCOGNITO]: incognito },
       custom,
       meta,
       props: { id },
     } = script;
     if ((prevIds ? id in prevIds : !enabled)
+    || incognito != null && !incognito !== !(area & AREA_INCOGNITO)
     || !((isTop || !(custom.noframes ?? meta.noframes)) && testScript(url, script))) {
       continue;
     }
@@ -488,6 +492,7 @@ export async function getData({ id, ids, sizes, sync }) {
   const scripts = getScriptsByIdsOrAll(ids);
   scripts.forEach(inferScriptProps);
   res[kDownloads] = permissionDownloads;
+  res[INCOGNITO] = incognitoAllowed;
   res[SCRIPTS] = scripts;
   // Sizes are matched to scripts by index, so they have to come from the same list
   if (sizes) res.sizes = scripts.map(getScriptSize);

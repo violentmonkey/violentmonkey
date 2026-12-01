@@ -193,6 +193,7 @@ declare type VMBadgeData = {
 declare interface VMScript {
   config: {
     enabled: NumBool;
+    incognito?: NumBoolNull;
     removed: NumBool;
     httpOnly: NumBool;
     /** 2 = allow updates and local edits */

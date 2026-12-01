@@ -99,6 +99,18 @@
               <icon :name="isEnabled ? TOGGLE_ON : TOGGLE_OFF"/>
             </a>
           </tooltip>
+          <tooltip v-if="incognitoAvailable" align="start"
+                   :content="INCOGNITO_TITLES[incognito ? 1 : (incognito ?? 2) || 0]"
+                   :class="{ unset: incognito == null }">
+            <a
+              class="btn-ghost"
+              @click="emitScript(INCOGNITO)"
+              :data-hotkey="hotkeys[INCOGNITO]"
+              :tabIndex>
+              <IconIncognito v-if="incognito ?? 1" class="icon w16" />
+              <IconIncognitoOff v-else class="icon w16" />
+            </a>
+          </tooltip>
           <tooltip
             :disabled="!canUpdate || script.checking"
             :content="i18n('updateScript') + ' | ' + i18nUpdateScriptForced"
@@ -158,10 +170,13 @@
 
 <script>
 import { formatTime, getLocaleString, getScriptHome, getScriptSupportUrl, i18n } from '@/common';
-import { INFERRED, kTag } from '@/common/consts';
+import { INCOGNITO, INFERRED, kTag } from '@/common/consts';
 import { EXTERNAL_LINK_PROPS, getActiveElement, showConfirmation } from '@/common/ui';
 import { isInput, keyboardService, toggleTip } from '@/common/keyboard';
-import { kDescription, store, TOGGLE_OFF, TOGGLE_ON } from '../utils';
+import {
+  CLICK_TAG, REMOVE, RESTORE, SCROLL_DELTA, TOGGLE, TOGGLE_OFF, TOGGLE_ON, UPDATE, kDescription,
+  store,
+} from '../utils';
 
 const itemMargin = 8;
 const i18nUpdateScriptForced = i18n('updateScriptForced');
@@ -177,6 +192,9 @@ import { computed, ref, watch } from 'vue';
 import Dropdown from '@/common/ui/dropdown';
 import Tooltip from '@/common/ui/tooltip';
 import Icon from '@/common/ui/icon';
+import IconIncognito from '~icons/mdi/incognito';
+import IconIncognitoOff from '~icons/mdi/incognito-off';
+import { INCOGNITO_TITLES } from '@/options/utils';
 
 const props = defineProps([
   'script',
@@ -189,15 +207,18 @@ const props = defineProps([
   'activeTags',
 ]);
 const emit = defineEmits([
-  'clickTag',
-  'remove',
-  'restore',
-  'scrollDelta',
-  'toggle',
-  'update',
+  CLICK_TAG,
+  INCOGNITO,
+  REMOVE,
+  RESTORE,
+  SCROLL_DELTA,
+  TOGGLE,
+  UPDATE,
 ]);
 const $root = ref();
 const canRender = ref(props.visible);
+const incognito = computed(() => props.script.config[INCOGNITO]);
+const incognitoAvailable = store[INCOGNITO];
 const isEnabled = computed(() => props.script.config.enabled);
 const isRemoved = computed(() => props.script.config.removed);
 const showRecycle = computed(() => store.route.paths[0] === TAB_RECYCLE);
@@ -253,10 +274,10 @@ const urls = computed(() => ({
 }));
 
 const emitScript = event => emit(event, props.script);
-const onRemove = () => emitScript('remove');
-const onRestore = () => emitScript('restore');
-const onTagClick = item => emit('clickTag', item);
-const onToggle = () => emitScript('toggle');
+const onRemove = () => emitScript(REMOVE);
+const onRestore = () => emitScript(RESTORE);
+const onTagClick = item => emit(CLICK_TAG, item);
+const onToggle = () => emitScript(TOGGLE);
 const onUpdate = async evt => {
   evt.preventDefault(); // for contextmenu
   let what = props.script;
@@ -264,7 +285,7 @@ const onUpdate = async evt => {
   || await showConfirmation(i18n('confirmManualUpdate'))) {
     what = [what];
     what.force = evt.type !== 'click';
-    emit('update', what);
+    emit(UPDATE, what);
   }
 };
 /**
@@ -306,7 +327,7 @@ watch(() => props.focused, (value, prevValue) => {
       // focus without scrolling, then scroll smoothly
       $el.focus({ preventScroll: true });
     }
-    emit('scrollDelta', delta);
+    emit(SCROLL_DELTA, delta);
   }
 });
 </script>

@@ -3,8 +3,8 @@ import browser from '@/common/browser';
 import { executeScript, INJECTED_API_ID, INJECTED_DATA_ID } from '@/common/browser-scripts-api';
 import initCache from '@/common/cache';
 import {
-  __CODE, BLACKLIST, CACHE_KEYS, GLOB_ALL, kDownloadMode, kMainFrame, kSubFrame, REQ_KEYS, UNWRAP,
-  VALUE_IDS, XHR_COOKIE_RE,
+  __CODE, AREA_TOP, BLACKLIST, CACHE_KEYS, GLOB_ALL, kDownloadMode, kMainFrame, kSubFrame, REQ_KEYS,
+  UNWRAP, VALUE_IDS, XHR_COOKIE_RE,
 } from '@/common/consts';
 import { forEachEntry, objectSet } from '@/common/object';
 import { kGmDownloadViaApi, kPageMenuCommands } from '@/common/options-defaults';
@@ -80,9 +80,7 @@ const resolveDataCodeStr = `(${(global, key, data) => {
     global[key] = data;
   }
 }})`;
-export const getKey = (url, isTop) => (
-  isTop ? url : `-${url}`
-);
+export const getKey = (url, area) => area === AREA_TOP ? url : area + url;
 /** @param {chrome.webRequest.WebRequestDetails} info */
 export const isTopFrame = info => info.frameType === 'outermost_frame' || !info[kFrameId];
 

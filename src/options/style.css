@@ -132,8 +132,16 @@ textarea:not([rows="1"]):not(.h100) {
   background: var(--bg);
 }
 
+.unset {
+  color: var(--fill-3);
+}
+
 .vl-modal {
   z-index: 3000;
+}
+
+.w16 {
+  width: 16px;
 }
 
 .in-out {

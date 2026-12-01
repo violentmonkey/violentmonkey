@@ -5,7 +5,7 @@ import { kMainFrame, kDiscard } from '@/common/consts';
 import cache from './cache';
 import { getData, getScriptsByURL } from './db';
 import { getFailureReason } from './icon';
-import { addOwnCommands, addPublicCommands, commands } from './init';
+import { addOwnCommands, addPublicCommands, commands, inIncognitoContext } from './init';
 import { setMenus } from './page-menu-commands';
 import { badges } from './session-data';
 
@@ -78,7 +78,7 @@ browser.webRequest.onBeforeRequest.addListener(prefetchSetPopup, {
 async function augmentSetPopup(data, src, key) {
   data[MORE] = true;
   const ids = data[IDS];
-  const moreIds = getScriptsByURL(src.url, src[kTop], null, ids);
+  const moreIds = getScriptsByURL(src.url, !!src[kTop] + 2 * inIncognitoContext, null, ids);
   Object.assign(ids, moreIds);
   Object.assign(data, await getData({ [IDS]: Object.keys(ids), sizes: true }));
   data = [data, src];

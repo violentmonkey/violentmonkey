@@ -109,7 +109,7 @@ import {
   debounce, formatByteLength, getScriptName, getScriptUpdateUrl, i18n, isEmpty,
   nullBool2string, sendCmdDirectly, trueJoin,
 } from '@/common';
-import { ERR_BAD_PATTERN, VM_DOCS_MATCHING, VM_HOME, kOrigTag, kTag } from '@/common/consts';
+import { ERR_BAD_PATTERN, INCOGNITO, VM_DOCS_MATCHING, VM_HOME, kOrigTag, kTag } from '@/common/consts';
 import { deepCopy, deepEqual, objectPick } from '@/common/object';
 import { externalEditorInfoUrl, focusMe, getActiveElement, showMessage } from '@/common/ui';
 import { keyboardService } from '@/common/keyboard';
@@ -123,6 +123,10 @@ import {
 } from '../../utils';
 
 const EXTERNALS = 'externals';
+const CONFIG_NUMBOOL = [
+  'notifyUpdates',
+  INCOGNITO,
+];
 const CUSTOM_PROPS = {
   [kComment]: '',
   [kName]: '',
@@ -355,8 +359,8 @@ async function save() {
       config: {
         enabled: +config.enabled,
         httpOnly: +config.httpOnly,
-        notifyUpdates: stringToNullBool(config.notifyUpdates),
         shouldUpdate: collectShouldUpdate(config), // 0, 1, 2
+        ...objectPick(config, CONFIG_NUMBOOL, stringToNullBool),
       },
       custom: {
         ...objectPick(custom, Object.keys(CUSTOM_PROPS), toProp),
@@ -431,7 +435,9 @@ function onScript(scr) {
   config.enabled = !!config.enabled;
   config.httpOnly = !!config.httpOnly;
   config.shouldUpdate = !!shouldUpdate;
-  config.notifyUpdates = nullBool2string(config.notifyUpdates);
+  for (const key of CONFIG_NUMBOOL) {
+    config[key] = nullBool2string(config[key]);
+  }
   // Adding placeholders for any missing values so deepEqual can work properly
   for (const key in CUSTOM_PROPS) {
     if (custom[key] == null) custom[key] = CUSTOM_PROPS[key];
