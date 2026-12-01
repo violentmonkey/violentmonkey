@@ -55,7 +55,7 @@ addPublicCommands({
       if (dlInTab && res[kFileName]/*added in xhr.js*/) {
         fileName ||= res[kFileName];
         if (frameId &&
-          await sendTabCmd(tabId, 'Download', [data.response, fileName], { frameId: 0 })
+          await sendTabCmd(tabId, 'Download', [data, fileName], { frameId: 0 })
             .catch(console.warn)
         ) delete res[kFileName];
       }

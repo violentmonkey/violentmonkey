@@ -106,7 +106,7 @@ export function xhrCallbackWrapper(req, events, blobbed, chunked, isJson) {
       else downloadBlob(response, fileName);
     }
     const shouldSendResponse =
-      !upload && (!dl || fileNameForTabDL) && shouldNotify && (!isJson || readyState4) && !sent;
+      !upload && (dl && fileNameForTabDL || shouldNotify) && (!isJson || readyState4) && !sent;
     if (shouldSendResponse) {
       sent = true;
       for (let i = 1; i < numChunks; i += 1) {
@@ -128,7 +128,7 @@ export function xhrCallbackWrapper(req, events, blobbed, chunked, isJson) {
       id,
       type,
       /** @type {VMScriptResponseObject} */
-      data: shouldNotify ? {
+      data: IS_FIREFOX && fileNameForTabDL ? response : shouldNotify ? {
         finalUrl: req.url || xhr.responseURL,
         ...objectPick(xhr, SEND_XHR_PROPS),
         ...objectPick(evt, SEND_PROGRESS_PROPS),
