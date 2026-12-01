@@ -188,6 +188,8 @@ function onResize(evt) {
   if (!evt
   // ignoring intermediate downsize
   || h > hPrev
+  // ignoring transient async resize steps before reaching the browser's popup height cap
+    && h >= Math.min(480, screen.availHeight - 150)
   // ignoring off-by-1 e.g. due to clientHeight being fractional
     && document.body.clientHeight - 1 > h
   ) {

@@ -215,7 +215,7 @@ footer {
     }
   }
   &.expand {
-    overflow-y: auto;
+    overflow-y: hidden;
     > .submenu {
       display: block;
       border-color: var(--fill-4);
