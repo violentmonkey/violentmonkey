@@ -25,6 +25,7 @@ const OPTS_TO_KEEP = [
 ];
 const OPTS_TO_PASS = [
   'conflictAction',
+  'cookiePartition',
   'headers',
   'method',
   'overrideMimeType',
