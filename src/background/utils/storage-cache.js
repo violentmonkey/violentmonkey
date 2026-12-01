@@ -93,10 +93,13 @@ export const cachedStorageApi = storage.api = {
           valuesToFlush[key] = copy;
         } else {
           toWrite[key] = val;
-          if (key.startsWith(S_SCRIPT_PRE) && updateScriptMap(key, val) && val[INFERRED]) {
-            delete (toWrite[key] = { ...val })[INFERRED];
+          if (key.startsWith(S_SCRIPT_PRE)) {
+            if (updateScriptMap(key, val) && val[INFERRED]) {
+              delete (toWrite[key] = { ...val })[INFERRED];
+            }
+          } else {
+            updateScriptSizeContributor(key, val);
           }
-          updateScriptSizeContributor(key, val);
         }
       }
     });
@@ -117,8 +120,9 @@ export const cachedStorageApi = storage.api = {
         if (storage[S_VALUE].toId(key)) {
           valuesToFlush[key] = null;
           ok = false;
+        } else if (key.startsWith(S_SCRIPT_PRE)) {
+          updateScriptMap(key);
         } else {
-          if (key.startsWith(S_SCRIPT_PRE)) updateScriptMap(key);
           updateScriptSizeContributor(key);
         }
       }
@@ -145,7 +149,8 @@ if (!__.MV3) global[WATCH_STORAGE] = fn => {
       const val = changes[key] = changes[key].newValue;
       const exists = val !== undefined ? 1 : 0;
       if (key !== S_MSG_IN && key !== S_MSG_OUT) {
-        if (exists) cache.put(key, val); else cache.del(key);
+        if (exists) cache.put(key, deepCopy(val)); else cache.del(key);
+        (key.startsWith(S_SCRIPT_PRE) ? updateScriptMap : updateScriptSizeContributor)(key, val);
         dbKeys.set(key, exists);
       }
     }

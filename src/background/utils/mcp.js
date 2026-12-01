@@ -1,7 +1,6 @@
 import { ErrorCode, createClient, ToolCallError } from '@violentmonkey/mcp-client';
 import browser from '@/common/browser';
 import { i18n, keepAlive } from '@/common';
-import { extensionOptionsPage } from '@/common/safe-globals';
 import { getScriptRunAt } from '@/common/script';
 import {
   getScriptById, getScripts, parseScript, removeScripts, updateScriptInfo,

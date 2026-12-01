@@ -1,6 +1,6 @@
 <template>
   <div class="page-options">
-    <aside v-if="canRenderAside" :data-recycled="numbers[TAB_RECYCLE] ? '' : null">
+    <aside v-if="canRenderAside" :data-recycled="numbers[kTabRecycle] ? '' : null">
       <a v-if="SHOW_ERROR && store.error" v-text="store.error" :href="extensionDetailsUrl"
          @click="updateTabWithChromeUrl"/>
       <header>
@@ -29,12 +29,12 @@ import { computed, onMounted, ref, watch, watchEffect } from 'vue';
 import { extensionDetailsUrl } from '@/common/browser-scripts-api';
 import { i18n } from '@/common';
 import { keyboardService } from '@/common/keyboard';
-import { TAB_RECYCLE } from '@/common/safe-globals'; // explicit import for the template
 import { setLocationHash, store } from '../utils';
 import Installed from './tab-installed';
 import Settings from './tab-settings';
 import About from './tab-about';
 
+const kTabRecycle = TAB_RECYCLE; // exposing an implicit global for template
 const SHOW_ERROR = __.MV3; // applying conditional compilation to the template
 const i18nSettings = i18n('sideMenuSettings');
 const tabs = [

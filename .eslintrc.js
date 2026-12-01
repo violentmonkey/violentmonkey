@@ -1,5 +1,10 @@
 const secureCoding = require('eslint-plugin-secure-coding');
 const { readGlobalsFile, restrictedSyntax } = require('./scripts/webpack-util');
+const NO_IMPORT = [{
+  group: ['**/*safe-globals*'],
+  message: 'Cannot be imported explicitly. ' +
+    'Vue templates should use `const foo = IMPLICIT_GLOBAL;`',
+}];
 const ovr = makeOverrides();
 
 module.exports = {
@@ -23,6 +28,7 @@ module.exports = {
   rules: {
     'prettier/prettier': 'off',
     'no-constant-condition': 'off',
+    'no-restricted-imports': [2, { patterns: NO_IMPORT }],
     'no-shadow': 2,
     'no-unused-expressions': 2,
     'no-use-before-define': ['error', {
@@ -187,7 +193,10 @@ function makeOverrides() {
     INJECTED_RULES: {
       'no-restricted-imports': [
         'error', {
-          patterns: ['*/common', '*/common/*', '!*/common/consts'],
+          patterns: [...NO_IMPORT, {
+            group: ['*/common', '*/common/*', '!*/common/consts'],
+            message: 'Beware of unsafe access to globals/prototypes',
+          }],
         }
       ],
       'no-restricted-syntax': ['error', ...restrictedSyntax],

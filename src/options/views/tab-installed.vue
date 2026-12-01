@@ -19,7 +19,7 @@
                   v-for="([text, props], i) in NEW_LINKS" :key="i" v-text="text" v-bind="props"/>
                 <a class="dropdown-menu-item" v-if="isEmpty"
                   v-text="`${i18n('buttonImportData')} / ${i18n('labelSync')}...`"
-                  @click="store.isEmpty = 1; setLocationHash(TAB_SETTINGS)"/>
+                  @click="store.isEmpty = 1; setLocationHash(kTabSettings)"/>
               </template>
             </Dropdown>
             <Tooltip :content="i18n('updateScriptsAll')" placement="bottom" align="start">
@@ -196,7 +196,6 @@ import { forEachKey } from '@/common/object';
 import { setRoute, lastRoute } from '@/common/router';
 import { keyboardService, handleTabNavigation, kbdTypable, kbdNavigatable } from '@/common/keyboard';
 import { loadData } from '@/options';
-import { TAB_SETTINGS } from '@/common/safe-globals'; // added as a banner but Vue needs an import
 import { EXTERNAL_LINK_PROPS, getActiveElement, isTouch, showConfirmation, showMessage, vFocus } from '@/common/ui';
 import Icon from '@/common/ui/icon';
 import IconAlpha from '~icons/mdi/sort-alphabetical-ascending';
@@ -224,6 +223,7 @@ import ScriptItem from './script-item';
 import Edit from './edit';
 
 const handleNewScript = () => handleEditScript('_new');
+const kTabSettings = TAB_SETTINGS; // exposing an implicit global for template
 const NEW_LINKS = [
   [i18n('buttonNew'),
     { tabIndex: 0, onclick: handleNewScript }],
