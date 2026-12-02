@@ -2,7 +2,7 @@ import { getScriptName, i18n, sendCmdDirectly } from '@/common';
 import browser from '@/common/browser';
 import handlers from '@/common/handlers';
 import { loadCommandIcon, loadScriptIcon } from '@/common/load-script-icon';
-import { isTouch, render } from '@/common/ui';
+import { render } from '@/common/ui';
 import '@/common/ui/style';
 import App from './views/app';
 import { emptyStore, store } from './utils';
@@ -10,7 +10,6 @@ import { emptyStore, store } from './utils';
 const CMD_FRAME_IDS = Symbol('frameIds'); // a Symbol doesn't clash with user-specified keys
 let idMapMain, idMapFrames;
 let mutex, mutexResolve, port;
-let hPrev;
 
 initialize();
 render(App);
@@ -127,14 +126,6 @@ async function setPopup(data, { [kFrameId]: frameId, url }) {
     }
   }
   if (isTop) mutexResolve(); // resolving at the end after all `await` above are settled
-  if (!hPrev) {
-    hPrev = Math.max(innerHeight, 100); // ignore the not-yet-resized popup e.g. in Firefox
-    window.onresize = onResize;
-    // Mobile browsers show the popup maximized to the entire screen, no resizing
-    if (isTouch && innerHeight > screen.availHeight - 200 && hPrev > document.body.clientHeight) {
-      onResize();
-    }
-  }
 }
 
 function initMutex(delay = 100) {
@@ -181,18 +172,4 @@ async function initialize() {
 function isMyTab(tab) {
   // No `tab` is a FF bug when it sends messages from removed iframes
   return tab && (!store.tab || store.tab.id === tab.id);
-}
-
-function onResize(evt) {
-  const h = innerHeight;
-  if (!evt
-  // ignoring intermediate downsize
-  || h > hPrev
-  // ignoring off-by-1 e.g. due to clientHeight being fractional
-    && document.body.clientHeight - 1 > h
-  ) {
-    window.onresize = null;
-    store.maxHeight = h + 'px';
-  }
-  hPrev = h;
 }
