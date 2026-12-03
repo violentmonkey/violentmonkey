@@ -81,7 +81,9 @@ function postProcessXml(node) {
     node.forEach(postProcessXml);
   } else if (isObject(node)) {
     node::forEachEntry(([key, value]) => {
-      if (key === 'displayname' && typeof value === 'string' && value.startsWith('vm%40')) {
+      if (key === 'getlastmodified' && isObject(value) && typeof value['#text'] === 'string') {
+        node[key] = value['#text'];
+      } else if (key === 'displayname' && typeof value === 'string' && value.startsWith('vm%40')) {
         try {
           node[key] = decodeURIComponent(value);
         } catch {
