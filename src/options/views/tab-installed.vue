@@ -136,7 +136,10 @@
       <div class="scripts"
         v-focus="!state.script"
         ref="refList"
-        :style="`--num-columns:${state.numColumns}`"
+        :style="{
+          '--num-columns': state.numColumns,
+          '--num-icons': 6.5 + store[INCOGNITO] - filters.viewTable,
+        }"
         :data-columns="state.numColumns"
         :data-show-order="filters.showOrder || null"
         :data-table="filters.viewTable || null">

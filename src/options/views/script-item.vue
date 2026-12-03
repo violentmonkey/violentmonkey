@@ -345,6 +345,7 @@ $actionIconSize: calc(2 * $rem);
 
 $nameFontSize: $rem;
 
+$itemBtnW: 30px;
 $itemLineHeight: 1.5;
 $itemMargin: 8px;
 $itemPadT: 12px;
@@ -395,10 +396,10 @@ $removedItemHeight: calc(
   }
   &:not(.removed) {
     .script-buttons-left {
-      min-width: 165px;
+      min-width: calc(var(--num-icons) * $itemBtnW);
     }
     .script-buttons-right {
-      min-width: 30px;
+      min-width: $itemBtnW;
       justify-self: end;
     }
   }
