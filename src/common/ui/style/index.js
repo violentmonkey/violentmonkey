@@ -1,4 +1,4 @@
-import { docElem, isTouch } from '..';
+import { isTouch } from '..';
 import options from '../../options';
 import './style.css';
 
@@ -16,6 +16,7 @@ try {
   localStorage = {};
 }
 
+const docElem = document.documentElement;
 export const NARROW_WIDTH = 800;
 export const mediaWidths = {};
 export const onMediaWidth = (width, root, cb) => {
