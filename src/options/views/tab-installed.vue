@@ -1006,9 +1006,14 @@ $minSearchWidth: 5em;
       .hidden-sm {
         display: none;
       }
-      > :last-child,
+      > :last-child {
+        flex-basis: auto;
+      }
       .filter-search {
         flex: 1;
+        input {
+          flex: 1 1;
+        }
       }
     }
   }
