@@ -20,7 +20,7 @@ export const store = reactive({
   needRefresh: false,
   now: Date.now(),
   sync: [],
-  title: null,
+  title: '',
 });
 
 export const kComment = 'comment';
