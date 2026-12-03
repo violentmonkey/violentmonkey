@@ -137,6 +137,7 @@ footer {
   background: var(--bg);
   > .menu-area {
     padding: $padding calc($padding * .75);
+    user-select: none;
     &:last-child { /* vertical "..." */
       margin: 0 calc($padding * -.5);
     }
