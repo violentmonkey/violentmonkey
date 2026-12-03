@@ -5,6 +5,9 @@ import { deepEqual, forEachEntry, objectGet, objectSet } from './object';
 import defaults from './options-defaults';
 
 let options = {};
+/** @type {{[key]: string]: Set<function>}} */
+let onReady = { __proto__: null };
+const get = key => options[key] ?? objectGet(options, key) ?? objectGet(defaults, key);
 const { hook, fire } = initHooks();
 const ready = (async () => {
   let res, ver, vBG;
@@ -23,7 +26,14 @@ const ready = (async () => {
       chrome.runtime.reload();
       close();
     }
+    Object.setPrototypeOf(options, null);
     fire(options);
+    for (const key in onReady) {
+      for (const fn of onReady[key]) {
+        fn(key ? get(key) : options);
+      }
+    }
+    onReady = null;
   }
 })();
 
@@ -32,18 +42,23 @@ Object.assign(handlers, {
 });
 
 export default {
+  get,
   ready,
   hook,
   update,
-  get(key) {
-    return objectGet(options, key) ?? objectGet(defaults, key);
-  },
   set(key, value) {
     if (deepEqual(value, get(key))) return;
     // the updated options object will be propagated from the background script after a pause
     // so meanwhile the local code should be able to see the new value using options.get()
     objectSet(options, key, value);
     return sendCmdDirectly('SetOptions', { [key]: value });
+  },
+  onReady(fn, key) {
+    if (onReady) {
+      (onReady[key || ''] ||= new Set()).add(fn);
+    } else {
+      fn(key ? get(key) : options);
+    }
   },
 };
 
