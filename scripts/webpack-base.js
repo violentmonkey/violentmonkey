@@ -1,6 +1,5 @@
 const { resolve } = require('path');
 const InlineConstantExportsPlugin = require('@automattic/webpack-inline-constant-exports-plugin');
-const escapeStringRegexp = require('escape-string-regexp').default;
 const { alias, extensions, isProd, DIST } = require('./common');
 const { getBrowserTargets } = require('./manifest-helper');
 const minimizer = isProd && require('./webpack-minimizer');
@@ -9,14 +8,15 @@ require('./webpack-simplify-output');
 const PUBLIC_LIB = '/public/lib';
 const sharedPlugins = [
   new InlineConstantExportsPlugin([
-    RegExp(`/(${[
-      'consts.js',
-      'consts-sync.js',
-      'utils/dnr.js',
-      'utils/on-installed.js',
-      'utils/storage.js',
-    ].map(escapeStringRegexp).join('|')
-    })$`.replaceAll('/', String.raw`[/\\]`)),
+    RegExp(`src/(${[
+      'common/consts',
+      'common/consts-sync',
+      'common/options-defaults',
+      'background/utils/dnr',
+      'background/utils/on-installed',
+      'background/utils/storage',
+    ].join('|')
+    })\\.js$`.replaceAll('/', String.raw`[/\\]`)),
   ]),
 ];
 /** @param {Array<string|RegExp>} items */
