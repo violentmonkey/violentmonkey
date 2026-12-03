@@ -27,7 +27,15 @@ export const defaultsEditor = {
   [kShowTrailingSpace]: true,
   ...defaultsEditorCommon,
 };
-
+export const defaultsFilters = {
+  showEnabledFirst: false,
+  showOrder: false,
+  showVisit: false,
+  /** @type {VMScriptSortMode} */
+  sort: kSortExec,
+  viewSingleColumn: false,
+  viewTable: false,
+};
 export default {
   [IS_APPLIED]: true,
   [BLACKLIST]: FILE_GLOB_ALL,
@@ -74,18 +82,7 @@ export default {
   ffCsp: false,
   ffInject: false,
   xhrInject: false,
-  filters: {
-    /** @type {boolean} */
-    showOrder: false,
-    /** @type {boolean} */
-    showVisit: false,
-    /** @type {VMScriptSortMode} */
-    sort: kSortExec,
-    /** @type {boolean} */
-    viewSingleColumn: false,
-    /** @type {boolean} */
-    viewTable: false,
-  },
+  filters: defaultsFilters,
   [kFiltersPopup]: {
     /** @type {VMScriptSortMode} */
     sort: kSortExec,

@@ -60,8 +60,7 @@ function initScript(script, sizes, code) {
 export function loadData() {
   if (__.MV3) sendCmdDirectly('GetInjectorError').then(err => { store.error = err; });
   const id = (!__.MV3 || !store.busyId) && +store.route.paths[1];
-  return requestData(id)
-  .catch(id && (() => requestData()));
+  return (id || store.loaded !== 'all') && requestData(id).catch(id && (() => requestData()));
   /* Catching in order to retry without an id if the id is invalid.
    * Errors will be shown in showUnhandledError. */
 }
@@ -84,7 +83,7 @@ async function requestData(id) {
   // now we can render
   store.scripts = scripts;
   store.removedScripts = removedScripts;
-  if (store.loaded !== 'all') store.loaded = !allData && !!id || 'all';
+  if (store.loaded !== 'all') store.loaded = allData || !id ? 'all' : true;
 }
 
 /**
