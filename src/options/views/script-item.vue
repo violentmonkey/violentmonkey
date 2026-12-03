@@ -577,29 +577,6 @@ $removedItemHeight: calc(
     // when searching for text the items are shuffled so we can't use different margins on columns
     // TODO: make `sortedScripts` a computed property that only shows visible scripts?
     justify-content: space-between;
-    &[data-columns="3"]::after { // left-aligning items in the last row
-      width: calc(var(--w) - 1px); // subtracting 1px to match margin of `.script`
-      content: '';
-    }
-    &[data-columns="1"], &[data-columns="3"] {
-      .script:nth-child(even) {
-        background-color: var(--fill-0-5);
-      }
-    }
-    &[data-columns="2"] .script {
-      &:nth-child(4n + 2),
-      &:nth-child(4n + 3) {
-        background-color: var(--fill-0-5);
-      }
-    }
-    &[data-columns="4"] .script {
-      &:nth-child(8n + 2),
-      &:nth-child(8n + 4),
-      &:nth-child(8n + 5),
-      &:nth-child(8n + 7) {
-        background-color: var(--fill-0-5);
-      }
-    }
     .script {
       grid-template-columns:
         auto /* main icons */
@@ -613,7 +590,6 @@ $removedItemHeight: calc(
       margin: -1px 0 0 -1px;
       padding: 0 calc(2 * $itemMargin) 0 $itemMargin;
       border-radius: 0;
-      background: none;
       &:hover::after {
         // using a separate element with z-index higher than a sibling's overlapped border
         content: '';
