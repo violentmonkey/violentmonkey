@@ -81,9 +81,9 @@ async function requestData(id) {
     (script.config.removed ? removedScripts : scripts).push(script);
   });
   // now we can render
+  if (store.loaded !== 'all') store.loaded = allData || !id ? 'all' : true;
   store.scripts = scripts;
   store.removedScripts = removedScripts;
-  if (store.loaded !== 'all') store.loaded = allData || !id ? 'all' : true;
 }
 
 /**
