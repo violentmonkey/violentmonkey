@@ -291,6 +291,21 @@ declare interface UIScript extends VMScript {
   noIcon: '' | null;
 }
 
+declare interface UIScriptPopup extends VMScript {
+  id: number;
+  excludes?: [string, {}];
+  failed: boolean;
+  grantless?: string;
+  more: boolean;
+  name: string;
+  pageUrl: string;
+  runs: boolean;
+  runAt?: number;
+  sizeNum: number;
+  syntax: boolean;
+  upd?: string;
+}
+
 declare interface VMScriptSourceOptions extends DeepPartial<Omit<VMScript, 'inferred'>> {
   code?: string;
 

@@ -54,6 +54,7 @@ async function setPopup(data, { [kFrameId]: frameId, url }) {
   if (ids.length) {
     const scope = store[SCRIPTS][isTop ? 0 : 1];
     const { grantless } = data;
+    /** @type {UIScriptPopup[]} */
     const metas = data[SCRIPTS]?.filter(({ props: { id } }) => ids.includes(id))
       || Object.assign(data, await sendCmdDirectly('GetData', { ids, sizes: true }))[SCRIPTS];
     metas.forEach((script, iMeta) => {
@@ -73,20 +74,6 @@ async function setPopup(data, { [kFrameId]: frameId, url }) {
           if (i >= 0) frameScripts.splice(i, 1);
         }
       }
-      /** @typedef {VMScript & {
-       * id: number,
-       * excludes?: [string, {}],
-       * failed: boolean,
-       * grantless?: string,
-       * more: boolean,
-       * name: string,
-       * pageUrl: string,
-       * runs: boolean,
-       * runAt?: number,
-       * sizeNum: number,
-       * syntax: boolean,
-       * upd?: string,
-       * }} UIScriptPopup */
       script.id = id;
       script.excludes = script.upd = null;
       script.name = getScriptName(script);
@@ -97,9 +84,9 @@ async function setPopup(data, { [kFrameId]: frameId, url }) {
         && (v = grantless[id])
         && (delete v.window, v = Object.keys(v).join(', '))
         && i18n('hintGrantless', v.length > 50 ? v.slice(0, 50) + '...' : v);
-      script[MORE] = more;
+      script.more = more;
       script.sizeNum = data.sizes[iMeta].reduce((sum, x) => sum + x, 0);
-      script.syntax = state === ID_INJECTING;
+      script.syntax = !badRealm && !more && state === ID_INJECTING;
       if (badRealm) store.injectionFailure ||= { fixable: data[INJECT_INTO] === PAGE };
       loadScriptIcon(script, data);
     });
