@@ -1,7 +1,6 @@
 <template>
   <div class="tab-installed" ref="scroller">
-    <div v-if="store.canRenderScripts"
-         v-show="!store.title /* edit::onActivated + onDeactivated */">
+    <template v-if="store.canRenderScripts">
       <header class="flex">
         <div v-if="!showRecycle">
           <div class="btn-group">
@@ -167,7 +166,7 @@
           }"
         />
       </div>
-    </div>
+    </template>
     <teleport to="body">
       <!-- KeepAlive must be a direct parent of the component, not of teleport -->
       <KeepAlive :key="store.route.hash" :max="5">
