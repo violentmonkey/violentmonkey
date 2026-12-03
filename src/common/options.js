@@ -1,7 +1,7 @@
 import { i18n, initHooks } from '.';
 import handlers from './handlers';
 import { sendCmdDirectly } from './messaging';
-import { forEachEntry, objectGet, objectSet } from './object';
+import { deepEqual, forEachEntry, objectGet, objectSet } from './object';
 import defaults from './options-defaults';
 
 let options = {};
@@ -39,6 +39,7 @@ export default {
     return objectGet(options, key) ?? objectGet(defaults, key);
   },
   set(key, value) {
+    if (deepEqual(value, get(key))) return;
     // the updated options object will be propagated from the background script after a pause
     // so meanwhile the local code should be able to see the new value using options.get()
     objectSet(options, key, value);
