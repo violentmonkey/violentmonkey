@@ -188,8 +188,8 @@ importers:
   .:
     dependencies:
       '@usync/drive':
-        specifier: ^0.3.3
-        version: 0.3.3
+        specifier: ^0.3.4
+        version: 0.3.4
       '@usync/oauth2':
         specifier: ^0.1.8
         version: 0.1.8
@@ -2435,8 +2435,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@usync/drive@0.3.3':
-    resolution: {integrity: sha512-kOuC0ZFMGQwsS8t88+Ye8zHFIqyuEX+fw4v209OwSYgUcmfXPT+RUJYyOlbpXr6/NHd8y9kPDXgt2+QVfweGkw==}
+  '@usync/drive@0.3.4':
+    resolution: {integrity: sha512-5fiu0ZIaLZ7u4TR+/8IPWnD1TscATsnw/fdep1QCF3P44uabmumvkvGXa+jCAdhYX4cocLclTNkgeo3n4rhWPg==}
 
   '@usync/oauth2@0.1.8':
     resolution: {integrity: sha512-jwOxCwC3zes+O7/aUa/Y9bEnxLkPfuX5kc/jUgUhDzF1n+TeNmqgqnZf+Y56LSpzrRk37BFDcClKnnNsPQDkhQ==}
@@ -8608,7 +8608,7 @@ snapshots:
   '@unrs/resolver-binding-win32-x64-msvc@1.12.2':
     optional: true
 
-  '@usync/drive@0.3.3':
+  '@usync/drive@0.3.4':
     dependencies:
       '@usync/oauth2': 0.1.8
       '@usync/util': 0.1.0
