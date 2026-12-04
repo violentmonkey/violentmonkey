@@ -246,7 +246,7 @@ const sortModes = getSortModes({
   [kSortVisit]: [IconCalendar, IconCalendarDown],
   [kSortSize]: [IconSmallBig, IconBigSmall],
 });
-const filters = reactive(defaultsFilters);
+const filters = reactive({ ...defaultsFilters });
 const conditionAll = 'tabScripts';
 const conditionSearch = `${conditionAll} && ${kbdTypable}`;
 const conditionNotSearch = `${conditionAll} && !${kbdTypable}`;
