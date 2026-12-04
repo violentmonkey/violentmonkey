@@ -79,7 +79,7 @@ async function setPopup(data, { [kFrameId]: frameId, url }) {
       script.name = getScriptName(script);
       script.runs = content || state === PAGE;
       script.pageUrl = url; // each frame has its own URL
-      script.failed = badRealm || state === ID_INJECTING || more;
+      script.failed = badRealm || state === ID_INJECTING;
       script.grantless = grantless
         && (v = grantless[id])
         && (delete v.window, v = Object.keys(v).join(', '))
