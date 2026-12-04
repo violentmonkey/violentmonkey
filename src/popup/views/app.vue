@@ -23,7 +23,8 @@
       </span>
       <span
         class="menu-area"
-        :data-message="i18n('menuDashboard') + '\n' + i18n('popupSettingsHint')"
+        :data-message="i18n('menuDashboard') + '\n' +
+          (isTouch ? i18n('popupSettingsHintTouch') : i18n('popupSettingsHint'))"
         :tabIndex
         @contextmenu.prevent="showSettings = !showSettings"
         @auxclick="$event.button !== 2 && onManage($event)"
@@ -126,7 +127,7 @@
             </a>
             <!-- Using a standard tooltip that's shown after a delay to avoid nagging the user -->
             <div class="submenu-button" :tabIndex @click="onEditScript(item)"
-                 :title="i18n('buttonEditClickHint')">
+                 :title="isTouch ? i18n('buttonEditClickHintTouch') : i18n('buttonEditClickHint')">
               <icon name="code"></icon>
             </div>
             <div

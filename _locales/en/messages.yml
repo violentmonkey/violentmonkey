@@ -62,6 +62,9 @@ buttonEdit:
 buttonEditClickHint:
   description: Tooltip for the Edit button in popup.
   message: You can also Right-click, Ctrl-click, Wheel-click on the script name.
+buttonEditClickHintTouch:
+  description: Tooltip for the Edit button in popup on a touch device.
+  message: You can also long-touch the script name.
 buttonEmptyRecycleBin:
   description: Button to empty the recycle bin.
   message: Empty recycle bin now!
@@ -1182,6 +1185,9 @@ popupSettings:
 popupSettingsHint:
   description: Hint for the config button in the popup
   message: 'Right-click: popup settings'
+popupSettingsHintTouch:
+  description: Hint for the config button in the popup on a touch device
+  message: 'Long-touch: popup settings'
 readonly:
   description: Text in the editor's header for non-editable scripts.
   message: Read-only
