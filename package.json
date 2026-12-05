@@ -113,7 +113,7 @@
     "@usync/oauth2": "^0.1.8",
     "@usync/sync": "^0.1.1",
     "@usync/xml-parser": "^0.1.0",
-    "@violentmonkey/mcp-client": "^0.2.0",
+    "@violentmonkey/mcp-client": "^0.3.0",
     "@violentmonkey/shortcut": "^1.4.4",
     "codemirror": "^5.65.20",
     "fflate": "^0.8.3",

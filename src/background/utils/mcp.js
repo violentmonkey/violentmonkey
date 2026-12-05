@@ -1,4 +1,4 @@
-import { ErrorCode, createClient, ToolCallError } from '@violentmonkey/mcp-client';
+import { CloseCode, ErrorCode, createClient, ToolCallError } from '@violentmonkey/mcp-client';
 import browser from '@/common/browser';
 import { i18n, keepAlive } from '@/common';
 import { getScriptRunAt } from '@/common/script';
@@ -6,7 +6,7 @@ import {
   getScriptById, getScripts, parseScript, removeScripts, updateScriptInfo,
 } from './db';
 import broadcast from './broadcast';
-import { addOwnCommands, addPublicCommands } from './init';
+import { addOwnCommands, addPublicCommands, inIncognitoContext, init } from './init';
 import { grantTab, hasGrant, listGrants, revokeTab } from './mcp-grants';
 import {
   addReport, beginCall, clearExecution, dropExecutionTab, failCall, getHandlers, getResults,
@@ -24,6 +24,7 @@ import { testScriptDetailed } from './tester';
 /** Base of the connect URL: the server may print `/mcp_connect/` or the legacy `.html` */
 export const MCP_CONNECT_URL = 'https://violentmonkey.github.io/mcp_connect';
 const HOST = '127.0.0.1';
+const STORAGE_KEY = 'mcpBridge';
 
 /** @type {{ port: number, token: string } | null} */
 let pending = null;
@@ -43,6 +44,8 @@ const getState = () => ({
   status,
   pending: pending && { port: pending.port },
   port: current?.port,
+  stalled: status === 'closed' && !!client && client.closeCode == null,
+  retryAt: client?.retryAt,
 });
 /** Pushes the state to the settings page instead of it polling the background */
 const notifyState = () => broadcast('McpState', getState());
@@ -57,13 +60,21 @@ addOwnCommands({
   McpReject() {
     pending = null;
   },
+  McpRetry() {
+    client?.retry();
+  },
   McpDisconnect() {
-    client?.close();
+    storage.base.remove(STORAGE_KEY);
+    const c = client;
+    // detach first, or its 'closed' looks like giving up
     client = current = null;
+    c?.close();
     status = 'idle';
+    setActive(false);
     dropGrants();
     clearObserved();
     clearExecution();
+    notifyState();
   },
   /** Open tabs and whether the agent may act on them, for the settings page */
   async McpGetTabs() {
@@ -162,17 +173,22 @@ export function openMcpAuthorization(tabId) {
   return browser.tabs.update(tabId, { url: `${extensionOptionsPage}#settings/mcp` });
 }
 
-function connect({ port, token }) {
+function connect({ port, token, pairingKey }) {
   client?.close();
   current = { port };
-  client = createClient({
+  const c = client = createClient({
     host: HOST,
     port,
-    token,
+    ...pairingKey ? { pairingKey } : { token },
     info: { name: 'Violentmonkey', version: __.VM_VER },
   });
-  registerTools(client);
-  client.on('status', (s) => {
+  registerTools(c);
+  c.on('paired', ({ pairingKey: key }) => storage.base.setOne(STORAGE_KEY, { port, pairingKey: key }));
+  c.on('retry', () => c === client && notifyState());
+  c.on('status', (s) => {
+    if (c !== client) return;
+    // Not on a failed server proof, so an impostor can't unpair us
+    if (s === 'closed' && c.closeCode === CloseCode.PairingInvalid) storage.base.remove(STORAGE_KEY);
     status = s;
     notifyState();
     // Observe pages from the moment a connection is attempted so a blip doesn't lose data
@@ -183,7 +199,16 @@ function connect({ port, token }) {
       clearExecution();
     }
   });
-  client.connect();
+  c.connect();
+}
+
+// Incognito shares the storage and would keep replacing the regular connection
+if (!inIncognitoContext) {
+  (async () => {
+    if (init) await init;
+    const { port, pairingKey } = await storage.base.getOne(STORAGE_KEY) || {};
+    if (port > 0 && port < 65536 && pairingKey && !client) connect({ port, pairingKey });
+  })();
 }
 
 function getAliveScript(id) {
