@@ -21,11 +21,12 @@ export let init = new Promise(resolve => {
     init = null;
   };
 });
-export const inIncognitoContext = __.BG && !!browser.extension.inIncognitoContext;
+/** MV3 is using split incognito mode which means a separate second incognito bg */
+export const inIncognitoContext = __.SW && chrome.extension.inIncognitoContext;
 /** @type {boolean | Promise<boolean>} */
-export let incognitoAllowed = __.BG && inIncognitoContext;
+export let incognitoAllowed = __.SW && inIncognitoContext;
 
-if (__.BG && !incognitoAllowed) {
+if (!__.TEST && !incognitoAllowed) {
   deps.push(incognitoAllowed = browser.extension.isAllowedIncognitoAccess().then(ok => (
     incognitoAllowed = ok
   )));
