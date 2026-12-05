@@ -29,6 +29,10 @@
             cache.marks.tail}}</template>
         <template v-else>{{cache.name}}</template>
       </a>
+      <tooltip v-if="canRender && allSites"
+               :content="i18n('titleAllSites')" align="start" class="script-all-sites">
+        <span v-text="i18n('labelAllSites')"/>
+      </tooltip>
       <div class="script-tags" v-if="canRender">
         <a
           v-if="allSites"

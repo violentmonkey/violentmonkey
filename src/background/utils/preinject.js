@@ -1,10 +1,10 @@
 import { getActiveTab, sendTabCmd } from '@/common';
 import browser from '@/common/browser';
-import { CACHE_KEYS, kDownloadMode, PROMISE } from '@/common/consts';
+import { AREA_INCOGNITO, AREA_TOP, CACHE_KEYS, kDownloadMode, PROMISE } from '@/common/consts';
 import { deepCopy } from '@/common/object';
 import { getScriptsByURL } from './db';
 import { setBadge } from './icon';
-import { addOwnCommands, addPublicCommands, inIncognitoContext } from './init';
+import { addOwnCommands, addPublicCommands } from './init';
 import { clearNotifications } from './notifications';
 import { addMenuConfig, setMenus } from './page-menu-commands';
 import { popupTabs } from './popup-tracker';
@@ -21,7 +21,7 @@ import {
 } from './storage';
 import { getFrameDocId, getFrameDocIdAsObj } from './tabs';
 import { addValueOpener, reifyValueOpener } from './values';
-import { recordScripts, markRun, startLoad, isActive } from './mcp-observe';
+import { recordScripts, markRun, startLoad, active as mcpActive } from './mcp-observe';
 import { hasGrant } from './mcp-grants';
 import { startDocument } from './mcp-execution';
 
@@ -37,9 +37,10 @@ addPublicCommands({
    */
   async GetInjected({ url, [FORCE_CONTENT]: forceContent, done }, src) {
     const { tab, [kFrameId]: frameId, [kTop]: isTop } = src;
+    // MV2 bg context is in spanning incognito mode and serves both normal and incognito tabs
+    const { id: tabId, incognito } = tab;
     const frameDoc = getFrameDocId(isTop, src[kDocumentId], frameId);
-    const tabId = tab.id;
-    const mcp = isActive() && hasGrant(tabId) && startDocument(tabId, frameId);
+    const mcp = mcpActive && hasGrant(tabId) && startDocument(tabId, frameId);
     if (!url) url = src.url || tab.url;
     clearFrameData(tabId, frameDoc);
     let skip = skippedTabs[tabId];
@@ -55,20 +56,18 @@ addPublicCommands({
       delete skippedTabs[tabId]; // deleting the phantom as we're in a new page
       if (__.MV3) flushSession(SKIP_SCRIPTS, skippedTabs);
     }
-    const area = !!isTop + 2 * inIncognitoContext;
-    const bagKey = getKey(url, area);
+    const area = (isTop ? AREA_TOP : 0) + (incognito ? AREA_INCOGNITO : 0); // bit mask
+    const bagKey = area === AREA_TOP ? url : area + url;
     const bagP = cache.get(bagKey) || prepare(bagKey, url, area, true);
     const bag = bagP[INJECT] ? bagP : await bagP[PROMISE];
     /** @type {VMInjection} */
     const inject = bag[INJECT];
     const scripts = inject[SCRIPTS];
-    const observing = isActive();
-    const granted = observing && hasGrant(tabId);
     // A top-level document is a new load for the MCP tools, even if no script matches it
-    if (observing && isTop) {
+    if (mcpActive && isTop) {
       // Capture is decided here and travels with the injection, so a grant made after
       // this document started needs a reload before its logs show up.
-      startLoad(tabId, url, granted);
+      startLoad(tabId, url, mcp);
     }
     if (scripts) {
       triageRealms(scripts, bag[FORCE_CONTENT] || forceContent, tabId, frameId, bag);
@@ -79,7 +78,7 @@ addPublicCommands({
         updateVisitedTime(scripts);
       }
       inject.info.gmi[kDownloadMode] = downloadMode;
-      inject.info.gmi.isIncognito = inIncognitoContext;
+      inject.info.gmi.isIncognito = incognito;
     }
     if (popupTabs[tabId]) {
       sendPopupShown(tabId, frameDoc);
@@ -90,7 +89,7 @@ addPublicCommands({
     // `inject` is a cached object, so the flag goes on a copy. The opt-in fast-forward
     // path ignores this reply, and its data is cached per URL, so it can't carry a
     // per-tab grant — log capture needs a normal load.
-    return granted ? { ...res, [kLogCapture]: true, mcp } : res;
+    return mcp ? { ...res, [kLogCapture]: true, mcp } : res;
   },
   async InjectionFeedback({
     [FORCE_CONTENT]: forceContent,

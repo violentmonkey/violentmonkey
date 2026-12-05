@@ -86,14 +86,15 @@ export const promiseResolvers = __.MV3
   return res;
 };
 
-export function getUniqId(prefix = 'VM', idSafe) {
-  let res = crypto.getRandomValues(new Uint8Array(12));
+export function getUniqId(prefix = 'VM', idSafe, randomBytes = 12) {
+  let res = crypto.getRandomValues(new Uint8Array(randomBytes));
   if (U8_fromBase64) { // minimum_chrome_version>=140, strict_min_version>=133
     res = res.toBase64({ alphabet: 'base64url', omitPadding: true });
     if (idSafe) res = res.replaceAll('-', '$');
   } else {
     res = btoa(String.fromCharCode(...res));
-    if (idSafe) res = res.replace(/\+/g, '$').replace(/\//g, '_').replace(/=+/, '');
+    // When not idSafe we still replace "+", "/", "=" to match U8_fromBase64 output above
+    res = res.replace(/\+/g, idSafe ? '$' : '-').replace(/\//g, '_').replace(/=+/, '');
   }
   return prefix + res;
 }

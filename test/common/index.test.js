@@ -1,6 +1,5 @@
 import {
-  isRemote, compareVersion, debounce, throttle,
-  loadQuery, dumpQuery, getLocaleString,
+  compareVersion, debounce, dumpQuery, getLocaleString, isRemote, loadQuery, throttle,
 } from '@/common';
 
 jest.useFakeTimers();
@@ -168,4 +167,23 @@ test('getLocaleString', () => {
   expect(getLocaleString(meta, 'name', ['zh-Hant-TW', 'zh-Hant', 'zh'])).toBe('name for zh-TW');
   expect(getLocaleString(meta, 'name', ['zh-Hant', 'zh'])).toBe('name for zh');
   expect(getLocaleString(meta, 'name', ['en', 'en-US'])).toBe('name without locale');
+});
+
+test('getUniqId polyfill matches Uint8Array.fromBase64', async () => {
+  const { fromBase64 } = Uint8Array;
+  const { getRandomValues } = crypto;
+  // contains "+" in btoa() and "-" in base64url alphabet
+  const ID = 'KrnOZU_qMgT4Z3l-';
+  const bytes = new Uint8Array([42, 185, 206, 101, 79, 234, 50, 4, 248, 103, 121, 126]);
+  crypto.getRandomValues = () => bytes;
+  // use Uint8Array.fromBase64
+  expect((await import('@/common/util.js')).getUniqId('')).toBe(ID);
+  // force the polyfill
+  Uint8Array.fromBase64 = null;
+  jest.resetModules();
+  expect((await import('@/common/util.js')).getUniqId('')).toBe(ID);
+  // cleanup
+  Uint8Array.fromBase64 = fromBase64;
+  crypto.getRandomValues = getRandomValues;
+  jest.resetModules();
 });

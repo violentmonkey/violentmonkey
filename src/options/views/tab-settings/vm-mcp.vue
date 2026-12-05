@@ -6,9 +6,21 @@
       <button v-text="i18n('buttonApprove')" @click="run('McpApprove')" />
       <button class="ml-1" v-text="i18n('buttonReject')" @click="run('McpReject')" />
     </div>
-    <div v-else-if="state.status === 'open' || state.status === 'connecting'">
+    <div v-else-if="state.status === 'open' || state.status === 'connecting'" class="vm-mcp-status">
       <span v-if="state.status === 'open'" v-text="i18n('labelMcpConnected', [state.port])" />
-      <span v-else v-text="i18n('labelMcpConnecting', [state.port])" />
+      <span v-else v-text="i18n('labelMcpConnecting', [state.port]) + (retryIn ? ` (${retryIn}s)` : '')" />
+      <button
+        v-if="state.status === 'connecting'"
+        class="ml-1"
+        :disabled="!retryIn"
+        v-text="i18n('buttonRetry')"
+        @click="run('McpRetry')"
+      />
+      <button class="ml-1" v-text="i18n('buttonDisconnect')" @click="run('McpDisconnect')" />
+    </div>
+    <div v-else-if="state.stalled" class="vm-mcp-status">
+      <span v-text="i18n('labelMcpUnreachable', [state.port])" />
+      <button class="ml-1" v-text="i18n('buttonRetry')" @click="run('McpRetry')" />
       <button class="ml-1" v-text="i18n('buttonDisconnect')" @click="run('McpDisconnect')" />
     </div>
     <p v-else-if="state.status === 'closed'" v-text="i18n('labelMcpClosed')" />
@@ -76,14 +88,23 @@
 </template>
 
 <script setup>
-import { computed, onActivated, nextTick, reactive, ref } from 'vue';
+import { computed, onActivated, nextTick, reactive, ref, watch } from 'vue';
 import { i18n, sendCmdDirectly } from '@/common';
+import { VM_HOME } from '@/common/consts';
 import handlers from '@/common/handlers';
 import Icon from '@/common/ui/icon';
 
-const GUIDE_URL = 'https://violentmonkey.github.io/guide/ai-agent-access/';
+const GUIDE_URL = VM_HOME + 'guide/ai-agent-access/';
 const $el = ref();
-const state = reactive({ status: 'idle', pending: null, port: null });
+const state = reactive({
+  status: 'idle', pending: null, port: null, stalled: false, retryAt: null,
+});
+const now = ref(Date.now());
+/** Shows that an attempt happened, as it fails instantly on localhost */
+let hideUntil = 0;
+const retryIn = computed(() => state.retryAt && now.value >= hideUntil
+  && Math.max(0, Math.ceil((state.retryAt - now.value) / 1000)));
+let ticker;
 const tabs = ref([]);
 const query = ref('');
 const connected = computed(() => state.status === 'open');
@@ -97,6 +118,13 @@ const grantedCount = computed(() => visibleTabs.value.filter(tab => tab.granted)
 const allGranted = computed(() => grantedCount.value > 0 && grantedCount.value === visibleTabs.value.length);
 const someGranted = computed(() => grantedCount.value > 0);
 let scrolled = false;
+
+watch(() => state.retryAt, (at, old) => {
+  clearInterval(ticker);
+  now.value = Date.now();
+  if (old) hideUntil = now.value + 1000;
+  if (at) ticker = setInterval(() => { now.value = Date.now(); }, 1000);
+});
 
 async function refresh() {
   Object.assign(state, await sendCmdDirectly('McpGetState'));
@@ -169,6 +197,15 @@ onActivated(async () => {
 /* The settings panel shrinks every child of a section to its content */
 .vm-mcp-grant {
   width: 100%;
+}
+.vm-mcp-status {
+  width: 100%;
+  display: flex;
+  align-items: center;
+
+  & > span {
+    flex: 1;
+  }
 }
 .vm-mcp-head {
   display: flex;

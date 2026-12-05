@@ -85,9 +85,8 @@ import './code-js-mixed-mode';
 import { getUserScriptMetaHint } from './code-userscript-hint';
 import { killTrailingSpaces } from './code-trailing-spaces';
 
-// Make sure this is still the longest line in the doc
-const CTRL_OPEN = getUniqId('\x02'.repeat(256));
-const CTRL_CLOSE = '\x03'.repeat(256);
+const CTRL_OPEN = getUniqId('\x02', false, 32);
+const CTRL_CLOSE = getUniqId('\x03', false, 32);
 const CTRL_RE = new RegExp(`${CTRL_OPEN}(\\d+)${CTRL_CLOSE}`, 'g');
 const PLACEHOLDER_CLS = 'too-long-placeholder';
 // To identify our CodeMirror markers we're using a Symbol since it's always unique
