@@ -118,6 +118,9 @@
               <div>
                 <SettingCheck name="filters.showVisit" :label="i18n('labelShowVisited')" />
               </div>
+              <div>
+                <SettingCheck name="filters.showAllSites" :label="i18n('labelShowAllSites')" />
+              </div>
               <div class="mr-2c">
                 <SettingCheck name="filters.viewTable" :label="i18n('labelViewTable')" />
                 <SettingCheck name="filters.viewSingleColumn" :label="i18n('labelViewSingleColumn')" />
@@ -149,6 +152,7 @@
           :focused="selectedScript === script"
           :showHotkeys="state.showHotkeys"
           :showVisit="filters.showVisit || filters.sort.startsWith(kSortVisit)"
+          :showAllSites="filters.showAllSites"
           :script
           :draggable
           :visible="index < state.batchRender.limit"
@@ -930,8 +934,12 @@ $headerBorder: 1px solid var(--fill-5);
 $minSearchWidth: 5em;
 .tab.tab-installed {
   height: 100vh;
-  padding: 0;
+  padding: 0 0 var(--banner-h, 0); /* --banner-h: see app.vue */
   overflow: auto;
+  /* Dark theme colors; the light ones are the fallbacks in var() */
+  @media (prefers-color-scheme: dark) {
+    --warn-color: hsl(35, 90%, 62%);
+  }
   header {
     position: sticky;
     top: 0;
