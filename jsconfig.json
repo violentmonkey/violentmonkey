@@ -9,7 +9,8 @@
     }
   },
   "include": [
-    "./src/**/*"
+    "./src/**/*",
+    "./test/**/*"
   ],
   "exclude": ["dist", "dist-mv3"]
 }
