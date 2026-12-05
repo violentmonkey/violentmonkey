@@ -158,7 +158,7 @@ browser.webRequest.onBeforeRequest.addListener((req) => {
 browser.webRequest.onBeforeRequest.addListener(({ tabId, url }) => {
   if (tabId >= 0 && requestMcpConnection(url)) {
     openMcpAuthorization(tabId);
-    return IS_FIREFOX ? { cancel: true } : { redirectUrl: 'javascript:void 0' }; // eslint-disable-line no-script-url
+    if (!__.MV3) return IS_FIREFOX ? { cancel: true } : { redirectUrl: 'javascript:void 0' };
   }
 }, {
   // `/mcp_connect/` and the legacy `/mcp_connect.html`, with any query string

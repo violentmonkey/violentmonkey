@@ -1,6 +1,7 @@
 import { CloseCode, ErrorCode, createClient, ToolCallError } from '@violentmonkey/mcp-client';
 import browser from '@/common/browser';
 import { i18n, keepAlive } from '@/common';
+import { VM_HOME } from '@/common/consts';
 import { getScriptRunAt } from '@/common/script';
 import {
   getScriptById, getScripts, parseScript, removeScripts, updateScriptInfo,
@@ -22,7 +23,7 @@ import { getTabUrl, injectableRe, tabsOnRemoved } from './tabs';
 import { testScriptDetailed } from './tester';
 
 /** Base of the connect URL: the server may print `/mcp_connect/` or the legacy `.html` */
-export const MCP_CONNECT_URL = 'https://violentmonkey.github.io/mcp_connect';
+export const MCP_CONNECT_URL = VM_HOME + 'mcp_connect';
 const HOST = '127.0.0.1';
 const STORAGE_KEY = 'mcpBridge';
 

@@ -21,7 +21,7 @@ import {
 } from './storage';
 import { getFrameDocId, getFrameDocIdAsObj } from './tabs';
 import { addValueOpener, reifyValueOpener } from './values';
-import { recordScripts, markRun, startLoad, isActive } from './mcp-observe';
+import { recordScripts, markRun, startLoad, active as mcpActive } from './mcp-observe';
 import { hasGrant } from './mcp-grants';
 import { startDocument } from './mcp-execution';
 
@@ -40,7 +40,7 @@ addPublicCommands({
     // MV2 bg context is in spanning incognito mode and serves both normal and incognito tabs
     const { id: tabId, incognito } = tab;
     const frameDoc = getFrameDocId(isTop, src[kDocumentId], frameId);
-    const mcp = isActive() && hasGrant(tabId) && startDocument(tabId, frameId);
+    const mcp = mcpActive && hasGrant(tabId) && startDocument(tabId, frameId);
     if (!url) url = src.url || tab.url;
     clearFrameData(tabId, frameDoc);
     let skip = skippedTabs[tabId];
@@ -63,13 +63,11 @@ addPublicCommands({
     /** @type {VMInjection} */
     const inject = bag[INJECT];
     const scripts = inject[SCRIPTS];
-    const observing = isActive();
-    const granted = observing && hasGrant(tabId);
     // A top-level document is a new load for the MCP tools, even if no script matches it
-    if (observing && isTop) {
+    if (mcpActive && isTop) {
       // Capture is decided here and travels with the injection, so a grant made after
       // this document started needs a reload before its logs show up.
-      startLoad(tabId, url, granted);
+      startLoad(tabId, url, mcp);
     }
     if (scripts) {
       triageRealms(scripts, bag[FORCE_CONTENT] || forceContent, tabId, frameId, bag);
@@ -91,7 +89,7 @@ addPublicCommands({
     // `inject` is a cached object, so the flag goes on a copy. The opt-in fast-forward
     // path ignores this reply, and its data is cached per URL, so it can't carry a
     // per-tab grant — log capture needs a normal load.
-    return granted ? { ...res, [kLogCapture]: true, mcp } : res;
+    return mcp ? { ...res, [kLogCapture]: true, mcp } : res;
   },
   async InjectionFeedback({
     [FORCE_CONTENT]: forceContent,

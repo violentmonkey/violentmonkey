@@ -90,10 +90,11 @@
 <script setup>
 import { computed, onActivated, nextTick, reactive, ref, watch } from 'vue';
 import { i18n, sendCmdDirectly } from '@/common';
+import { VM_HOME } from '@/common/consts';
 import handlers from '@/common/handlers';
 import Icon from '@/common/ui/icon';
 
-const GUIDE_URL = 'https://violentmonkey.github.io/guide/ai-agent-access/';
+const GUIDE_URL = VM_HOME + 'guide/ai-agent-access/';
 const $el = ref();
 const state = reactive({
   status: 'idle', pending: null, port: null, stalled: false, retryAt: null,
