@@ -28,6 +28,8 @@ export const defaultsEditor = {
   ...defaultsEditorCommon,
 };
 export const defaultsFilters = {
+  /** turned on for new installs in on-installed.js */
+  showAllSites: false,
   showEnabledFirst: false,
   showOrder: false,
   showVisit: false,
