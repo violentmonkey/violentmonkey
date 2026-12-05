@@ -940,6 +940,7 @@ $minSearchWidth: 5em;
   /* Dark theme colors; the light ones are the fallbacks in var() */
   @media (prefers-color-scheme: dark) {
     --warn-color: hsl(35, 90%, 62%);
+    --all-sites-color: hsl(10, 60%, 65%);
   }
   header {
     position: sticky;
