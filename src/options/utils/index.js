@@ -2,6 +2,7 @@ import { reactive, ref } from 'vue';
 import { getScriptsTags, i18n, noop, sendCmdDirectly } from '@/common';
 import { kTag } from '@/common/consts';
 import { route } from '@/common/router';
+import { ALL_SITES_TAG, runsOnAllSites } from '@/common/script-scope';
 
 export * from './search';
 
@@ -86,15 +87,21 @@ export function markRemove(script, removed) {
 
 /**
  * @param {UIScript[]} scripts
+ * @param {boolean} [allSites] - match the built-in ALL_SITES_TAG too
  */
-export function performSearch(scripts) {
+export function performSearch(scripts, allSites) {
   const rules = store.search.rules;
   if (!rules?.length) return;
-  for (const { $cache } of scripts) {
+  // Both the token and the localized label match, see allSitesLabel in script-item.vue
+  const allSitesNames = allSites && [ALL_SITES_TAG, '~' + i18n('tagAllSites')];
+  for (const script of scripts) {
+    const { $cache } = script;
     let show = 0;
-    let marks, m, name;
+    let marks, m, name, isAllSites;
     for (const { re, negative, scope } of rules) {
-      const res = scope === kTag ? $cache[kTag].some(re.test, re) && 3 :
+      const res = scope === kTag ? ($cache[kTag].some(re.test, re)
+        || allSitesNames && allSitesNames.some(re.test, re)
+          && (isAllSites ??= runsOnAllSites(script))) && 3 :
         (!scope || scope === 'name') && (m = re.exec(name ||= $cache.name)) &&
           ((marks ||= {})[m.index + 1e9/* padding the key for native sort() */] = m, 4) ||
         (!scope || scope === 'desc') && re.test($cache.desc) && 2 ||

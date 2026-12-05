@@ -118,6 +118,9 @@
               <div>
                 <SettingCheck name="filters.showVisit" :label="i18n('labelShowVisited')" />
               </div>
+              <div>
+                <SettingCheck name="filters.showAllSites" :label="i18n('labelShowAllSites')" />
+              </div>
               <div class="mr-2c">
                 <SettingCheck name="filters.viewTable" :label="i18n('labelViewTable')" />
                 <SettingCheck name="filters.viewSingleColumn" :label="i18n('labelViewSingleColumn')" />
@@ -149,6 +152,7 @@
           :focused="selectedScript === script"
           :showHotkeys="state.showHotkeys"
           :showVisit="filters.showVisit || filters.sort.startsWith(kSortVisit)"
+          :showAllSites="filters.showAllSites"
           :script
           :draggable
           :visible="index < state.batchRender.limit"
@@ -413,7 +417,7 @@ function sortScripts(scripts) {
 /** @param onlyReorder - only set when invoked from watch() for options that reorder the list */
 function onUpdate(onlyReorder) {
   const scripts = [...getCurrentList()];
-  if (!onlyReorder) performSearch(scripts);
+  if (!onlyReorder) performSearch(scripts, filters.showAllSites && !showRecycle.value);
   sortScripts(scripts);
   filteredScripts.value = !onlyReorder && state.search.rules.length
     ? scripts.filter(s => s.$cache.show)
@@ -827,6 +831,7 @@ watch(() => store.canRenderScripts && refList.value && draggableRaw.value,
   dr => toggleDragging(refList.value, moveScript, dr));
 watch(() => state.search.value, debouncedSearch);
 watch(() => [filters.sort, filters.showEnabledFirst], lazyOrderUpdate);
+watch(() => filters.showAllSites, () => state.search.rules.length && onUpdate());
 disposables.push(
   watch(() => filters.viewSingleColumn, adjustScriptWidth),
   watch(() => filters.viewTable, adjustNarrowWidth, { immediate: true }),
@@ -930,8 +935,13 @@ $headerBorder: 1px solid var(--fill-5);
 $minSearchWidth: 5em;
 .tab.tab-installed {
   height: 100vh;
-  padding: 0;
+  padding: 0 0 var(--banner-h, 0); /* --banner-h: see app.vue */
   overflow: auto;
+  /* Dark theme colors; the light ones are the fallbacks in var() */
+  @media (prefers-color-scheme: dark) {
+    --warn-color: hsl(35, 90%, 62%);
+    --tag-color: hsl(28, 60%, 62%);
+  }
   header {
     position: sticky;
     top: 0;
