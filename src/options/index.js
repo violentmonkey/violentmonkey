@@ -60,8 +60,7 @@ function initScript(script, sizes, code) {
 export function loadData() {
   if (__.MV3) sendCmdDirectly('GetInjectorError').then(err => { store.error = err; });
   const id = (!__.MV3 || !store.busyId) && +store.route.paths[1];
-  return requestData(id)
-  .catch(id && (() => requestData()));
+  return (id || store.loaded !== 'all') && requestData(id).catch(id && (() => requestData()));
   /* Catching in order to retry without an id if the id is invalid.
    * Errors will be shown in showUnhandledError. */
 }
@@ -82,9 +81,9 @@ async function requestData(id) {
     (script.config.removed ? removedScripts : scripts).push(script);
   });
   // now we can render
+  if (store.loaded !== 'all') store.loaded = allData || !id ? 'all' : true;
   store.scripts = scripts;
   store.removedScripts = removedScripts;
-  if (store.loaded !== 'all') store.loaded = !allData && !!id || 'all';
 }
 
 /**
@@ -130,7 +129,7 @@ Object.assign(handlers, {
     // JS engines like V8 deoptimize when accessing an array element out of bounds
     const oldScript = i1 >= 0 ? store.scripts[i1] : i2 >= 0 ? store.removedScripts[i2] : null;
     const script = oldScript
-      || update.meta && store.canRenderScripts && {}; // a new script was just saved or installed
+      || update.meta && store.loaded === 'all' && {}; // a new script was just saved or installed
     if (!script) return; // We're in editor that doesn't have data for all scripts
     const removed = update.config?.removed;
     const oldTags = oldScript ? getUniqTags(oldScript) : '';

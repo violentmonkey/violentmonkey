@@ -106,7 +106,7 @@ export function xhrCallbackWrapper(req, events, blobbed, chunked, isJson) {
       else downloadBlob(response, fileName);
     }
     const shouldSendResponse =
-      !upload && (!dl || fileNameForTabDL) && shouldNotify && (!isJson || readyState4) && !sent;
+      !upload && (dl && fileNameForTabDL || shouldNotify) && (!isJson || readyState4) && !sent;
     if (shouldSendResponse) {
       sent = true;
       for (let i = 1; i < numChunks; i += 1) {
@@ -128,7 +128,7 @@ export function xhrCallbackWrapper(req, events, blobbed, chunked, isJson) {
       id,
       type,
       /** @type {VMScriptResponseObject} */
-      data: shouldNotify ? {
+      data: IS_FIREFOX && fileNameForTabDL ? response : shouldNotify ? {
         finalUrl: req.url || xhr.responseURL,
         ...objectPick(xhr, SEND_XHR_PROPS),
         ...objectPick(evt, SEND_PROGRESS_PROPS),
@@ -160,8 +160,8 @@ export function getFileNameFromXHR(req, xhr) {
   let v = xhr.getResponseHeader('Content-Disposition');
   if ((v &&= // Preferring the newer filename* over filename
     v.match(/;\s*filename\*\s*=\s*UTF-8'([-\w]*)'([^;]+)/i) ||
-    v.match(/;\s*filename\s*=\s*(["']?)(.+[^\\])\1(?=;|$)/i)
-  ) && (v = v[2].trim())) {
+    v.match(/;\s*filename\s*=\s*(?:(["'])(.+[^\\])\1\s*(?=;|$)|([^"';\s]+))/i)
+  ) && (v = (v[2] || v[3]).trim())) {
     // ok
   } else {
     v = new URL(req.url || xhr.responseURL);

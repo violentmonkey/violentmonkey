@@ -13,7 +13,7 @@
       <div class="logo">
         <img src="/public/images/icon128.png">
       </div>
-      <div class="flex-1 ext-name" v-text="NAME" />
+      <VmVersion class="flex-1 ext-name"/>
       <span
         class="menu-area"
         :data-message="optionsData.isApplied ? i18n('menuScriptEnabled') : i18n('menuScriptDisabled')"
@@ -23,7 +23,8 @@
       </span>
       <span
         class="menu-area"
-        :data-message="i18n('menuDashboard') + '\n' + i18n('popupSettingsHint')"
+        :data-message="i18n('menuDashboard') + '\n' +
+          (isTouch ? i18n('popupSettingsHintTouch') : i18n('popupSettingsHint'))"
         :tabIndex
         @contextmenu.prevent="showSettings = !showSettings"
         @auxclick="$event.button !== 2 && onManage($event)"
@@ -126,7 +127,7 @@
             </a>
             <!-- Using a standard tooltip that's shown after a delay to avoid nagging the user -->
             <div class="submenu-button" :tabIndex @click="onEditScript(item)"
-                 :title="i18n('buttonEditClickHint')">
+                 :title="isTouch ? i18n('buttonEditClickHintTouch') : i18n('buttonEditClickHint')">
               <icon name="code"></icon>
             </div>
             <div
@@ -224,7 +225,8 @@
 
 <script setup>
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
-import { kSortExec, VM_DOCS_INJECT_INTO, VM_DOCS_MATCHING } from '@/common/consts';
+import browser from '@/common/browser';
+import { kSortExec, kDiscard, VM_DOCS_INJECT_INTO, VM_DOCS_MATCHING } from '@/common/consts';
 import options from '@/common/options';
 import optionsDefaults, {
   kFiltersPopup, kPopupWidth, kUpdateEnabledScriptsOnly,
@@ -235,16 +237,16 @@ import {
 } from '@/common';
 import handlers from '@/common/handlers';
 import { objectPick } from '@/common/object';
-import { EXTERNAL_LINK_PROPS, getActiveElement } from '@/common/ui';
+import { EXTERNAL_LINK_PROPS, getActiveElement, isTouch } from '@/common/ui';
 import Icon from '@/common/ui/icon';
 import SettingsPopup from '@/common/ui/settings-popup.vue';
 import { getSortModes } from '@/common/ui/script-sort-modes.vue';
+import VmVersion from '@/common/ui/vm-version.vue';
 import { handleTabNavigation, isInput, kbdTypable, keyboardService } from '@/common/keyboard';
-import { isFullscreenPopup, store } from '../utils';
+import { store } from '../utils';
 
 let mousedownElement;
 const HOME = extensionManifest.homepage_url.split('/')[2];
-const NAME = `${extensionManifest.name} ${__.VM_VER}${__.MV3 ? ' MV3' : ''}`;
 const TARDY_MATCH = i18n('msgTardyMatch');
 const INJECT_LEARN = IS_FIREFOX
   ? i18n('labelFirefoxPatchCspPopup', ['<content>', i18n('labelFirefoxPatchCsp')])
@@ -285,7 +287,9 @@ options.hook((changes) => {
         ? { ...optionsData[key], ...v }
         : v;
       if (key === kPopupWidth) {
-        document.body.style.width = isFullscreenPopup ? 'auto' : v + 'px';
+        document.body.style.width = isTouch && innerWidth > screen.availWidth - 200
+          ? 'auto'
+          : v + 'px';
       }
     }
   }
@@ -307,8 +311,10 @@ Object.assign(handlers, {
 function compareByCoord({ rect: a }, { rect: b }) {
   return a.top - b.top || a.left - b.left;
 }
-function reloadTab() {
-  return browser.tabs.reload(store.tab.id);
+async function reloadTab() {
+  const discard = store[kDiscard] && kDiscard;
+  await browser.tabs[discard || 'reload'](store.tab.id);
+  if (discard) location.reload();
 }
 function makeActiveLinks() {
   const script = extras.value;
@@ -392,6 +398,7 @@ function makeFindUrls() {
 }
 function makeReloadHint() {
   return (
+      store.failure === kDiscard ||
       store.failure === 'scripts-skipped' ||
       IS_APPLIED in store && store[IS_APPLIED] !== optionsData[IS_APPLIED] ||
       Object.values(needsReload).some(Boolean)
@@ -488,7 +495,7 @@ async function onInjectionFailureFix() {
   // TODO: promisify options.set, resolve on storage write, await it instead of makePause
   options.set('defaultInjectInto', AUTO);
   await makePause(100);
-  await browser.tabs.reload();
+  await reloadTab();
   window.close();
 }
 function onRemoveScript() {

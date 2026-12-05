@@ -1,4 +1,10 @@
+const secureCoding = require('eslint-plugin-secure-coding');
 const { readGlobalsFile, restrictedSyntax } = require('./scripts/webpack-util');
+const NO_IMPORT = [{
+  group: ['**/*safe-globals*'],
+  message: 'Cannot be imported explicitly. ' +
+    'Vue templates should use `const foo = IMPLICIT_GLOBAL;`',
+}];
 const ovr = makeOverrides();
 
 module.exports = {
@@ -18,10 +24,11 @@ module.exports = {
     ecmaVersion: 'latest',
     sourceType: 'module',
   },
-  plugins: ['jest'],
+  plugins: ['jest', 'secure-coding'],
   rules: {
     'prettier/prettier': 'off',
     'no-constant-condition': 'off',
+    'no-restricted-imports': [2, { patterns: NO_IMPORT }],
     'no-shadow': 2,
     'no-unused-expressions': 2,
     'no-use-before-define': ['error', {
@@ -38,6 +45,9 @@ module.exports = {
       ExportDeclaration: { minProperties: 8, multiline: true, consistent: true },
     }],
     'semi': ['error'],
+    ...secureCoding.configs.recommended.rules,
+    'secure-coding/no-hardcoded-credentials': [0],
+    'secure-coding/no-unsafe-regex-construction': [0],
   },
   overrides: [{
     // `browser` is a local variable since we remove the global `chrome` and `browser` in injected*
@@ -45,7 +55,6 @@ module.exports = {
     files: ['*'],
     excludedFiles: [...ovr.FILES_INJECTED, ...ovr.FILES_SHARED],
     globals: {
-      browser: false,
       ...ovr.GLOBALS_COMMON,
     },
   }, {
@@ -184,7 +193,10 @@ function makeOverrides() {
     INJECTED_RULES: {
       'no-restricted-imports': [
         'error', {
-          patterns: ['*/common', '*/common/*', '!*/common/consts'],
+          patterns: [...NO_IMPORT, {
+            group: ['*/common', '*/common/*', '!*/common/consts'],
+            message: 'Beware of unsafe access to globals/prototypes',
+          }],
         }
       ],
       'no-restricted-syntax': ['error', ...restrictedSyntax],

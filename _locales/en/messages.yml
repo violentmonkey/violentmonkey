@@ -62,6 +62,9 @@ buttonEdit:
 buttonEditClickHint:
   description: Tooltip for the Edit button in popup.
   message: You can also Right-click, Ctrl-click, Wheel-click on the script name.
+buttonEditClickHintTouch:
+  description: Tooltip for the Edit button in popup on a touch device.
+  message: You can also long-touch the script name.
 buttonEmptyRecycleBin:
   description: Button to empty the recycle bin.
   message: Empty recycle bin now!
@@ -545,8 +548,11 @@ labelExportScriptData:
   description: Option to export script data along with scripts.
   message: Export script data
 labelExposeStatus:
-  description: Option in advanced settings.
-  message: 'Expose installed version on userscript catalog sites: $1'
+  description: >-
+    Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
+  message: >-
+    Sites allowed to check the version number of your script to show an update
+    button: $1
 labelFastInject:
   description: (`$1` will be shown as `page`) Option in Advanced settings.
   message: Alternative $1 mode
@@ -852,6 +858,9 @@ labelTranslator:
   description: Label of translator.
   message: 'Translator: '
   touched: false
+labelTopLevelAwait:
+  description: Label of a script setting in custom meta data editor, $1 is replaced with <await>
+  message: 'Top-level $1: '
 labelUpdateCustom:
   description: Option to enter a custom five-field cron expression for script update checks
   message: Custom cron expression
@@ -1188,6 +1197,9 @@ popupSettings:
 popupSettingsHint:
   description: Hint for the config button in the popup
   message: 'Right-click: popup settings'
+popupSettingsHintTouch:
+  description: Hint for the config button in the popup on a touch device
+  message: 'Long-touch: popup settings'
 readonly:
   description: Text in the editor's header for non-editable scripts.
   message: Read-only
@@ -1315,6 +1327,15 @@ titleSyncGitPathPrefix:
 titleSyncGitToken:
   description: Hover title for the Git access token input, clarifying required permissions.
   message: Needs read/write access to the repo's contents (repo must already exist).
+toggleIncognito:
+  description: Label of incognito mode icon.
+  message: Incognito + normal mode
+toggleIncognitoNot:
+  description: Label of incognito mode icon.
+  message: Non-incognito only
+toggleIncognitoOnly:
+  description: Label of incognito mode icon.
+  message: Incognito only
 toggleInjection:
   description: Label for a keyboard shortcut.
   message: Toggle userscript injection
@@ -1368,3 +1389,7 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: Visit Website
   touched: false
+vivaldiRuntimeBug:
+  message: >-
+    Please discard the tab manually or click "Reload tab" below because the tab
+    wasn't injected due to a browser bug.

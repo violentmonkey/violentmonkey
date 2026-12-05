@@ -1,4 +1,5 @@
 // This module is bundled as tld.js for MV3 in webpack.conf.js
+import browser from '@/common/browser';
 import { TLDJS } from '@/common/consts';
 
 export const browserPublicSuffix = browser.publicSuffix;

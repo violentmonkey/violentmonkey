@@ -50,6 +50,8 @@ a {
 
 .page-popup {
   overflow: hidden;
+  max-height: 100vh; /* overriden via `style` attribute in app.vue */
+  max-height: 100dvh; /* ignored if not supported in older browsers */
   .incognito {
     padding: $padding $padding 0 $leftPaneWidth;
   }
@@ -135,6 +137,7 @@ footer {
   background: var(--bg);
   > .menu-area {
     padding: $padding calc($padding * .75);
+    user-select: none;
     &:last-child { /* vertical "..." */
       margin: 0 calc($padding * -.5);
     }

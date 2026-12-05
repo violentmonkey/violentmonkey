@@ -1,4 +1,5 @@
 import { keepAlive, leaseBlobUrl, noop, sendTabCmd, string2uint8array } from '@/common';
+import browser from '@/common/browser';
 import { CHARSET_UTF8, FORM_URLENCODED, UA_PROPS, UPLOAD } from '@/common/consts';
 import { deepEqual, forEachEntry, forEachValue } from '@/common/object';
 import { kGmDownloadViaApi } from '@/common/options-defaults';
@@ -54,7 +55,7 @@ addPublicCommands({
       if (dlInTab && res[kFileName]/*added in xhr.js*/) {
         fileName ||= res[kFileName];
         if (frameId &&
-          await sendTabCmd(tabId, 'Download', [data.response, fileName], { frameId: 0 })
+          await sendTabCmd(tabId, 'Download', [data, fileName], { frameId: 0 })
             .catch(console.warn)
         ) delete res[kFileName];
       }
@@ -111,7 +112,9 @@ const UA_HEADERS = Object.keys(UA_GETTERS);
 async function httpRequest(opts, events, id, req, src) {
   const { tab } = src;
   const { incognito } = tab;
-  const { anonymous, overrideMimeType, [kXhrType]: xhrType } = opts;
+  const { anonymous, cookiePartition, overrideMimeType, [kXhrType]: xhrType } = opts;
+  const partitioned = cookiePartition?.topLevelSite
+    && ((IS_FIREFOX ? 'PartitionKey' : 'getPartitionKey') in browser.cookies);
   const url = vetUrl(opts.url, src.url, true);
   const vmHeaders = __.MV3 ? [] : {};
   const xhrHeaders = {};
@@ -125,7 +128,7 @@ async function httpRequest(opts, events, id, req, src) {
   const [body, contentType] = decodeBody(opts.data);
   // Firefox doesn't send cookies, https://github.com/violentmonkey/violentmonkey/issues/606
   // Chrome MV2 & FF need explicit routing of cookies in containers or "spanning" mode incognito
-  const shouldSendCookies = !__.MV3 && !anonymous && (incognito || IS_FIREFOX);
+  const shouldSendCookies = !anonymous && (partitioned || !__.MV3 && (incognito || IS_FIREFOX));
   const uaHeaders = [];
   const kOrigin = 'origin';
   let hasOriginHeader;
@@ -168,6 +171,7 @@ async function httpRequest(opts, events, id, req, src) {
       url,
       storeId,
       ...IS_FIREFOX && { firstPartyDomain: null },
+      ...partitioned && { partitionKey: cookiePartition },
     })).filter(c => c.session || c.expirationDate > now); // FF reports expired cookies!
     if (cookies.length) {
       pushHeader(vmHeaders, kCookie,

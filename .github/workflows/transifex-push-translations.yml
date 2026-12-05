@@ -2,18 +2,22 @@ name: Upload translations to Transifex
 
 on:
   workflow_dispatch:
-  pull_request_target:
-    types:
-      - closed
-      - labeled
+  push:
+    branches:
+      - master
+    paths:
+      - '_locales/*/messages.yml'
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    # if PR with label `i18n` is merged
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true && contains(github.event.pull_request.labels.*.name, 'i18n')
+    # skip commits downloaded from Transifex, e.g. the weekly locale update PR
+    if: ${{ !contains(github.event.head_commit.message, '[skip-i18n]') }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          # full history so that we can diff against the commit before this push
+          fetch-depth: 0
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v6
         with:
@@ -24,4 +28,5 @@ jobs:
         run: node scripts/transifex.mjs push
         env:
           TRANSIFEX_TOKEN: ${{ secrets.TRANSIFEX_TOKEN }}
-          DIFF_URL: ${{ github.event.pull_request.diff_url }}
+          # only languages changed in this push; empty for workflow_dispatch, i.e. all languages
+          DIFF_BASE: ${{ github.event.before }}

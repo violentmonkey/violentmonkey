@@ -42,13 +42,13 @@ jobs:
 
           git checkout -B i18n-patch
           git add .
-          git commit -m 'chore: update locale files from Transifex'
+          git commit -m 'chore: update locale files from Transifex' -m '[skip-i18n]'
 
           git push origin i18n-patch -f
 
           if ! gh pr view i18n-patch --json state | grep -q "OPEN"; then
             gh pr create \
-              --title "Update locale files from Transifex" \
+              --title "Update locale files from Transifex [skip-i18n]" \
               --body "Violentmonkey updates translations from Transifex every week automatically.
 
           If you want to help translate into your language, please join [our transifex project](https://explore.transifex.com/violentmonkey/violentmonkey-nex/)." \

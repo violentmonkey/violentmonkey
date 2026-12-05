@@ -1,4 +1,5 @@
 import sessionData from './session-data';
+import browser from '@/common/browser';
 
 /** @type {Commands} */
 export const commands = {__proto__: null};
@@ -20,12 +21,12 @@ export let init = new Promise(resolve => {
     init = null;
   };
 });
-export const inIncognitoContext = __.SW && chrome.extension.inIncognitoContext;
+export const inIncognitoContext = __.BG && !!browser.extension.inIncognitoContext;
 /** @type {boolean | Promise<boolean>} */
-export let incognitoAllowed = __.SW && inIncognitoContext;
+export let incognitoAllowed = __.BG && inIncognitoContext;
 
-if (__.SW && !incognitoAllowed) {
-  deps.push(incognitoAllowed = chrome.extension.isAllowedIncognitoAccess().then(ok => (
+if (__.BG && !incognitoAllowed) {
+  deps.push(incognitoAllowed = browser.extension.isAllowedIncognitoAccess().then(ok => (
     incognitoAllowed = ok
   )));
 }

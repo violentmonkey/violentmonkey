@@ -2,7 +2,7 @@ import { createClient } from '@violentmonkey/mcp-client';
 import browser from '@/common/browser';
 import { keepAlive } from '@/common';
 import { commands } from '@/background/utils/init';
-import { getScriptById } from '@/background/utils/db';
+import { getScriptById, parseScript } from '@/background/utils/db';
 import { requestMcpConnection } from '@/background/utils/mcp';
 import { startDocument } from '@/background/utils/mcp-execution';
 
@@ -25,6 +25,7 @@ jest.mock('@/background/utils/init', () => {
 jest.mock('@/background/utils/broadcast', () => jest.fn());
 jest.mock('@/background/utils/db', () => ({
   getScriptById: jest.fn(id => ({ props: { id }, config: { enabled: 1 } })),
+  parseScript: jest.fn(),
 }));
 jest.mock('@/background/utils/tabs', () => ({
   tabsOnRemoved: { addListener: jest.fn() },
@@ -167,4 +168,11 @@ test('restoration skips disabled/deleted handlers without blocking other scripts
     scripts: [1, 2, 3, 4].map(id => ({ id, handlers: [sum] })),
   }, sender);
   expect((await tools.script_handlers({ tabId: 7 })).scripts.map(s => s.scriptId)).toEqual([1]);
+});
+
+test('scripts_write leaves reloading tabs to tab_reload', async () => {
+  parseScript.mockResolvedValueOnce({ where: { id: 1 }, isNew: true });
+  getScriptById.mockReturnValueOnce({ props: { id: 1 }, meta: { name: 'test' }, config: { enabled: 1 } });
+  expect(await tools.scripts_write({ code: '// ==UserScript==' })).toMatchObject({ created: true });
+  expect(parseScript.mock.calls[0][0]).not.toHaveProperty('reloadTab');
 });

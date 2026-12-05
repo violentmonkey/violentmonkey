@@ -1,9 +1,10 @@
 import { getActiveTab, sendTabCmd } from '@/common';
+import browser from '@/common/browser';
 import { CACHE_KEYS, kDownloadMode, PROMISE } from '@/common/consts';
 import { deepCopy } from '@/common/object';
 import { getScriptsByURL } from './db';
 import { setBadge } from './icon';
-import { addOwnCommands, addPublicCommands } from './init';
+import { addOwnCommands, addPublicCommands, inIncognitoContext } from './init';
 import { clearNotifications } from './notifications';
 import { addMenuConfig, setMenus } from './page-menu-commands';
 import { popupTabs } from './popup-tracker';
@@ -29,7 +30,11 @@ addOwnCommands({
 });
 
 addPublicCommands({
-  /** @return {Promise<VMInjection>} */
+  /**
+   * @param {{}} opts
+   * @param {chrome.runtime.MessageSender} src
+   * @return {Promise<VMInjection>}
+   */
   async GetInjected({ url, [FORCE_CONTENT]: forceContent, done }, src) {
     const { tab, [kFrameId]: frameId, [kTop]: isTop } = src;
     const frameDoc = getFrameDocId(isTop, src[kDocumentId], frameId);
@@ -50,8 +55,9 @@ addPublicCommands({
       delete skippedTabs[tabId]; // deleting the phantom as we're in a new page
       if (__.MV3) flushSession(SKIP_SCRIPTS, skippedTabs);
     }
-    const bagKey = getKey(url, isTop);
-    const bagP = cache.get(bagKey) || prepare(bagKey, url, isTop, true);
+    const area = !!isTop + 2 * inIncognitoContext;
+    const bagKey = getKey(url, area);
+    const bagP = cache.get(bagKey) || prepare(bagKey, url, area, true);
     const bag = bagP[INJECT] ? bagP : await bagP[PROMISE];
     /** @type {VMInjection} */
     const inject = bag[INJECT];
@@ -73,7 +79,7 @@ addPublicCommands({
         updateVisitedTime(scripts);
       }
       inject.info.gmi[kDownloadMode] = downloadMode;
-      inject.info.gmi.isIncognito = tab.incognito;
+      inject.info.gmi.isIncognito = inIncognitoContext;
     }
     if (popupTabs[tabId]) {
       sendPopupShown(tabId, frameDoc);

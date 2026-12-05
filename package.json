@@ -51,6 +51,7 @@
     "babel-loader": "^10.1.1",
     "babel-plugin-module-resolver": "^5.0.3",
     "babel-plugin-transform-regex": "^6.1.0",
+    "cm5-css-mode-mod": "github:openstyles/cm5-css-mode-mod#semver:v1.0.23",
     "cross-env": "^10.1.0",
     "cross-spawn": "^7.0.3",
     "crx3": "^2.0.0",
@@ -61,6 +62,7 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-jest": "^29.17.1",
     "eslint-plugin-prettier": "^5.5.7",
+    "eslint-plugin-secure-coding": "^6.5.5",
     "eslint-plugin-vue": "^9.33.0",
     "fancy-log": "^2.0.0",
     "gulp": "^5.0.1",
@@ -107,7 +109,7 @@
   "homepage": "https://github.com/violentmonkey/violentmonkey",
   "license": "MIT",
   "dependencies": {
-    "@usync/drive": "^0.3.3",
+    "@usync/drive": "^0.3.4",
     "@usync/oauth2": "^0.1.8",
     "@usync/sync": "^0.1.1",
     "@usync/xml-parser": "^0.1.0",
@@ -116,8 +118,7 @@
     "codemirror": "^5.65.20",
     "fflate": "^0.8.3",
     "tldts": "^7.5.3",
-    "vue": "^3.5.45",
-    "vueleton": "^2.0.2"
+    "vue": "^3.5.45"
   },
   "engines": {
     "node": ">= 24"
@@ -129,5 +130,5 @@
     ],
     "testEnvironment": "./test/mock/env.js"
   },
-  "beta": 1
+  "beta": 3
 }

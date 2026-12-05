@@ -55,9 +55,7 @@
     <vm-mcp/>
     <details v-for="(obj, key) in {showAdvanced: settings}" :key :open="obj[key]">
       <summary class="h3" @click.prevent="obj[key] = !obj[key]">
-        <!-- eslint-disable-next-line vue/no-v-text-v-html-on-component -->
-        <component v-text="i18n('labelAdvanced')" class="inline-block"
-                   :is="obj[key] ? 'h1' : 'h3'"/>
+        <h2 v-text="i18n('labelAdvanced')" class="inline-block"/>
       </summary>
       <section class="mb-1c">
         <div>
@@ -160,7 +158,7 @@ const CAN_FAST_INJECT = __.MV3 || browser.contentScripts;
 import { noop, sendCmdDirectly } from '@/common';
 import { DEFAULT_UPDATE_CRON } from '@/common/cron';
 import { onActivated, onDeactivated, reactive, ref, watch } from 'vue';
-import Tooltip from 'vueleton/lib/tooltip';
+import Tooltip from '@/common/ui/tooltip';
 import LocaleGroup from '@/common/ui/locale-group';
 import SettingCheck from '@/common/ui/setting-check';
 import SettingCron from '@/common/ui/setting-cron.vue';
@@ -237,18 +235,21 @@ async function requestDownloadsPermission() {
   h1 {
     margin-top: 0;
   }
-  h3 {
-    margin: 0;
-  }
   summary.h3 {
     cursor: pointer;
-    margin-top: $tabPadTopY !important;
+    margin-bottom: calc($tabPadTopY / 2) !important;
     padding-left: calc($tabPadX / 2);
+    > * {
+      margin: 0;
+    }
     user-select: none;
     &:focus > *,
     &:hover > * {
       text-decoration: underline;
     }
+  }
+  [open] .h3 {
+    margin-top: $tabPadTopY !important;
   }
   ruby {
     color: var(--fill-8);

@@ -1,21 +1,22 @@
 const { resolve } = require('path');
 const InlineConstantExportsPlugin = require('@automattic/webpack-inline-constant-exports-plugin');
-const escapeStringRegexp = require('escape-string-regexp').default;
 const { alias, extensions, isProd, DIST } = require('./common');
 const { getBrowserTargets } = require('./manifest-helper');
 const minimizer = isProd && require('./webpack-minimizer');
+require('./webpack-simplify-output');
 
 const PUBLIC_LIB = '/public/lib';
 const sharedPlugins = [
   new InlineConstantExportsPlugin([
-    RegExp(`/(${[
-      'consts.js',
-      'consts-sync.js',
-      'utils/dnr.js',
-      'utils/on-installed.js',
-      'utils/storage.js',
-    ].map(escapeStringRegexp).join('|')
-    })$`.replaceAll('/', String.raw`[/\\]`)),
+    RegExp(`src/(${[
+      'common/consts',
+      'common/consts-sync',
+      'common/options-defaults',
+      'background/utils/dnr',
+      'background/utils/on-installed',
+      'background/utils/storage',
+    ].join('|')
+    })\\.js$`.replaceAll('/', String.raw`[/\\]`)),
   ]),
 ];
 /** @param {Array<string|RegExp>} items */
@@ -66,7 +67,7 @@ const getBaseConfig = (page) => /** @type {import('webpack/types').Configuration
         test: /\.m?[jt]sx?$/,
         loader: 'babel-loader',
         exclude: file => /node_modules/.test(file) &&
-          !/vueleton|@vue[/\\]shared|@usync|@violentmonkey/.test(file),
+          !/@vue[/\\]shared|@usync|@violentmonkey/.test(file),
       },
       // CSS including .module.css
       {
@@ -121,6 +122,7 @@ const getBaseConfig = (page) => /** @type {import('webpack/types').Configuration
         codemirror: {
           name: PUBLIC_LIB.slice(1) + '/codemirror',
           test: makePathTester([
+            'cm5-css-mode-mod',
             '/codemirror',
             '/src/common/ui/code.*css$',
           ]),

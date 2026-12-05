@@ -141,13 +141,16 @@ section {
     margin-bottom: .3rem;
   }
 }
-[open] > .h3,
+details > .h3,
 section > h3 {
-  background: linear-gradient(to right, var(--hbg, var(--fill-1)), transparent);
-  border-top: $sectionBorder;
-  line-height: 2;
+  line-height: 3;
   padding: 0 $tabPadX;
-  margin: -$tabPadTopY -$tabPadX calc($tabPadY * .75) !important;
+  margin: calc($tabPadTopY * -.75) -$tabPadX $tabPadY !important;
+}
+details[open] > .h3,
+section > h3 {
+  border-top: $sectionBorder;
+  background: linear-gradient(to right, var(--hbg, var(--fill-1)), transparent);
 }
 textarea:not([rows="1"]):not(.h100) {
   resize: vertical;
@@ -171,8 +174,16 @@ textarea:not([rows="1"]):not(.h100) {
   background: var(--bg);
 }
 
+.unset {
+  color: var(--fill-3);
+}
+
 .vl-modal {
   z-index: 3000;
+}
+
+.w16 {
+  width: 16px;
 }
 
 .in-out {

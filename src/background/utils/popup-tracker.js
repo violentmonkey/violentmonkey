@@ -1,10 +1,11 @@
 import { executeScript, extensionDetailsUrl, registerInjector } from '@/common/browser-scripts-api';
 import { getActiveTab, i18n, noop, sendTabCmd } from '@/common';
-import { kMainFrame } from '@/common/consts';
+import browser from '@/common/browser';
+import { kMainFrame, kDiscard } from '@/common/consts';
 import cache from './cache';
 import { getData, getScriptsByURL } from './db';
 import { getFailureReason } from './icon';
-import { addOwnCommands, addPublicCommands, commands } from './init';
+import { addOwnCommands, addPublicCommands, commands, inIncognitoContext } from './init';
 import { setMenus } from './page-menu-commands';
 import { badges } from './session-data';
 
@@ -28,8 +29,15 @@ export async function initPopup() {
     );
   }
   if (!failure[0] && badgeData[INJECT] == null) {
-    const state = await isInjectable(tabId, badgeData).catch(err => err);
-    if (state !== true) {
+    let state = badgeData[INJECT]
+      && await sendTabCmd(tabId, VIOLENTMONKEY, null, { [kFrameId]: 0 }).catch(noop);
+    if (__.MV3 && !(
+      state ||= await registerInjector()
+    ) && !(
+      state = await executeScript(tabId, '!!chrome.runtime.onMessage', 'document_start').catch(noop)
+    )) {
+      failure = [i18n('vivaldiRuntimeBug'), kDiscard, true];
+    } else if (state !== true) {
       failure = __.MV3 && state
         ? [state.stack || state, 'infoUrl', extensionDetailsUrl]
         : getFailureReason('');
@@ -70,19 +78,12 @@ browser.webRequest.onBeforeRequest.addListener(prefetchSetPopup, {
 async function augmentSetPopup(data, src, key) {
   data[MORE] = true;
   const ids = data[IDS];
-  const moreIds = getScriptsByURL(src.url, src[kTop], null, ids);
+  const moreIds = getScriptsByURL(src.url, !!src[kTop] + 2 * inIncognitoContext, null, ids);
   Object.assign(ids, moreIds);
   Object.assign(data, await getData({ [IDS]: Object.keys(ids), sizes: true }));
   data = [data, src];
   if (!key) return data;
   (cache.get(key) || cache.put(key, {}))[src[kFrameId]] = data;
-}
-
-/** @return {Promise<void|true|Error|string>} */
-async function isInjectable(tabId, badgeData) {
-  return badgeData[INJECT] && await sendTabCmd(tabId, VIOLENTMONKEY, null, { [kFrameId]: 0 })
-    || __.MV3 && await registerInjector()
-    || executeScript(tabId, 'true', 'document_start').catch(noop);
 }
 
 function onPopupOpened(port) {
