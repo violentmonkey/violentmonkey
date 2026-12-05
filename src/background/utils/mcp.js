@@ -51,6 +51,21 @@ const getState = () => ({
 /** Pushes the state to the settings page instead of it polling the background */
 const notifyState = () => broadcast('McpState', getState());
 
+// Incognito shares the storage and would keep replacing the regular connection
+if (!inIncognitoContext) {
+  (async () => {
+    if (init) await init;
+    const { port, pairingKey } = await storage.base.getOne(STORAGE_KEY) || {};
+    if (port > 0 && port < 65536 && pairingKey && !client) connect({ port, pairingKey });
+  })();
+}
+
+tabsOnRemoved.addListener((tabId) => {
+  revokeTab(tabId);
+  dropTab(tabId);
+  dropExecutionTab(tabId);
+});
+
 addOwnCommands({
   McpGetState: getState,
   McpApprove() {
@@ -103,21 +118,6 @@ addOwnCommands({
   },
 });
 
-/** Forgets every grant, since no agent can act on those tabs anymore */
-function dropGrants() {
-  for (const tabId of listGrants()) {
-    revokeTab(tabId);
-    dropTab(tabId);
-    dropExecutionTab(tabId);
-  }
-}
-
-tabsOnRemoved.addListener((tabId) => {
-  revokeTab(tabId);
-  dropTab(tabId);
-  dropExecutionTab(tabId);
-});
-
 /** Script calls, results and logs forwarded by authorized content scripts. */
 addPublicCommands({
   McpRestoreDocument({ sessionId, pageId, scripts }, src) {
@@ -158,6 +158,15 @@ addPublicCommands({
     addLogs(tabId, entries, dropped);
   },
 });
+
+/** Forgets every grant, since no agent can act on those tabs anymore */
+function dropGrants() {
+  for (const tabId of listGrants()) {
+    revokeTab(tabId);
+    dropTab(tabId);
+    dropExecutionTab(tabId);
+  }
+}
 
 /** Called when the user navigates to the connect URL. */
 export function requestMcpConnection(url) {
@@ -201,15 +210,6 @@ function connect({ port, token, pairingKey }) {
     }
   });
   c.connect();
-}
-
-// Incognito shares the storage and would keep replacing the regular connection
-if (!inIncognitoContext) {
-  (async () => {
-    if (init) await init;
-    const { port, pairingKey } = await storage.base.getOne(STORAGE_KEY) || {};
-    if (port > 0 && port < 65536 && pairingKey && !client) connect({ port, pairingKey });
-  })();
 }
 
 function getAliveScript(id) {
