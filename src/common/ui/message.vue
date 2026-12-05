@@ -1,8 +1,7 @@
 <template>
   <div class="message modal-content">
     <div class="message-body">
-      <p v-text="content.title"></p>
-      <p v-text="content.desc" v-if="content.desc"></p>
+      <p v-for="text in message.text.split('\n\n')" :key="text" v-text="text"/>
     </div>
     <form v-if="message.buttons" @submit.prevent ref="refForm">
       <!-- eslint-disable vue/no-mutating-props -->
@@ -28,7 +27,6 @@
 </template>
 
 <script>
-import { computed, nextTick, onMounted, ref } from 'vue';
 import { hasKeyModifiers } from '@/common/ui/index';
 
 const dismissers = [];
@@ -39,51 +37,41 @@ addEventListener('keydown', (e) => {
     dismissers.pop()();
   }
 }, true);
+</script>
 
-export default {
-  props: ['message'],
-  setup(props, context) {
-    const refForm = ref();
-    const dismiss = () => {
-      dismissers.length = 0;
-      context.emit('dismiss');
-    };
-    const onButtonClick = onClick => {
-      if (onClick) {
-        if (onClick(props.message.input) !== false) dismiss();
-      }
-    };
-    const onBackdropClick = () => {
-      const cb = props.message.onBackdropClick;
-      if (cb && cb() !== false) dismiss();
-    };
-    const content = computed(() => {
-      const { text } = props.message;
-      const sep = text.indexOf('\n\n');
-      if (sep > 0) {
-        return { title: text.slice(0, sep), desc: text.slice(sep + 2) };
-      }
-      return { title: text };
-    });
+<script setup>
+import { nextTick, onMounted, ref } from 'vue';
 
-    onMounted(() => {
-      const el = refForm.value?.querySelector('input, button');
-      if (el) nextTick(() => el.focus());
-      dismissers.push(dismiss);
-      return () => {
-        const i = dismissers.indexOf(dismiss);
-        if (i >= 0) dismissers.splice(i, 1);
-      };
-    });
-
-    return {
-      refForm,
-      content,
-      onButtonClick,
-      onBackdropClick,
-    };
-  },
+const props = defineProps(['message']);
+const emit = defineEmits(['dismiss']);
+const refForm = ref();
+const dismiss = () => {
+  dismissers.length = 0;
+  emit('dismiss');
 };
+const onButtonClick = onClick => {
+  if (onClick) {
+    if (onClick(props.message.input) !== false) dismiss();
+  }
+};
+const onBackdropClick = () => {
+  const cb = props.message.onBackdropClick;
+  if (cb && cb() !== false) dismiss();
+};
+
+onMounted(() => {
+  const el = refForm.value?.querySelector('input, button');
+  if (el) nextTick(() => el.focus());
+  dismissers.push(dismiss);
+  return () => {
+    const i = dismissers.indexOf(dismiss);
+    if (i >= 0) dismissers.splice(i, 1);
+  };
+});
+
+defineExpose({
+  onBackdropClick,
+});
 </script>
 
 <style>
@@ -100,7 +88,7 @@ export default {
   &-body {
     > p {
       margin-bottom: 1em;
-      &:nth-last-child(2) { /* matches the first <p> when there are two <p> in multiline mode */
+      &:first-child:not(:only-child) {
         font-weight: bold;
       }
       &:not(:first-child) {

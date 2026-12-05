@@ -7,6 +7,18 @@
         <span v-text="i18n('buttonEnable')"/>
       </label>
     </div>
+    <div class="mb-2">
+      <label>
+        <component class="icon" style="margin: 0 -2px"
+                   :is="config[INCOGNITO] !== '0' ? IconIncognito : IconIncognitoOff"
+                   :class="{ unset: !config[INCOGNITO] }"/>
+        <select v-model="config[INCOGNITO]" :disabled="readOnly" style="border: none">
+          <option value="" v-text="INCOGNITO_TITLES[2]"/>
+          <option value="1" v-text="INCOGNITO_TITLES[1]"/>
+          <option value="0" v-text="INCOGNITO_TITLES[0]"/>
+        </select>
+      </label>
+    </div>
     <VMSettingsUpdate v-bind="{script}" class="mb-2"/>
     <div class="mb-2" v-if="hasGmCookie || config.httpOnly">
       <label>
@@ -16,7 +28,11 @@
         }}</tooltip>
       </label>
     </div>
-    <h4 v-text="i18n('editLabelMeta')"></h4>
+    <h4>{{i18n('editLabelMeta')}}
+      <a :href="VM_HOME + '/api/metadata-block'" class="ml-1" target="_blank">
+        <icon name="info"/>
+      </a>
+    </h4>
     <dl class="grid3">
       <dd>
         <code>@run-at</code>
@@ -44,6 +60,19 @@
           <option value="" v-text="i18n('labelRunAtDefault')"/>
           <option value="0" v-text="i18n('genericOn')"/>
           <option value="1" v-text="i18n('genericOff')"/>
+        </select>
+      </dd>
+      <dd>
+        <code>@top-level-await</code>
+      </dd>
+      <dd>
+        <locale-group i18n-key="labelTopLevelAwait"><code>await</code></locale-group>
+      </dd>
+      <dd>
+        <select v-model="custom.topLevelAwait" :disabled="readOnly">
+          <option value="" v-text="i18n('labelRunAtDefault')"/>
+          <option value="1" v-text="i18n('genericOn')"/>
+          <option value="0" v-text="i18n('genericOff')"/>
         </select>
       </dd>
       <dd>
@@ -105,9 +134,13 @@
 
 <script setup>
 import { computed, nextTick, onActivated, onDeactivated, ref, shallowRef } from 'vue';
-import Tooltip from 'vueleton/lib/tooltip';
+import Icon from '@/common/ui/icon.vue';
+import IconIncognito from '~icons/mdi/incognito';
+import IconIncognitoOff from '~icons/mdi/incognito-off';
+import LocaleGroup from '@/common/ui/locale-group.vue';
+import Tooltip from '@/common/ui/tooltip';
 import { getScriptHome, i18n } from '@/common';
-import { ESC_STR_RE, KNOWN_INJECT_INTO, kOrigTag, kTag } from '@/common/consts';
+import { ESC_STR_RE, INCOGNITO, KNOWN_INJECT_INTO, kOrigTag, kTag, VM_HOME } from '@/common/consts';
 import hookSetting from '@/common/hook-setting';
 import { objectPick } from '@/common/object';
 import { kGmCookieHttpOnly } from '@/common/options-defaults';
@@ -115,7 +148,7 @@ import VMSettingsUpdate from './settings-update';
 import {
   kDownloadURL, kExclude, kExcludeMatch, kHomepageURL, kIcon, kInclude, kMatch, kName, kOrigExclude,
   kOrigExcludeMatch, kOrigInclude, kOrigMatch, kUpdateURL, kComment,
-  store, updateTags,
+  store, updateTags, INCOGNITO_TITLES,
 } from '../../utils';
 
 const props = defineProps({

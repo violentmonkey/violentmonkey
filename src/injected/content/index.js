@@ -1,3 +1,4 @@
+import { vivaldiRuntimeBug } from '@/common/browser'; // eslint-disable-line no-restricted-imports
 import * as bridge from './bridge';
 import { onClipboardCopy } from './clipboard';
 import { injectPageSandbox, injectScripts } from './inject';
@@ -94,8 +95,10 @@ bridge.addHandlers({
   UpdateValue: REIFY,
 });
 
-init().catch(IS_FIREFOX && logging.error);
-// Firefox can't show exceptions in content scripts
+if (!__.MV3 || !vivaldiRuntimeBug) {
+  init().catch(IS_FIREFOX && logging.error);
+  // Firefox can't show exceptions in content scripts
+}
 
 async function getRegistration(viaMessaging) {
   if (__.DEBUG) viaMessaging.then(console.info.bind(null, 'GetInjected'));

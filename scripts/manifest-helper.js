@@ -86,7 +86,7 @@ class ListBackgroundScriptsPlugin {
       const manifest = buildManifest();
       const bgId = 'background/index';
       const bgEntry = compilation.entrypoints.get(bgId);
-      const scripts = bgEntry.chunks.flatMap(c => [...c.files]);
+      const scripts = bgEntry.chunks.flatMap(c => [...c.files]).filter(f => f.endsWith('.js'));
       if (`${manifest.background.scripts}` !== `${scripts}`) {
         manifest.background.scripts = scripts;
         fs.writeFileSync(path,

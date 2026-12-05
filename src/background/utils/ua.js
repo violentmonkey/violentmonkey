@@ -1,5 +1,5 @@
 import { browserWindows } from '@/common';
-import { listenOnce } from '@/common/browser';
+import browser, { listenOnce } from '@/common/browser';
 import { addOwnCommands, initDependency } from './init';
 
 export const {

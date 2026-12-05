@@ -1,7 +1,6 @@
 import { ErrorCode, createClient, ToolCallError } from '@violentmonkey/mcp-client';
 import browser from '@/common/browser';
 import { i18n, keepAlive } from '@/common';
-import { extensionOptionsPage } from '@/common/safe-globals';
 import { getScriptRunAt } from '@/common/script';
 import {
   getScriptById, getScripts, parseScript, removeScripts, updateScriptInfo,
@@ -257,7 +256,6 @@ function registerTools(c) {
         id,
         message: '',
         bumpDate: true,
-        reloadTab: true,
         ...enabled != null && { config: { enabled: enabled ? 1 : 0 } },
       });
     } catch (e) {

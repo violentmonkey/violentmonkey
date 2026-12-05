@@ -1,4 +1,4 @@
-import browser from '@/common/browser'; // eslint-disable-line no-restricted-imports
+import browser, { vivaldiRuntimeBug } from '@/common/browser'; // eslint-disable-line no-restricted-imports
 import { sendCmd } from './util';
 
 const handlers = createNullObj();
@@ -76,13 +76,15 @@ export let post;
 /** @type {function(VMInjection)[]} */
 export let onScripts = [];
 
-browser.runtime.onMessage.addListener(({ cmd, data }, src) => {
-  if ((cmd = bgHandlers[cmd])) {
-    data = cmd(data, src);
-    if (data && isPromise(data)) data::then(null, logging.error);
-    return data;
-  }
-});
+if (!__.MV3 || !vivaldiRuntimeBug) {
+  browser.runtime.onMessage.addListener(({ cmd, data }, src) => {
+    if ((cmd = bgHandlers[cmd])) {
+      data = cmd(data, src);
+      if (data && isPromise(data)) data::then(null, logging.error);
+      return data;
+    }
+  });
+}
 
 /**
  * @callback MessageFromGuestHandler

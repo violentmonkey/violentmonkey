@@ -105,6 +105,18 @@
               <icon :name="isEnabled ? TOGGLE_ON : TOGGLE_OFF"/>
             </a>
           </tooltip>
+          <tooltip v-if="incognitoAvailable" align="start"
+                   :content="INCOGNITO_TITLES[incognito ? 1 : (incognito ?? 2) || 0]"
+                   :class="{ unset: incognito == null }">
+            <a
+              class="btn-ghost"
+              @click="emitScript(INCOGNITO)"
+              :data-hotkey="hotkeys[INCOGNITO]"
+              :tabIndex>
+              <IconIncognito v-if="incognito ?? 1" class="icon w16" />
+              <IconIncognitoOff v-else class="icon w16" />
+            </a>
+          </tooltip>
           <tooltip
             :disabled="!canUpdate || script.checking"
             :content="i18n('updateScript') + ' | ' + i18nUpdateScriptForced"
@@ -164,11 +176,14 @@
 
 <script>
 import { formatTime, getLocaleString, getScriptHome, getScriptSupportUrl, i18n } from '@/common';
-import { INFERRED, kTag } from '@/common/consts';
+import { INCOGNITO, INFERRED, kTag } from '@/common/consts';
 import { runsOnAllSites } from '@/common/script-scope';
 import { EXTERNAL_LINK_PROPS, getActiveElement, showConfirmation } from '@/common/ui';
 import { isInput, keyboardService, toggleTip } from '@/common/keyboard';
-import { kDescription, store, TOGGLE_OFF, TOGGLE_ON } from '../utils';
+import {
+  CLICK_TAG, REMOVE, RESTORE, SCROLL_DELTA, TOGGLE, TOGGLE_OFF, TOGGLE_ON, UPDATE, kDescription,
+  store,
+} from '../utils';
 
 const itemMargin = 8;
 /** Size that gets the "large" color */
@@ -183,9 +198,12 @@ let visitedRecentlyInterval;
 
 <script setup>
 import { computed, ref, watch } from 'vue';
-import Dropdown from 'vueleton/lib/dropdown';
-import Tooltip from 'vueleton/lib/tooltip';
+import Dropdown from '@/common/ui/dropdown';
+import Tooltip from '@/common/ui/tooltip';
 import Icon from '@/common/ui/icon';
+import IconIncognito from '~icons/mdi/incognito';
+import IconIncognitoOff from '~icons/mdi/incognito-off';
+import { INCOGNITO_TITLES } from '@/options/utils';
 
 const props = defineProps([
   'script',
@@ -199,25 +217,28 @@ const props = defineProps([
   'activeTags',
 ]);
 const emit = defineEmits([
-  'clickTag',
-  'remove',
-  'restore',
-  'scrollDelta',
-  'toggle',
-  'update',
+  CLICK_TAG,
+  INCOGNITO,
+  REMOVE,
+  RESTORE,
+  SCROLL_DELTA,
+  TOGGLE,
+  UPDATE,
 ]);
 const $root = ref();
 const canRender = ref(props.visible);
+const incognito = computed(() => props.script.config[INCOGNITO]);
+const incognitoAvailable = store[INCOGNITO];
 const isEnabled = computed(() => props.script.config.enabled);
 const isRemoved = computed(() => props.script.config.removed);
 const showRecycle = computed(() => store.route.paths[0] === TAB_RECYCLE);
 const author = computed(() => {
   const text = props.script.meta.author;
   if (!text) return;
-  const matches = text.match(/^(.*?)\s<(\S*?@\S*?)>$/);
+  const m = text.match(/\s*<([^@<>\s]*@[^>\s]*)>$/);
   return {
-    email: matches && matches[2],
-    name: matches ? matches[1] : text,
+    email: m?.[1] || '',
+    name: m ? text.slice(0, m.index) : text,
   };
 });
 const cache = computed(() => /**@type{UIScriptCache}*/props.script.$cache);
@@ -267,10 +288,10 @@ const urls = computed(() => ({
 }));
 
 const emitScript = event => emit(event, props.script);
-const onRemove = () => emitScript('remove');
-const onRestore = () => emitScript('restore');
-const onTagClick = item => emit('clickTag', item);
-const onToggle = () => emitScript('toggle');
+const onRemove = () => emitScript(REMOVE);
+const onRestore = () => emitScript(RESTORE);
+const onTagClick = item => emit(CLICK_TAG, item);
+const onToggle = () => emitScript(TOGGLE);
 const onUpdate = async evt => {
   evt.preventDefault(); // for contextmenu
   let what = props.script;
@@ -278,7 +299,7 @@ const onUpdate = async evt => {
   || await showConfirmation(i18n('confirmManualUpdate'))) {
     what = [what];
     what.force = evt.type !== 'click';
-    emit('update', what);
+    emit(UPDATE, what);
   }
 };
 /**
@@ -320,7 +341,7 @@ watch(() => props.focused, (value, prevValue) => {
       // focus without scrolling, then scroll smoothly
       $el.focus({ preventScroll: true });
     }
-    emit('scrollDelta', delta);
+    emit(SCROLL_DELTA, delta);
   }
 });
 </script>
@@ -338,6 +359,7 @@ $actionIconSize: calc(2 * $rem);
 
 $nameFontSize: $rem;
 
+$itemBtnW: 30px;
 $itemLineHeight: 1.5;
 $itemMargin: 8px;
 $itemPadT: 12px;
@@ -388,10 +410,10 @@ $removedItemHeight: calc(
   }
   &:not(.removed) {
     .script-buttons-left {
-      min-width: 165px;
+      min-width: calc(var(--num-icons) * $itemBtnW);
     }
     .script-buttons-right {
-      min-width: 30px;
+      min-width: $itemBtnW;
       justify-self: end;
     }
   }
@@ -584,10 +606,6 @@ $removedItemHeight: calc(
     // when searching for text the items are shuffled so we can't use different margins on columns
     // TODO: make `sortedScripts` a computed property that only shows visible scripts?
     justify-content: space-between;
-    &[data-columns="3"]::after { // left-aligning items in the last row
-      width: calc(var(--w) - 1px); // subtracting 1px to match margin of `.script`
-      content: '';
-    }
     .script {
       grid-template-columns:
         auto /* main icons */
@@ -601,9 +619,6 @@ $removedItemHeight: calc(
       margin: -1px 0 0 -1px;
       padding: 0 calc(2 * $itemMargin) 0 $itemMargin;
       border-radius: 0;
-      &:not(.disabled):not(.removed) {
-        background: none;
-      }
       &:hover::after {
         // using a separate element with z-index higher than a sibling's overlapped border
         content: '';

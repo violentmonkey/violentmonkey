@@ -1,6 +1,6 @@
 <template>
   <div class="page-options">
-    <aside v-if="canRenderAside" :data-recycled="numbers[TAB_RECYCLE] ? '' : null">
+    <aside v-if="canRenderAside" :data-recycled="numbers[kTabRecycle] ? '' : null">
       <header>
         <img src="/public/images/icon128.png">
         <h1 class="hidden-sm" v-text="i18n('extName')"/>
@@ -35,13 +35,12 @@ import { computed, onMounted, ref, watch, watchEffect } from 'vue';
 import { extensionDetailsUrl } from '@/common/browser-scripts-api';
 import { i18n, sendCmdDirectly } from '@/common';
 import { keyboardService } from '@/common/keyboard';
-import { docElem } from '@/common/ui';
-import { TAB_RECYCLE } from '@/common/safe-globals'; // explicit import for the template
 import { setLocationHash, store } from '../utils';
 import Installed from './tab-installed';
 import Settings from './tab-settings';
 import About from './tab-about';
 
+const kTabRecycle = TAB_RECYCLE; // exposing an implicit global for template
 const SHOW_ERROR = __.MV3; // applying conditional compilation to the template
 const i18nSettings = i18n('sideMenuSettings');
 const tabs = [
@@ -103,13 +102,14 @@ if (__.MV3) {
   addEventListener('focus', () => store.error && sendCmdDirectly('GetInjectorError')
     .then(err => { store.error = err; }));
   /* --banner-h keeps the aside and the end of each tab above the banner */
+  const rootStyle = document.documentElement.style;
   const resizeObserver = new ResizeObserver(([entry]) => {
-    docElem.style.setProperty('--banner-h', entry.target.offsetHeight + 'px');
+    rootStyle.setProperty('--banner-h', entry.target.offsetHeight + 'px');
   });
   watch($banner, el => {
     resizeObserver.disconnect();
     if (el) resizeObserver.observe(el);
-    else docElem.style.removeProperty('--banner-h');
+    else rootStyle.removeProperty('--banner-h');
   });
 }
 

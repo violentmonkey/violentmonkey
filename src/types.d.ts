@@ -193,6 +193,7 @@ declare type VMBadgeData = {
 declare interface VMScript {
   config: {
     enabled: NumBool;
+    incognito?: NumBoolNull;
     removed: NumBool;
     httpOnly: NumBool;
     /** 2 = allow updates and local edits */
@@ -225,6 +226,7 @@ declare interface VMScript {
     runAt?: VMScriptRunAt;
     /** @since v2.36 */
     tag?: string[];
+    topLevelAwait?: boolean;
   };
   meta: {
     author?: string;
@@ -287,6 +289,21 @@ declare interface UIScript extends VMScript {
   $canUpdate: 1 | -1 | void;
   safeIcon: string | null;
   noIcon: '' | null;
+}
+
+declare interface UIScriptPopup extends VMScript {
+  id: number;
+  excludes?: [string, {}];
+  failed: boolean;
+  grantless?: string;
+  more: boolean;
+  name: string;
+  pageUrl: string;
+  runs: boolean;
+  runAt?: number;
+  sizeNum: number;
+  syntax: boolean;
+  upd?: string;
 }
 
 declare interface VMScriptSourceOptions extends DeepPartial<Omit<VMScript, 'inferred'>> {
@@ -507,6 +524,7 @@ declare var __: {
   SYNC_ONEDRIVE_CLIENT_ID: string,
   TEST: boolean,
   VM_VER: string,
+  VM_VER_COMMIT: string,
   /** injected-web or zip-worker */
   WEB: boolean,
 };

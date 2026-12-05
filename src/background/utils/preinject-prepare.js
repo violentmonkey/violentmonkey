@@ -1,7 +1,7 @@
 import { getScriptName, getScriptPrettyUrl, getUniqId, leaseBlobUrl } from '@/common';
 import {
-  __CODE, CACHE_KEYS, HOMEPAGE_URL, kDownloadMode, KNOWN_INJECT_INTO, kOrigTag, kTag, META_STR,
-  METABLOCK_RE, NEWLINE_END_RE, PROMISE, TL_AWAIT, UNWRAP,
+  __CODE, AREA_TOP, CACHE_KEYS, HOMEPAGE_URL, kDownloadMode, KNOWN_INJECT_INTO, kOrigTag, kTag,
+  META_STR, METABLOCK_RE, NEWLINE_END_RE, PROMISE, UNWRAP,
 } from '@/common/consts';
 import { deepSize, forEachValue, mapEntry, objectPick } from '@/common/object';
 import { getScriptsByURL, kTryVacuuming } from './db';
@@ -67,7 +67,8 @@ export function prepareXhrBlob({ [kResponseHeaders]: responseHeaders, frameId, t
   }
 }
 
-export function prepare(cacheKey, url, isTop, isLate) {
+export function prepare(cacheKey, url, area, isLate) {
+  const isTop = area & AREA_TOP;
   const shouldExpose = isTop && url.startsWith('https://')
     ? expose[url.split('/', 3)[2]]
     : null;
@@ -78,7 +79,7 @@ export function prepare(cacheKey, url, isTop, isLate) {
   }
   const errors = [];
   // TODO: teach `getScriptEnv` to skip prepared scripts in cache
-  const env = getScriptsByURL(url, isTop, errors);
+  const env = getScriptsByURL(url, area, errors);
   const res = env || bagNoOp;
   cache.put(cacheKey, res); // must be called before prepareBag overwrites it synchronously
   if (env) {
@@ -170,9 +171,9 @@ function prepareScript(script, env) {
   const pathMap = custom.pathMap || {};
   const wrap = !meta[UNWRAP];
   const wrapTryCatch = wrap && IS_FIREFOX; // FF doesn't show errors for content scripts
-  const { grant, [TL_AWAIT]: topLevelAwait } = meta;
+  const topLevelAwait = custom.topLevelAwait ?? meta.topLevelAwait;
   const startIIFE = topLevelAwait ? 'await(async' : '(';
-  const grantNone = grant.includes('none');
+  const grantNone = meta.grant.includes('none');
   const shouldUpdate = !!script.config.shouldUpdate;
   // Storing slices separately to reuse JS-internalized strings for code in our storage cache
   const injectedCode = [];

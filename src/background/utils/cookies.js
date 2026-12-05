@@ -1,3 +1,4 @@
+import browser from '@/common/browser';
 import { kGmCookieHttpOnly } from '@/common/options-defaults';
 import { addPublicCommands } from './init';
 import { getOption } from './options';

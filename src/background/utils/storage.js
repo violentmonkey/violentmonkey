@@ -1,4 +1,5 @@
 import { initHooks } from '@/common';
+import browser from '@/common/browser';
 import { mapEntry } from '@/common/object';
 import { ensureArray } from '@/common/util';
 import { addOwnCommands } from './init';

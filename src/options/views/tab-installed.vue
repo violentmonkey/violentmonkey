@@ -1,7 +1,6 @@
 <template>
   <div class="tab-installed" ref="scroller">
-    <div v-if="store.canRenderScripts"
-         v-show="!store.title /* edit::onActivated + onDeactivated */">
+    <template v-if="store.canRenderScripts">
       <header class="flex">
         <div v-if="!showRecycle">
           <div class="btn-group">
@@ -19,7 +18,7 @@
                   v-for="([text, props], i) in NEW_LINKS" :key="i" v-text="text" v-bind="props"/>
                 <a class="dropdown-menu-item" v-if="isEmpty"
                   v-text="`${i18n('buttonImportData')} / ${i18n('labelSync')}...`"
-                  @click="store.isEmpty = 1; setLocationHash(TAB_SETTINGS)"/>
+                  @click="store.isEmpty = 1; setLocationHash(kTabSettings)"/>
               </template>
             </Dropdown>
             <Tooltip :content="i18n('updateScriptsAll')" placement="bottom" align="start">
@@ -139,7 +138,10 @@
       <div class="scripts"
         v-focus="!state.script"
         ref="refList"
-        :style="`--num-columns:${state.numColumns}`"
+        :style="{
+          '--num-columns': state.numColumns,
+          '--num-icons': 6.5 + store[INCOGNITO] - filters.viewTable,
+        }"
         :data-columns="state.numColumns"
         :data-show-order="filters.showOrder || null"
         :data-table="filters.viewTable || null">
@@ -157,15 +159,18 @@
           :viewTable="filters.viewTable"
           :hotkeys="scriptHotkeys"
           :activeTags
-          @remove="handleActionRemove"
-          @restore="handleActionRestore"
-          @toggle="handleActionToggle"
-          @update="handleActionUpdate"
-          @scrollDelta="handleSmoothScroll"
-          @clickTag="handleClickTag"
+          v-on="{
+            [REMOVE]: handleActionRemove,
+            [RESTORE]: handleActionRestore,
+            [TOGGLE]: handleActionToggle,
+            [INCOGNITO]: handleActionToggleIncognito,
+            [UPDATE]: handleActionUpdate,
+            [SCROLL_DELTA]: handleSmoothScroll,
+            [CLICK_TAG]: handleClickTag,
+          }"
         />
       </div>
-    </div>
+    </template>
     <teleport to="body">
       <!-- KeepAlive must be a direct parent of the component, not of teleport -->
       <KeepAlive :key="store.route.hash" :max="5">
@@ -184,18 +189,19 @@
 
 <script setup>
 import { computed, reactive, nextTick, onMounted, watch, ref, onBeforeUnmount } from 'vue';
-import Dropdown from 'vueleton/lib/dropdown';
-import Tooltip from 'vueleton/lib/tooltip';
+import Dropdown from '@/common/ui/dropdown';
+import Tooltip from '@/common/ui/tooltip';
 import { i18n, sendCmdDirectly, debounce, ensureArray, trueJoin, formatByteLength, readBlob } from '@/common';
-import { INFERRED, kSortAlpha, kSortAuthor, kSortExec, kSortSize, kSortUpdate, kSortVisit } from '@/common/consts';
+import {
+  INCOGNITO, INFERRED, kSortAlpha, kSortAuthor, kSortExec, kSortSize, kSortUpdate, kSortVisit,
+} from '@/common/consts';
 import handlers from '@/common/handlers';
 import options from '@/common/options';
 import hookSetting from '@/common/hook-setting';
-import { forEachKey } from '@/common/object';
 import { setRoute, lastRoute } from '@/common/router';
 import { keyboardService, handleTabNavigation, kbdTypable, kbdNavigatable } from '@/common/keyboard';
 import { loadData } from '@/options';
-import { TAB_SETTINGS } from '@/common/safe-globals'; // added as a banner but Vue needs an import
+import { defaultsFilters } from '@/common/options-defaults';
 import { EXTERNAL_LINK_PROPS, getActiveElement, isTouch, showConfirmation, showMessage, vFocus } from '@/common/ui';
 import Icon from '@/common/ui/icon';
 import IconAlpha from '~icons/mdi/sort-alphabetical-ascending';
@@ -212,17 +218,18 @@ import IconUser from '~icons/tdesign/user-arrow-up';
 import IconUserDown from '~icons/tdesign/user-arrow-down';
 import SettingCheck from '@/common/ui/setting-check';
 import { customCssElem, onMediaWidth, NARROW_WIDTH } from '@/common/ui/style';
-import ScriptSortModes from '@/common/ui/script-sort-modes.vue';
-import { getSortModes } from '@/common/ui/script-sort-modes.vue';
+import ScriptSortModes, { getSortModes } from '@/common/ui/script-sort-modes.vue';
 import {
   createSearchRules, filteredScripts, formatSizesStr, markRemove, performSearch, runInBatch, setLocationHash,
   SIZE_TITLES, sortedScripts, store, TOGGLE_OFF, TOGGLE_ON,
+  CLICK_TAG, EDIT, REMOVE, RESTORE, SCROLL_DELTA, TOGGLE, UNDO, UPDATE,
 } from '../utils';
 import toggleDragging from '../utils/dragging';
 import ScriptItem from './script-item';
 import Edit from './edit';
 
 const handleNewScript = () => handleEditScript('_new');
+const kTabSettings = TAB_SETTINGS; // exposing an implicit global for template
 const NEW_LINKS = [
   [i18n('buttonNew'),
     { tabIndex: 0, onclick: handleNewScript }],
@@ -235,12 +242,6 @@ const NEW_LINKS = [
   [i18n('buttonInstallFromURL'),
     { tabIndex: 0, onclick: handleInstallFromURL }],
 ];
-const EDIT = 'edit';
-const REMOVE = 'remove';
-const RESTORE = 'restore';
-const TOGGLE = 'toggle';
-const UNDO = 'undo';
-const UPDATE = 'update';
 const sortModes = getSortModes({
   [kSortExec]: [IconSort, IconSortDown],
   [kSortAlpha]: [IconAlpha, IconAlphaDown],
@@ -249,23 +250,7 @@ const sortModes = getSortModes({
   [kSortVisit]: [IconCalendar, IconCalendarDown],
   [kSortSize]: [IconSmallBig, IconBigSmall],
 });
-const filters = reactive({
-  /** @type {Boolean} */ showAllSites: null,
-  /** @type {Boolean} */ showEnabledFirst: null,
-  /** @type {Boolean} */ showOrder: null,
-  /** @type {Boolean} */ showVisit: null,
-  /** @type {Boolean} */ viewSingleColumn: null,
-  /** @type {Boolean} */ viewTable: null,
-  sort: '',
-});
-filters::forEachKey(key => {
-  hookSetting(`filters.${key}`, (val) => {
-    filters[key] = key === 'sort' && !sortModes[val]
-      ? Object.keys(sortModes)[0]
-      : val;
-  });
-});
-
+const filters = reactive({ ...defaultsFilters });
 const conditionAll = 'tabScripts';
 const conditionSearch = `${conditionAll} && ${kbdTypable}`;
 const conditionNotSearch = `${conditionAll} && !${kbdTypable}`;
@@ -276,6 +261,7 @@ const conditionScriptFocusedWithoutButton = `${conditionNotSearch} && !buttonFoc
 const conditionHotkeys = `${conditionNotSearch} && selectedScript && showHotkeys`;
 const scriptHotkeys = {
   [EDIT]: 'e',
+  [INCOGNITO]: 'i',
   [TOGGLE]: 'space',
   [UPDATE]: 'r',
   [RESTORE]: 'r',
@@ -534,9 +520,8 @@ async function onHashChange() {
   // First time showing the list we need to tell v-if to keep it forever
   if (!store.canRenderScripts) {
     store.canRenderScripts = true;
-    loadData();
+    await loadData();
   }
-  renderScripts();
   if (state.script) {
     state.script = null;
     nextTick(() => { // scroll position has to be restored explicitly in Chrome and Firefox Android
@@ -544,13 +529,14 @@ async function onHashChange() {
       scrollElem2[kScrollTop] = scrollTop2;
     });
   }
+  renderScripts();
 }
 async function renderScripts() {
   if (!store.canRenderScripts
   || state.batchRender.limit === RENDER_ALL
   /* Skip rendering as the editor is being closed right now and we only have 1 script,
      we'll render in the next call after all scripts data is requested. */
-  || store.title) return;
+  || state.script) return;
   const scripts = sortedScripts.value;
   const { length } = scripts;
   let limit = 9;
@@ -650,6 +636,15 @@ function handleActionToggle(script) {
     id: script.props.id,
     config: {
       enabled: script.config.enabled ? 0 : 1,
+    },
+  });
+}
+function handleActionToggleIncognito(script) {
+  const val = script.config[INCOGNITO];
+  return sendCmdDirectly('UpdateScriptInfo', {
+    id: script.props.id,
+    config: {
+      [INCOGNITO]: script.config[INCOGNITO] = val ? 0 : (val ?? 1) || null,
     },
   });
 }
@@ -891,6 +886,13 @@ Object.assign(handlers, {
 });
 
 onMounted(() => {
+  for (const key in filters) {
+    disposables.push(hookSetting(`filters.${key}`, (val) => {
+      filters[key] = key === 'sort' && !sortModes[val]
+        ? Object.keys(sortModes)[0]
+        : val;
+    }));
+  }
   // Ensure the correct UI is shown when mounted:
   // * on subsequent navigation via history back/forward;
   // * on first initialization in some weird case the scripts got loaded early.
@@ -986,7 +988,7 @@ $minSearchWidth: 5em;
     svg {
       width: $iconSize;
       height: $iconSize;
-      padding: 2px;
+      padding: 4px; // decreasing the size to approximate apparent weight of other icons in header
       pointer-events: none;
     }
     &.btn-ghost {
@@ -1012,9 +1014,14 @@ $minSearchWidth: 5em;
       .hidden-sm {
         display: none;
       }
-      > :last-child,
+      > :last-child {
+        flex-basis: auto;
+      }
       .filter-search {
         flex: 1;
+        input {
+          flex: 1 1;
+        }
       }
     }
   }

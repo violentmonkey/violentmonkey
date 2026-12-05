@@ -215,18 +215,13 @@ const loadData = memoize(async function loadData(lang) {
 });
 
 async function loadUpdatedLocales() {
-  const diffUrl = process.env.DIFF_URL;
-  if (!diffUrl) return;
-  const res = await fetch(diffUrl);
-  const result = await res.text();
-  // Example:
-  // diff --git a/_locales/ko/messages.yml b/_locales/ko/messages.yml
-  const langs = result.split('\n')
-    .map(line => {
-      const matches = line.match(/^diff --git a\/_locales\/([^/]+)\/messages.yml b\/_locales\/([^/]+)\/messages.yml$/);
-      const [, code1, code2] = matches || [];
-      return code1 === code2 && code1;
-    })
+  const base = process.env.DIFF_BASE;
+  if (!base || /^0+$/.test(base)) return;
+  const { status, stdout, stderr } = spawn.sync('git', ['diff', '--name-only', base, 'HEAD', '--', '_locales'], { encoding: 'utf8' });
+  if (status) throw new Error(`git diff failed: ${stderr}`);
+  // Example: _locales/ko/messages.yml
+  const langs = stdout.split('\n')
+    .map(line => line.match(/^_locales\/([^/]+)\/messages\.yml$/)?.[1])
     .filter(Boolean);
   return langs;
 }
@@ -309,7 +304,7 @@ async function main() {
       return updateResource();
     }
     case 'push': {
-      // Limit to languages changed in this PR only
+      // Limit to languages changed since DIFF_BASE, if specified
       const allowedLangs = await loadUpdatedLocales();
       return batchHandle(pushTranslations, allowedLangs);
     }
