@@ -464,13 +464,12 @@ $removedItemHeight: calc(
     a {
       margin-right: 4px;
       cursor: pointer;
-      color: var(--fill-4);
+      color: var(--tag-color, hsl(25, 50%, 40%)); /* brown like the Violentmonkey logo */
       &:hover {
-        color: var(--fill-6);
+        text-decoration: underline;
       }
     }
     .active {
-      color: var(--fill-6);
       font-weight: bold;
     }
   }
