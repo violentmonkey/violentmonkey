@@ -29,11 +29,14 @@
             cache.marks.tail}}</template>
         <template v-else>{{cache.name}}</template>
       </a>
-      <tooltip v-if="canRender && allSites"
-               :content="i18n('titleAllSites')" align="start" class="script-all-sites">
-        <span v-text="i18n('labelAllSites')"/>
-      </tooltip>
       <div class="script-tags" v-if="canRender">
+        <a
+          v-if="allSites"
+          v-text="allSitesLabel"
+          :title="i18n('titleAllSites')"
+          @click.prevent="onTagClick(ALL_SITES_TAG)"
+          :class="{ active: activeTags?.includes(ALL_SITES_TAG) }"
+        ></a>
         <a
           v-for="(item, i) in cache[kTag].slice(0, 2)"
           :key="i"
@@ -177,7 +180,7 @@
 <script>
 import { formatTime, getLocaleString, getScriptHome, getScriptSupportUrl, i18n } from '@/common';
 import { INCOGNITO, INFERRED, kTag } from '@/common/consts';
-import { runsOnAllSites } from '@/common/script-scope';
+import { ALL_SITES_TAG, runsOnAllSites } from '@/common/script-scope';
 import { EXTERNAL_LINK_PROPS, getActiveElement, showConfirmation } from '@/common/ui';
 import { isInput, keyboardService, toggleTip } from '@/common/keyboard';
 import {
@@ -189,6 +192,7 @@ const itemMargin = 8;
 /** Size that gets the "large" color */
 const LARGE_SCRIPT_BYTES = 1024 * 1024;
 const i18nUpdateScriptForced = i18n('updateScriptForced');
+const allSitesLabel = '~' + i18n('tagAllSites');
 const visitedRecently = new Set();
 const refreshVisited = () => { store.now = Date.now(); };
 const scheduleRefreshVisited = () => setInterval(refreshVisited, 60e3);
@@ -548,16 +552,6 @@ $removedItemHeight: calc(
   }
   .visit {
     color: var(--fill-8);
-  }
-  &-all-sites {
-    flex: none;
-    padding: 0 .5em;
-    border: 1px solid currentColor;
-    border-radius: 1em;
-    font-size: .8em;
-    line-height: 1.6;
-    white-space: nowrap;
-    color: var(--warn-color, hsl(30, 90%, 38%));
   }
   .size.large {
     color: var(--warn-color, hsl(30, 90%, 38%));

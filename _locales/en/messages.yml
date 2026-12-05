@@ -429,9 +429,6 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: Advanced
-labelAllSites:
-  description: Badge on a script that runs on every website.
-  message: All sites
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Allow update
@@ -756,7 +753,7 @@ labelSettings:
   description: Label shown on the top of settings page
   message: Settings
 labelShowAllSites:
-  description: Option in the dashboard to show the "All sites" badge.
+  description: Option in the dashboard to show the built-in ~all-sites tag on scripts that run on every website.
   message: Mark scripts that run on all sites
 labelShowOrder:
   description: Label for option in dashboard -> script list
@@ -1269,8 +1266,13 @@ sortOrder:
 stopTracking:
   description: Button in a script installation dialog when actually tracking local file.
   message: Stop tracking
+tagAllSites:
+  description: >-
+    Built-in tag of the scripts that run on every website, shown after "~".
+    Join the words with "-" instead of spaces.
+  message: all-sites
 titleAllSites:
-  description: Tooltip of the "All sites" badge.
+  description: Tooltip of the built-in ~all-sites tag.
   message: Runs on every website. Limit its sites in the script settings if you do not need it everywhere.
 titleBadgeColor:
   description: Tooltip for option to set badge color.

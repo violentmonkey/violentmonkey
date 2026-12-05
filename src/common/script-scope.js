@@ -5,6 +5,8 @@
  * runs on almost every site.
  */
 
+/** Built-in tag of the scripts that run on all sites. The `~` keeps it apart from @tag. */
+export const ALL_SITES_TAG = '~all-sites';
 const BROAD_GLOBS = ['*', 'http*', 'https*'];
 const BROAD_REGEXPS = ['.*', '^.*$', '^https?://.*', '^https?:\\/\\/.*', 'https?://.*'];
 
