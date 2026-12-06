@@ -176,7 +176,9 @@ if (__.WEB || vivaldiRuntimeBug) {
      * function = transformer like (originalObj, originalFunc): function
      */
     browser = proxifyGroup(chrome, {
-      extension: 0, // we don't use its async methods
+      extension: {
+        getBackgroundPage: 0,
+      },
       i18n: 0, // we don't use its async methods
       runtime: {
         connect: 0,
