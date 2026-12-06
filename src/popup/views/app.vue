@@ -48,16 +48,16 @@
     </div>
     <div class="menu" v-if="store.injectable" v-show="store.domain && findUrls.size">
       <div class="menu-item menu-find">
-        <span class="flex center-items mr-1">
-          <icon name="search"/>{{i18n('menuFindScriptsShort')}}
-        </span>
-        <a v-for="[url, { favicon, message: msg }] of findUrls"
+        <a v-for="([url, { favicon, message: msg }], i) in findUrls"
            :key="url"
            class="menu-area"
            target="_blank"
            :href="url"
            :data-message="msg"
            :tabIndex>
+          <span v-if="!i" class="flex center-items mr-1">
+            <icon name="search"/>{{i18n('menuFindScriptsShort')}}
+          </span>
           <img :src="favicon">
         </a>
       </div>
