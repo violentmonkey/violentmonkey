@@ -157,61 +157,86 @@
       </div>
     </fieldset>
     <fieldset v-if="rService && rAuthType === GIT_AUTH" class="mt-1c">
-      <div class="mr-2c">
-        <label class="inline-block">
-          <span v-text="i18n('labelSyncGitOwner')"></span>
+      <label class="sync-server-url flex pre">
+        <span v-text="i18n('labelSyncGitRepoUrl')"></span>
+        <input
+          type="text"
+          class="flex-1"
+          v-model="rUserConfig[REPO_URL]"
+          :disabled="!rCanUpdateConfig"
+          placeholder="https://github.com/owner/repo"
+          :class="{ 'has-error': rUrlInvalid && (rShowErrors || rUserConfig[REPO_URL]?.trim()) }"
+          @input="onRepoUrlInput"
+        />
+      </label>
+      <label class="sync-server-url flex pre">
+        <span v-text="i18n('labelSyncGitBranch')"></span>
+        <input
+          type="text"
+          class="flex-1"
+          v-model="rUserConfig[BRANCH]"
+          :disabled="!rCanUpdateConfig"
+          placeholder="main"
+        />
+      </label>
+      <label class="sync-server-url flex pre" :title="i18n('titleSyncGitToken')">
+        <span v-text="i18n('labelSyncGitToken')"></span>
+        <input
+          type="password"
+          class="flex-1"
+          v-model="rUserConfig[PASSWORD]"
+          :disabled="!rCanUpdateConfig"
+          :class="{ 'has-error': rErrors.token }"
+        />
+      </label>
+      <details class="mt-1c" :open="rAdvancedOpen" @toggle="rAdvancedOpen = $event.target.open">
+        <summary v-text="i18n('labelSyncGitAdvanced')"></summary>
+        <p class="text-sm" v-text="i18n('descSyncGitAdvanced')"></p>
+        <button
+          type="button"
+          class="mb-1c"
+          v-text="i18n('buttonSyncGitResetAdvanced')"
+          :disabled="!rCanUpdateConfig || !rDefaults"
+          @click="onResetGitAdvanced"
+        />
+        <label class="sync-server-url flex pre">
+          <span v-text="i18n('labelSyncGitApiBase')"></span>
           <input
-            type="text"
-            v-model="rUserConfig[OWNER]"
+            type="url"
+            class="flex-1"
+            v-model="rUserConfig[API_BASE]"
             :disabled="!rCanUpdateConfig"
-          />
-        </label>
-        <label class="inline-block">
-          <span v-text="i18n('labelSyncGitRepo')"></span>
-          <input
-            type="text"
-            v-model="rUserConfig[REPO]"
-            :disabled="!rCanUpdateConfig"
-          />
-        </label>
-        <label class="inline-block">
-          <span v-text="i18n('labelSyncGitBranch')"></span>
-          <input
-            type="text"
-            v-model="rUserConfig[BRANCH]"
-            :disabled="!rCanUpdateConfig"
-            placeholder="main"
+            :placeholder="rApiBasePlaceholder"
+            :class="{ 'has-error': rErrors.apiBase }"
           />
         </label>
         <label class="inline-block" :title="i18n('titleSyncGitCreateMethod')">
           <span v-text="i18n('labelSyncGitCreateMethod')"></span>
-          <select v-model="rUserConfig[CREATE_METHOD]" :disabled="!rCanUpdateConfig">
+          <select
+            v-model="rUserConfig[CREATE_METHOD]"
+            :disabled="!rCanUpdateConfig"
+          >
+            <option value="" v-text="i18n('labelSyncGitDefault')"></option>
             <option value="put">PUT - GitHub / GHES</option>
             <option value="post">POST - Gitea / Forgejo</option>
           </select>
         </label>
-      </div>
-      <label
-        v-for="{ key, label, type, placeholder, hint } in GIT_FIELDS"
-        :key="key"
-        class="sync-server-url flex pre"
-        :title="hint"
-      >
-        <span v-text="label"></span>
-        <input
-          :type="type"
-          class="flex-1"
-          v-model="rUserConfig[key]"
-          :disabled="!rCanUpdateConfig"
-          :placeholder="placeholder"
-        />
-      </label>
+        <label class="sync-server-url flex pre" :title="i18n('titleSyncGitPathPrefix')">
+          <span v-text="i18n('labelSyncGitPathPrefix')"></span>
+          <input
+            type="text"
+            class="flex-1"
+            v-model="rUserConfig[PATH_PREFIX]"
+            :disabled="!rCanUpdateConfig"
+          />
+        </label>
+      </details>
       <p class="text-sm" v-text="i18n('descSyncGitRepoPreexisting')"></p>
       <div>
         <button
           v-text="i18n('buttonSave')"
-          @click.prevent="onSaveUserConfig"
-          :disabled="!rCanUpdateConfig"
+          @click.prevent="onSaveGitConfig"
+          :disabled="!rCanUpdateConfig || rUrlInvalid"
         />
       </div>
     </fieldset>
@@ -241,11 +266,10 @@ import {
   BUCKET,
   CREATE_METHOD,
   GIT_AUTH,
-  OWNER,
   PASSWORD,
   PATH_PREFIX,
   REGION,
-  REPO,
+  REPO_URL,
   S3_AUTH,
   S3_ENDPOINT,
   S3_PREFIX,
@@ -257,6 +281,12 @@ import {
   USER_CONFIG,
   USERNAME,
 } from '@/common/consts-sync';
+import {
+  GIT_PROVIDER_OTHER,
+  GIT_PROVIDERS,
+  isDefaultApiBase,
+  parseRepoUrl,
+} from '@/common/git-sync';
 import hookSetting from '@/common/hook-setting';
 import options from '@/common/options';
 import { computed, ref, watchEffect } from 'vue';
@@ -310,31 +340,32 @@ const rMessage = ref();
 const rService = ref();
 const rSyncServices = ref();
 const rUserConfig = ref();
+const rAdvancedOpen = ref(false);
+const rShowErrors = ref(false);
+const rRepo = computed(() => {
+  const uc = rUserConfig.value || {};
+  return parseRepoUrl(uc[REPO_URL], uc[API_BASE]);
+});
+// Saving an unparseable URL would leave sync without a repository.
+const rUrlInvalid = computed(() => !rRepo.value);
+const rErrors = computed(() => {
+  if (!rShowErrors.value) return {};
+  const uc = rUserConfig.value || {};
+  return {
+    token: !uc[PASSWORD]?.trim(),
+    apiBase:
+      rRepo.value?.provider === GIT_PROVIDER_OTHER && !uc[API_BASE]?.trim(),
+  };
+});
+let lastServiceName;
+// Provider of the repository URL as last seen, to detect a change of provider.
+let lastProvider;
+const rDefaults = computed(() => GIT_PROVIDERS[rRepo.value?.provider]);
+const rApiBasePlaceholder = computed(() => {
+  const host = rRepo.value?.host;
+  return rDefaults.value?.apiBase || (host ? `https://${host}/api/v1` : '');
+});
 //#endregion
-const GIT_FIELDS = computed(() => [
-  {
-    key: API_BASE,
-    label: i18n('labelSyncGitApiBase'),
-    type: 'url',
-    placeholder:
-      rUserConfig.value?.[CREATE_METHOD] === 'post'
-        ? 'https://your-gitea-host/api/v1'
-        : 'https://api.github.com',
-  },
-  {
-    key: PATH_PREFIX,
-    label: i18n('labelSyncGitPathPrefix'),
-    type: 'text',
-    placeholder: 'optional, e.g. userscripts',
-    hint: i18n('titleSyncGitPathPrefix'),
-  },
-  {
-    key: PASSWORD,
-    label: i18n('labelSyncGitToken'),
-    type: 'password',
-    hint: i18n('titleSyncGitToken'),
-  },
-]);
 hookSetting(SYNC_CURRENT, (value) => {
   rCurrentName.value = value || '';
 });
@@ -350,6 +381,26 @@ watchEffect(() => {
 
 function onSaveUserConfig() {
   sendCmdDirectly('SyncSetConfig', rUserConfig.value);
+}
+function onRepoUrlInput(e) {
+  const uc = rUserConfig.value;
+  const provider = parseRepoUrl(e.target.value, uc[API_BASE])?.provider;
+  if (!provider) return;
+  if (GIT_PROVIDERS[provider] && lastProvider && provider !== lastProvider) {
+    // Overrides chosen for the previous provider would break the new one.
+    uc[CREATE_METHOD] = '';
+    if (isDefaultApiBase(uc[API_BASE])) uc[API_BASE] = '';
+  }
+  if (provider === GIT_PROVIDER_OTHER) rAdvancedOpen.value = true;
+  lastProvider = provider;
+}
+function onSaveGitConfig() {
+  rShowErrors.value = true;
+  sendCmdDirectly('SyncSetConfig', { ...rUserConfig.value });
+}
+function onResetGitAdvanced() {
+  rUserConfig.value[API_BASE] = '';
+  rUserConfig.value[CREATE_METHOD] = '';
 }
 function onSyncChange(e) {
   const { value } = e.target;
@@ -391,6 +442,13 @@ function setRefs(srv) {
       ? i18n('labelSyncAuthorizing')
       : i18n('labelSyncAuthorize');
   rUserConfig.value = srv?.[USER_CONFIG] || {};
+  if (srv?.name !== lastServiceName) {
+    lastServiceName = srv?.name;
+    const uc = rUserConfig.value;
+    rAdvancedOpen.value = rRepo.value?.provider === GIT_PROVIDER_OTHER;
+    rShowErrors.value = !!(uc[REPO_URL] || uc[PASSWORD]);
+  }
+  lastProvider = rRepo.value?.provider;
   // set message and error
   let res, err;
   if (srv) {
