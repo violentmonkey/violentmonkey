@@ -10,7 +10,6 @@ export let injectedInfo;
 export let injectedRealms;
 /** @type {{[runAt: VMScriptRunAt]: VMInjection.Script[]}} */
 let contLists, pageLists;
-/** @type {?boolean} */
 let pageInjectable;
 let frameEventWnd;
 /** @type {ShadowRoot} */
@@ -34,6 +33,7 @@ if (!__.MV3) bridge.addHandlers({
 });
 
 export function injectPageSandbox(data) {
+  let ok;
   pageInjectable = false;
   const VAULT_WRITER = data[kSessionId] + 'VW';
   const VAULT_WRITER_ACK = VAULT_WRITER + '*';
@@ -78,7 +78,7 @@ export function injectPageSandbox(data) {
   return pageInjectable;
 
   function useOpener(opener, isFrame) {
-    let ok = opener && (isFrame ? frameElement : describeProperty(opener.location, 'href').get);
+    ok = opener && (isFrame ? frameElement : describeProperty(opener.location, 'href').get);
     if (ok) {
       ok = false;
       if (IS_FIREFOX) {
@@ -113,10 +113,16 @@ export function injectPageSandbox(data) {
     window::off(handshakeId, handshaker, true);
   }
   function handshaker(evt) {
-    pageInjectable = true;
     evt::stopImmediatePropagation();
-    bridge.setPost(bindEvents(contentId, webId, bridge.onHandle, true));
-    fireBridgeEvent(`${handshakeId}*`, [webId, contentId]);
+    if (!ok) {
+      // first dispatch from page may come before the browser enforced CSP
+      ok = true;
+      bridge.setPost(bindEvents(contentId, webId, bridge.onHandle, true));
+      fireBridgeEvent(handshakeId + HANDSHAKE_ACK, [webId, contentId]);
+    } else {
+      // second dispatch arguably confirms the page keeps running our code
+      pageInjectable = true;
+    }
   }
 }
 

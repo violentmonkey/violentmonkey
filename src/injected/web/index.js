@@ -18,9 +18,10 @@ const grantlessUsage = createNullObj();
 /** Exported via banner added in webpack */// eslint-disable-next-line no-undef
 VMInitInjection = (invokeHost, console) => {
   if (PAGE_MODE_HANDSHAKE) {
-    window::on(PAGE_MODE_HANDSHAKE + '*', e => {
+    window::on(PAGE_MODE_HANDSHAKE + HANDSHAKE_ACK, e => {
       e = e::getDetail();
       bridge.setPost(bindEvents(e[0], e[1], bridge.onHandle));
+      window::fire(new SafeCustomEvent(PAGE_MODE_HANDSHAKE));
     }, { __proto__: null, once: true, capture: true });
     window::fire(new SafeCustomEvent(PAGE_MODE_HANDSHAKE));
     bridge.setMode(PAGE);
