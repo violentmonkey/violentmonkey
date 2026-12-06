@@ -24,6 +24,16 @@
       <h3 v-text="i18n('optionPopup')"/>
       <settings-popup/>
     </section>
+    <section>
+      <h3 v-text="i18n('menuFindScripts')"/>
+      <p>
+        <!-- eslint-disable-next-line vue/no-v-text-v-html-on-component -->
+        <component v-for="(str, i) in i18n('descFindUrls').split(/<(\S+?)>/)" v-text="str"
+                   :key="i" :is="i % 2 ? 'code' : 'span'"
+        />
+      </p>
+      <setting-text :name="kFindUrls" has-reset/>
+    </section>
     <section class="mb-1c">
       <h3 v-text="i18n('optionUpdate')"/>
       <div class="ml-2c flex flex-col">
@@ -132,7 +142,8 @@ import browser from '@/common/browser';
 import { kDownloads, KNOWN_INJECT_INTO, VM_DOCS_INJECT_INTO } from '@/common/consts';
 import options from '@/common/options';
 import {
-  kGmCookieHttpOnly, kGmDownloadViaApi, kScriptTemplate, kUpdateCron, kUpdateEnabledScriptsOnly,
+  kFindUrls, kGmCookieHttpOnly, kGmDownloadViaApi, kScriptTemplate, kUpdateCron,
+  kUpdateEnabledScriptsOnly,
 } from '@/common/options-defaults';
 import { keyboardService } from '@/common/keyboard';
 import { EXTERNAL_LINK_PROPS, focusMe, getActiveElement } from '@/common/ui';
