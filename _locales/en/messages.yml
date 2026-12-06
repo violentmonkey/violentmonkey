@@ -432,9 +432,6 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: Advanced
-labelAllSites:
-  description: Badge on a script that runs on every website.
-  message: All sites
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Allow update
@@ -761,9 +758,6 @@ labelSearchScript:
 labelSettings:
   description: Label shown on the top of settings page
   message: Settings
-labelShowAllSites:
-  description: Option in the dashboard to show the "All sites" badge.
-  message: Mark scripts that run on all sites
 labelShowOrder:
   description: Label for option in dashboard -> script list
   message: Show execution order positions
