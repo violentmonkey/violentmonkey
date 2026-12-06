@@ -154,6 +154,12 @@ buttonSyncPushOnce:
 buttonUndo:
   description: Button to undo removement of a script.
   message: Undo
+buttonUndoBatchRemove:
+  description: Tooltip for undoing the last batch removal.
+  message: Undo last batch removal
+buttonUndoBatchToggle:
+  description: Tooltip for undoing the last batch enable or disable.
+  message: Undo last batch toggle
 buttonUpdate:
   description: Button to update a script.
   message: Update

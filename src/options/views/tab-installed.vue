@@ -57,8 +57,8 @@
               </Tooltip>
             </template>
             <!-- Shown even with no scripts listed so that removing all of them can be undone -->
-            <Tooltip :content="i18n('buttonUndo')" placement="bottom" align="start">
-              <a v-if="state.batchAction.undo" class="btn-ghost" tabindex="0" @click.prevent="state.batchAction.undo">
+            <Tooltip :content="undoTooltip" placement="bottom" align="start">
+              <a v-if="state.batchAction.undo" class="btn-ghost" tabindex="0" @click.prevent="undoLastBatchAction">
                 <Icon name="undo" />
               </a>
             </Tooltip>
@@ -306,6 +306,7 @@ const state = reactive({
   },
   batchAction: {
     action: null,
+    lastAction: null,
     [UNDO]: null,
   },
   size: '',
@@ -334,6 +335,11 @@ const searchNeedsCodeIds = computed(() => state.search.rules.some(rule => !rule.
 const activeTags = computed(() => state.search.tokens.filter(token => token.prefix === '#' && !token.negative).map(token => token.parsed));
 const getCurrentList = () => showRecycle.value ? store.removedScripts : store.scripts;
 const getDataBatchAction = evt => evt.target.closest('[data-batch-action]');
+const undoTooltip = computed(() => {
+  const action = state.batchAction.lastAction;
+  return i18n(action === REMOVE ? 'buttonUndoBatchRemove'
+    : action === TOGGLE ? 'buttonUndoBatchToggle' : 'buttonUndo');
+});
 const ALL_BATCH_ACTIONS = {
   [TOGGLE]: {
     icon: TOGGLE_ON,
@@ -694,14 +700,22 @@ function handleBatchAction(e) {
     const fn = baVal.fn;
     const batchArgs = [fn, arg, button];
     if (fn) runInBatch(...batchArgs);
-    stateBA[UNDO] = fn && baVal[UNDO] !== false && (() => {
+    const undoable = fn && baVal[UNDO] !== false;
+    stateBA[UNDO] = undoable && (() => {
       runInBatch(...batchArgs, UNDO);
       stateBA[UNDO] = null;
     });
+    stateBA.lastAction = undoable ? action : null;
     action = '';
     button.blur();
   }
   stateBA.action = action;
+}
+function undoLastBatchAction() {
+  const undo = state.batchAction[UNDO];
+  if (!undo) return;
+  undo();
+  state.batchAction.lastAction = null;
 }
 function bindKeys() {
   const handleFocus = () => {
