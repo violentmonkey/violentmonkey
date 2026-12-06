@@ -58,33 +58,39 @@
         <div class="image flex">
           <img :src="safeIcon">
         </div>
-        <div class="actions flex flex-wrap ml-1c" ref="$buttons">
+        <div class="actions flex flex-wrap" ref="$buttons">
           <button
             id="confirm"
             :data-hotkey="hotkey[0]"
             v-text="_verb = reinstall ? i18n('reinstall') : i18n('install')"
             v-bind="_bind = {disabled: !installable, onclick: installScript}"/>
-          <button
+          <div>
+            <button
               id="+close" :data-verb="_verb" :data-hotkey="hotkey.close"
               v-text="i18n('buttonClose')" v-bind="_bind"/>
-          <setting-check
+            <setting-check
               name="closeAfterInstall" ref="$close" class="btn-ghost"
               :class="{dim: hotkey.track || hotkey.edit}"
               :title="labelDefault"/>
-          <button
+          </div>
+          <div>
+            <button
               id="+edit" :data-verb="_verb" :data-hotkey="hotkey.edit"
               v-text="i18n('buttonEdit')" v-bind="_bind"/>
-          <setting-check
+            <setting-check
               name="editAfterInstall" ref="$edit" class="btn-ghost"
               :title="labelDefault" :class="{dim: hotkey.track}"/>
+          </div>
           <template v-if="isLocal">
-            <button id="+track" @click="installScript"
+            <div>
+              <button id="+track" @click="installScript"
                     :data-hotkey="hotkey.track"
                     :disabled="!tracking && !installable && !installed"
                     v-text="tracking ? i18n('stopTracking') : `✚ ${i18n('trackEdits')}`"/>
-            <setting-check
+              <setting-check
                 name="trackLocalFile" ref="$track" class="btn-ghost" v-show="!tracking"
                 @change="trackLocalFile" :title="labelDefault"/>
+            </div>
             <tooltip :content="i18n('reloadTabTrackHint')" v-show="tracking">
               <label class="setting-check">
                 <input type="checkbox" v-model="reloadTab">
@@ -94,7 +100,7 @@
           </template>
           <button v-text="i18n('buttonClose')" @click="closeTab"/>
           <div v-text="message" v-if="message" :title="error"
-               class="status stretch-self flex center-items ml-2"/>
+               class="status stretch-self flex center-items"/>
         </div>
       </div>
       <div class="warning" v-if="info.incognito" v-text="i18n('msgIncognitoChanges')"/>
@@ -657,6 +663,10 @@ $vertLayoutThresholdMinus1: 1800px;
   }
   .actions {
     align-items: center;
+    gap: .5em;
+    >div {
+      display: flex;
+    }
     label {
       align-items: center;
     }
