@@ -282,6 +282,7 @@ export function createSyncService({
   config: providerConfig,
   mapPasswordAuth,
   defaultUserConfig = {},
+  migrateUserConfig,
   properties: extraProperties,
 }) {
   let authorizer;
@@ -988,10 +989,14 @@ export function createSyncService({
 
   function getUserConfig() {
     if (mapPasswordAuth) {
-      return (userConfigCache ||= {
-        ...defaultUserConfig,
-        ...serviceConfig.get(USER_CONFIG),
-      });
+      if (!userConfigCache) {
+        const stored = serviceConfig.get(USER_CONFIG);
+        if (stored && migrateUserConfig?.(stored)) {
+          serviceConfig.set(USER_CONFIG, stored);
+        }
+        userConfigCache = { ...defaultUserConfig, ...stored };
+      }
+      return userConfigCache;
     }
     return {};
   }
