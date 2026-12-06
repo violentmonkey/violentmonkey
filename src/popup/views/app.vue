@@ -46,15 +46,22 @@
         <icon name="more" />
       </span>
     </div>
-    <div class="menu" v-if="store.injectable" v-show="store.domain">
-      <div class="menu-item menu-area menu-find">
-        <template v-for="(url, text, i) in findUrls" :key="url">
-          <a target="_blank" :class="{ ellipsis: !i, 'mr-1': !i, 'ml-1': i }"
-             :href="url" :data-message="url.split('://')[1]" :tabIndex>
-            <icon name="search" v-if="!i"/>{{text}}
-          </a>
-          <template v-if="!i">/</template>
-        </template>
+    <div class="menu" v-if="store.injectable" v-show="store.domain && findUrls.length">
+      <div class="menu-item menu-find">
+        <span class="menu-find-label">
+          <icon name="search"/>{{i18n('menuFindScriptsShort')}}
+        </span>
+        <a v-for="{ url, host, label } in findUrls"
+           :key="url"
+           class="menu-area"
+           target="_blank"
+           :href="url"
+           :data-message="label"
+           :title="host"
+           :tabIndex>
+          <img v-if="findIcons[host]" :src="findIcons[host]" :alt="host">
+          <span v-else class="ellipsis" v-text="host"/>
+        </a>
       </div>
     </div>
     <div class="failure-reason" v-if="store.failureText">
@@ -224,16 +231,16 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, reactive, ref } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import browser from '@/common/browser';
 import { kSortExec, kDiscard, VM_DOCS_INJECT_INTO, VM_DOCS_MATCHING } from '@/common/consts';
 import options from '@/common/options';
 import optionsDefaults, {
-  kFiltersPopup, kPopupWidth, kUpdateEnabledScriptsOnly,
+  kFiltersPopup, kFindUrls, kPopupWidth, kUpdateEnabledScriptsOnly,
 } from '@/common/options-defaults';
 import {
   getScriptHome, getScriptRunAt, getScriptSupportUrl, getScriptUpdateUrl, i18n, makePause,
-  sendCmdDirectly, sendTabCmd,
+  noop, sendCmdDirectly, sendTabCmd,
 } from '@/common';
 import handlers from '@/common/handlers';
 import { objectPick } from '@/common/object';
@@ -244,6 +251,7 @@ import { getSortModes } from '@/common/ui/script-sort-modes.vue';
 import VmVersion from '@/common/ui/vm-version.vue';
 import { handleTabNavigation, isInput, kbdTypable, keyboardService } from '@/common/keyboard';
 import { store } from '../utils';
+import { parseFindUrls } from '../utils/find-urls';
 
 let mousedownElement;
 const HOME = extensionManifest.homepage_url.split('/')[2];
@@ -261,6 +269,7 @@ const $topExtras = ref();
 const optionsData = reactive(objectPick(optionsDefaults, [
   IS_APPLIED,
   kFiltersPopup,
+  kFindUrls,
   kPopupWidth,
   kUpdateEnabledScriptsOnly,
 ]));
@@ -272,12 +281,26 @@ const focusedItem = ref();
 const message = ref();
 const note = ref();
 const topExtras = ref();
+const findIcons = reactive({});
 
 const activeLinks = computed(makeActiveLinks);
 const injectionScopes = computed(/**@type{()=>InjectionScope[]}*/makeInjectionScopes);
-const findUrls = computed(makeFindUrls);
+const findUrls = computed(() => parseFindUrls(optionsData[kFindUrls], store.domain));
 const reloadHint = computed(makeReloadHint);
 const tabIndex = computed(() => extras.value ? -1 : 0);
+
+watch(findUrls, list => {
+  for (const { host, favicon } of list) {
+    if (!(host in findIcons)) {
+      findIcons[host] = '';
+      sendCmdDirectly('GetImageData', favicon)
+        .then(res => {
+          if (res) findIcons[host] = res;
+        })
+        .catch(noop);
+    }
+  }
+}, { immediate: true });
 
 options.hook((changes) => {
   for (const key in optionsData) {
@@ -388,13 +411,6 @@ function makeInjectionScopes() {
   }
   scopes.length = numScopes;
   return scopes;
-}
-function makeFindUrls() {
-  const query = encodeURIComponent(store.domain);
-  return {
-    [`${i18n('menuFindScripts')} (GF)`]: `https://greasyfork.org/scripts/by-site/${query}`,
-    OUJS: `https://openuserjs.org/?q=${query}`,
-  };
 }
 function makeReloadHint() {
   return (

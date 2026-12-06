@@ -220,6 +220,11 @@ descEditorOptionsVM:
     disable), <code>killTrailingSpaceOnSave</code> automatically removes
     trailing spaces in each line when saving, <code>showTrailingSpace</code>
     shows the trailing spaces as dots.
+descFindUrls:
+  description: Description of the script search sources setting.
+  message: >-
+    One URL template per line. <%s> is replaced with the site name like
+    <youtube.com>.
 descScriptTemplate:
   description: Description of script template section.
   message: >-
@@ -939,6 +944,11 @@ menuFeedback:
 menuFindScripts:
   description: Menu item to find scripts for a site.
   message: Find scripts for this site
+menuFindScriptsShort:
+  description: >-
+    Short label in popup menu before script search site favicons. Don't forget
+    the space after ":" if the translated language separates words with spaces.
+  message: 'Find scripts: '
 menuInjectionFailed:
   description: Injection error.
   message: Could not inject some scripts.
