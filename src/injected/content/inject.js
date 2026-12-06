@@ -104,7 +104,7 @@ export function injectPageSandbox(data) {
   function startHandshake() {
     /* With `once` the listener is removed before DOMNodeInserted is dispatched by appendChild,
      * otherwise a same-origin parent page could use it to spoof the handshake. */
-    window::on(handshakeId, handshaker, { capture: true, once: true });
+    window::on(handshakeId, handshaker, true);
     inject({
       code: `(${VMInitInjection})(${IS_FIREFOX},'${handshakeId}','${vaultId}')()`
         + `\n//# sourceURL=${VM_UUID}sandbox/injected-web.js`,
