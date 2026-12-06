@@ -145,6 +145,9 @@ buttonShowEditorState:
 buttonSupport:
   description: Button to open support page.
   message: Support page
+buttonSyncGitResetAdvanced:
+  description: Button to clear Git provider advanced settings.
+  message: Reset advanced settings
 buttonSyncPullOnce:
   description: Button to sync scripts from remote to local for once
   message: Pull once to local
@@ -229,6 +232,9 @@ descScriptTemplate:
     Supported variables: <{{name}}>, <{{url}}>, <{{icon}}>, <{{date}}>,
     <{{date:format}}> with MomentJS-compatible format, for example
     <{{date:YYYY-MM-DD}}>.
+descSyncGitAdvanced:
+  description: Hint in the Git advanced settings.
+  message: 'Leave a field empty to use the default for the detected provider.'
 descSyncGitRepoPreexisting:
   description: >-
     Note explaining the repository must already exist; Violentmonkey never
@@ -785,6 +791,9 @@ labelSyncAutomatically:
 labelSyncDisabled:
   description: Label for option to disable sync service.
   message: None
+labelSyncGitAdvanced:
+  description: Summary of the collapsed Git advanced settings.
+  message: 'Advanced settings'
 labelSyncGitApiBase:
   description: Label for the Git API base URL input (GitHub/GHES/Gitea/Forgejo).
   message: 'API Base URL: '
@@ -796,15 +805,15 @@ labelSyncGitCreateMethod:
     Label for the Git file-creation-method select, matching the createMethod
     option key.
   message: 'File creation method: '
-labelSyncGitOwner:
-  description: Label for the Git repository owner input.
-  message: 'Owner: '
+labelSyncGitDefault:
+  description: Option meaning use the provider default.
+  message: 'Default'
 labelSyncGitPathPrefix:
   description: Label for the Git path-prefix input (folder within the repo).
   message: 'Path Prefix: '
-labelSyncGitRepo:
-  description: Label for the Git repository name input.
-  message: 'Repository: '
+labelSyncGitRepoUrl:
+  description: Label for the Git repository URL input.
+  message: 'Repository URL: '
 labelSyncGitToken:
   description: Label for the Git access token input.
   message: 'Access Token: '

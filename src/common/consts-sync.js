@@ -19,6 +19,8 @@ export const S3_PREFIX = 'prefix';
 //#region Git (GitHub / GitHub Enterprise / Gitea / Forgejo)
 export const GIT_AUTH = 'git';
 export const API_BASE = 'apiBase';
+export const REPO_URL = 'repoUrl';
+// Legacy keys, replaced by REPO_URL; only read when migrating old configs.
 export const OWNER = 'owner';
 export const REPO = 'repo';
 export const BRANCH = 'branch';
