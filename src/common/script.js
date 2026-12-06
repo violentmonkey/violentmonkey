@@ -99,8 +99,8 @@ export function getScriptUpdateUrl(script, { all, allowedOnly, enabledOnly } = {
      * e.g. GreasyFork sets it to `none` when the user installs an old version.
      * We'll show such script as non-updatable. */
     const downloadURL = tryUrl(custom.downloadURL || meta.downloadURL || custom.lastInstallURL);
-    const updateURL = tryUrl(custom.updateURL || meta.updateURL || downloadURL);
+    const updateURL = tryUrl(custom.updateURL || meta.updateURL) || downloadURL;
     const url = downloadURL || updateURL;
-    if (url) return all ? [downloadURL, updateURL] : url;
+    if (url) return all ? [downloadURL?.href, updateURL?.href] : url.href;
   }
 }

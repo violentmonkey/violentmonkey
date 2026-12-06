@@ -312,19 +312,24 @@ export const isCdnUrlRe = regex('i')`^https://(
   )
 )/`;
 export const isDataUri = /*@__PURE__*/isDataUriRe.test.bind(isDataUriRe);
+/** @return {URL | false | void} */
 export const isValidHttpUrl = url => isHttpOrHttpsRe.test(url) && tryUrl(url);
 export const isRemote = url => url && !isLocalUrlRe.test(decodeURI(url));
-
-/** @returns {string|undefined} */
-export function tryUrl(str, base) {
-  try {
-    if (str ?? base) {
-      return new URL(str, base).href; // throws on invalid urls
+/**
+* @param {string|URL} input
+* @param {string|URL} [base]
+* @return {?URL}
+*/
+export const tryUrl = !__.INJECTED && (
+  URL.parse || !__.MV3 && ((input, base) => {
+    try {
+      if (input ?? base) {
+        return new URL(input, base);
+      }
+    } catch {
+      // undefined
     }
-  } catch (e) {
-    // undefined
-  }
-}
+  }));
 
 // Used by `injected`
 const SIMPLE_VALUE_TYPE = {

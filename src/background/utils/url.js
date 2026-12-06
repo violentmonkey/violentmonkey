@@ -152,8 +152,10 @@ export function vetUrl(url, base = VM_HOME, throwOnFailure) {
     res = url;
   } else {
     res = tryUrl(url, base);
-    err = !res ? 'Invalid'
-      : (res.startsWith(extensionRoot) || testBlacklistNet(res)) && 'Blacklisted';
+    err = !res ? 'Invalid' : (
+      res = res.href,
+      res.startsWith(extensionRoot) || testBlacklistNet(res)
+    ) && 'Blacklisted';
     if (err) {
       err = `${err} URL ${res || url}`;
       if (throwOnFailure) throw err;
