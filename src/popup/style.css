@@ -197,11 +197,19 @@ footer {
   }
   &-find {
     padding-left: 0;
+    gap: 2px;
     cursor: default;
     a {
       display: flex;
       align-items: center;
       align-self: stretch;
+      padding: 0 4px;
+      text-decoration: none;
+      img {
+        display: block;
+        width: $findIconSize;
+        height: $findIconSize;
+      }
     }
     .icon {
       flex-basis: $findIconSize;

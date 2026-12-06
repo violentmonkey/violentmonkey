@@ -60,12 +60,22 @@
               @click="onResetBadgeColors"/>
     </label>
   </div>
+  <template v-if="!popup">
+    <h4 class="mt-1" v-text="i18n('menuFindScripts')"/>
+    <p>
+      <!-- eslint-disable-next-line vue/no-v-text-v-html-on-component -->
+      <component v-for="(str, i) in i18n('descFindUrls').split(/<(\S+?)>/)" v-text="str"
+                 :key="i" :is="i % 2 ? 'code' : 'span'"
+      />
+    </p>
+    <SettingText :name="kFindUrls" has-reset/>
+  </template>
 </template>
 
 <script>
 import { browserWindows, debounce, i18n } from '@/common';
 import { mapEntry } from '@/common/object';
-import optionsDefaults, { kPopupWidth } from '@/common/options-defaults';
+import optionsDefaults, { kFindUrls, kPopupWidth } from '@/common/options-defaults';
 import { getActiveElement } from '@/common/ui';
 import { hookSettingsForUI, NORMALIZE } from '@/common/ui/util';
 
@@ -105,8 +115,8 @@ const items = {
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import Tooltip from '@/common/ui/tooltip';
 import SettingCheck from './setting-check.vue';
-import ScriptSortModes from './script-sort-modes.vue';
-import { getSortModes } from './script-sort-modes.vue';
+import ScriptSortModes, { getSortModes, popup } from './script-sort-modes.vue';
+import SettingText from './setting-text.vue';
 
 let popupWidthDragging;
 
