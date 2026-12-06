@@ -26,7 +26,7 @@ const SIZES = !FIREFOX
 const iconCache = {};
 const iconDataCache = {};
 /** @return {string | Promise<string>} */
-export const getImageData = url => iconCache[url] || (iconCache[url] = loadIcon(url));
+export const getImageData = url => iconCache[url] ||= loadIcon(url);
 // Firefox Android does not support such APIs, use noop
 const browserAction = browser[__.MV3 ? 'action' : 'browserAction'];
 const KEY_SHOW_BADGE = 'showBadge';
