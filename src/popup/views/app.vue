@@ -586,9 +586,9 @@ function delegateMouseLeave({ target }) {
 }
 function getEllipsizedMessage(el) {
   el = el.querySelector('[data-message]') || el;
-  return el
-    && (!el.textContent || el.scrollWidth > el.clientWidth)
-    && el.dataset.message;
+  const msg = el.dataset.message;
+  const text = el.textContent;
+  return (!text || text !== msg || el.scrollWidth > el.clientWidth) && msg;
 }
 function updateMessage({ target: el = getActiveElement() } = {}) {
   message.value = el && getEllipsizedMessage(el) || '';
