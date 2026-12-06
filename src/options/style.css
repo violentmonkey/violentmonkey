@@ -46,7 +46,7 @@ html:not(.narrow) {
   aside {
     position: fixed;
     left: 0;
-    width: 14rem;
+    width: $asideWidth;
     bottom: var(--banner-h, 0);
     flex-flow: column;
     padding: 1rem;
@@ -82,33 +82,17 @@ html:not(.narrow) {
     }
   }
 }
-/* MV3 setup banner on every tab, see app.vue */
 .setup-banner {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 1001; /* above the aside */
-  display: flex;
-  align-items: center;
   padding: .5rem 1rem;
-  background: var(--banner-bg, hsl(0, 100%, 95%));
-  border-top: 1px solid var(--banner-border, hsl(0, 70%, 70%));
+  color: #fff;
+  background: #e70000;
   @media (prefers-color-scheme: dark) {
-    --banner-bg: hsl(0, 35%, 17%);
-    --banner-border: hsl(0, 55%, 40%);
-  }
-  > div {
-    flex: 1;
-    margin-right: 1rem;
-  }
-  button {
-    flex: none;
-    height: auto;
-    padding: .3em 1em;
-    + button {
-      margin-left: .5rem;
-    }
+    background: darkred;
   }
 }
 .text-red {
@@ -150,7 +134,7 @@ textarea:not([rows="1"]):not(.h100) {
 }
 .tab {
   position: relative;
-  margin-left: 14rem;
+  margin-left: $asideWidth;
   padding: $tabPadTopY $tabPadX var(--banner-h, 0);
   // overflow-y: auto;
   background: var(--bg);
