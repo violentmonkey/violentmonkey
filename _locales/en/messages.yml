@@ -432,9 +432,6 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: Advanced
-labelAllSites:
-  description: Badge on a script that runs on every website.
-  message: All sites
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Allow update
