@@ -2,7 +2,6 @@ export default function initCache({
   lifetime: defaultLifetime = 3000,
   onDispose,
 } = {}) {
-  let cache = Object.create(null);
   // setTimeout call is very expensive when done frequently,
   // 1000 calls performed for 50 scripts consume 50ms on each tab load,
   // so we'll schedule trim() just once per event loop cycle,
@@ -11,97 +10,106 @@ export default function initCache({
   let minLifetime = -1;
   // same goes for the performance.now() used by hit() and put() which is why we expose batch(true)
   // to start an operation that reuses the same value of now(), and batch(false) to end it
-  let batchStarted;
   let batchStartTime;
-  // eslint-disable-next-line no-return-assign
-  const getNow = () => batchStarted && batchStartTime || (batchStartTime = performance.now());
+  /** @typedef {{ value: any, time: number, lifetime?: number }} CacheEntry */
+  /** @type {Map<string,CacheEntry>} */
+  const cache = new Map();
   const OVERRUN = 1000; // in ms, to reduce frequency of calling setTimeout
-  const exports = {
-    batch, get, getNewer, some, pop, put, del, has, hit, destroy,
-  };
-  if (__.DEV) Object.defineProperty(exports, 'data', { get: () => cache });
-  return exports;
-  function batch(enable) {
-    batchStarted = enable;
-    batchStartTime = 0;
-  }
-  function get(key, def, shouldHit = true) {
-    const item = cache[key];
-    if (item && shouldHit) {
-      reschedule(item, item.lifetime);
-    }
-    return item ? item.value : def;
-  }
-  /**
-   * Returns the values of the entries that were put or hit at `time` or later,
-   * which is how a slow async read finds out what has been cached since it started.
-   * @param {string[]} keys
-   * @param {number} time - performance.now() of the moment to compare with
-   * @returns {Object} key => value, only for the matching keys
-   */
-  function getNewer(keys, time) {
-    const res = {};
-    for (const key of keys) {
-      const item = cache[key];
-      if (item && item.time >= time) res[key] = item.value;
-    }
-    return res;
-  }
-  /**
-   * @param {(val:?, key:string) => void} fn
-   * @param {Object} [thisObj]
-   */
-  function some(fn, thisObj) {
-    for (const key in cache) {
-      const item = cache[key];
-      // Might be already deleted by fn
-      if (item && fn.call(thisObj, item.value, key)) {
+
+  return {
+    /**
+     * @param enable
+     * @return {DOMHighResTimeStamp|number}
+     */
+    batch: enable => (batchStartTime = enable ? performance.now() : 0),
+    /**
+     * @param {string} key
+     * @return {true | void} true if the value was present
+     */
+    del(key) {
+      const entry = cache.get(key);
+      if (entry) {
+        cache.delete(key);
+        onDispose?.(entry.value, key);
         return true;
       }
-    }
-  }
-  function pop(key, def) {
-    const value = get(key, def);
-    del(key);
-    return value;
-  }
-  function put(key, value, lifetime) {
-    reschedule(cache[key] = lifetime ? { value, lifetime } : { value }, lifetime);
-    return value;
-  }
-  function del(key) {
-    const data = cache[key];
-    if (data) {
-      delete cache[key];
-      onDispose?.(data.value, key);
-    }
-  }
-  function has(key) {
-    return key in cache;
-  }
-  function hit(key, lifetime) {
-    const entry = cache[key];
-    if (entry) {
-      if (lifetime) entry.lifetime = lifetime;
-      reschedule(entry, lifetime);
-    }
-  }
-  function destroy() {
-    // delete all keys to make sure onDispose is called for each value
-    if (onDispose) {
-      // cache inherits null so we don't need to check hasOwnProperty
-      // eslint-disable-next-line guard-for-in
-      for (const key in cache) {
-        del(key);
+    },
+    destroy() {
+      // delete all keys to make sure onDispose is called for each value
+      if (onDispose) for (const [k, v] of cache) delEntry(k, v);
+      else cache.clear();
+      timer &&= clearTimeout(timer);
+    },
+    get(key, def, shouldHit = true) {
+      const entry = cache.get(key);
+      if (entry) {
+        def = entry.value;
+        if (shouldHit) reschedule(entry, entry.lifetime);
       }
-    } else {
-      cache = Object.create(null);
-    }
-    clearTimeout(timer);
-    timer = 0;
+      return def;
+    },
+    /**
+     * @param {string} key
+     * @return {boolean}
+     */
+    has: cache.has.bind(cache),
+    /**
+     * @param {string} key
+     * @param {number} [lifetime]
+     * @return {void}
+     */
+    hit(key, lifetime) {
+      const entry = cache.get(key);
+      if (entry) {
+        if (lifetime) entry.lifetime = lifetime;
+        reschedule(entry, lifetime);
+      }
+    },
+    pop(key, def) {
+      const entry = cache.get(key);
+      if (entry) {
+        def = entry.value;
+        delEntry(key, entry);
+      }
+      return def;
+    },
+    /**
+     * @template T
+     * @param {string} key
+     * @param {T} value
+     * @param {number} [lifetime]
+     * @return {T}
+     */
+    put(key, value, lifetime) {
+      const entry = lifetime ? { value, lifetime } : { value };
+      cache.set(key, entry);
+      reschedule(entry, lifetime);
+      return value;
+    },
+    /**
+     * @param {(val:?, key:string) => void} fn
+     * @param {any} [thisObj]
+     * @return {true | void}
+     */
+    some(fn, thisObj) {
+      for (const [key, { value }] of cache) {
+        if (fn.call(thisObj, value, key)) {
+          return true;
+        }
+      }
+    },
+  };
+
+  /**
+   * @param {string} key
+   * @param {CacheEntry} [entry]
+   */
+  function delEntry(key, entry) {
+    cache.delete(key);
+    onDispose?.(entry.value, key);
   }
   function reschedule(entry, lifetime = defaultLifetime) {
-    entry.time = getNow();
+    entry.time = batchStartTime || performance.now();
     if (timer) {
       if (lifetime >= minLifetime) return;
       clearTimeout(timer);
@@ -112,12 +120,11 @@ export default function initCache({
   function trim() {
     const now = performance.now();
     let closestExpiry = Number.MAX_SAFE_INTEGER;
-    // eslint-disable-next-line guard-for-in
-    for (const key in cache) {
-      const { time, lifetime = defaultLifetime } = cache[key];
+    for (const [key, entry] of cache) {
+      const { time, lifetime = defaultLifetime } = entry;
       const expiry = time + lifetime;
       if (expiry < now) {
-        del(key);
+        delEntry(key, entry);
       } else if (expiry < closestExpiry) {
         closestExpiry = expiry;
       }
