@@ -664,7 +664,7 @@ $vertLayoutThresholdMinus1: 1800px;
   .actions {
     align-items: center;
     gap: .5em;
-    >div {
+    > div {
       display: flex;
     }
     label {
