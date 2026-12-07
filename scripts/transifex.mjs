@@ -1,5 +1,5 @@
 import { readFile, writeFile, mkdir } from 'fs/promises';
-import spawn from 'cross-spawn';
+import { spawn } from 'cross-spawn';
 import * as yaml from 'js-yaml';
 
 const PROJECT_ID = 'o:violentmonkey:p:violentmonkey-nex';

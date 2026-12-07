@@ -11,12 +11,14 @@ minimumReleaseAgeExclude:
 
 overrides:
   braces@<3.0.3: ^3.0.3
+  cross-spawn@<6.0.8: ^6.0.8
+  cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
   decode-uri-component@<=0.5.0: ^0.5.1
-  fast-uri@>=3.0.0 <3.1.9: ^3.1.9
-  glob@>=9.0.0 <=14.0.1: ^14.0.2
+  glob@<=14.0.5: ^14.0.6
   micromatch@<4.0.8: ^4.0.8
+  minimatch@>=11.0.6 <=11.0.9: ^11.0.10
   minimatch@>=7.0.0 <11.0.1: ^11.0.1
+  minimatch@>=7.4.0 <=11.0.7: ^11.0.8
   postcss@<=8.5.22: ^8.5.23
-  serialize-javascript@<7.1.3: ^7.1.3
-  undici@>=4.0.0 <6.29.1: ^6.29.1
-  zod@<4.6.6: ^4.6.6
+  terser@>=5.0.0 <5.51.3: ^5.51.3
+  ws@>=8.0.0 <8.23.0: ^8.23.0
