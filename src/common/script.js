@@ -2,6 +2,8 @@ import { i18n, tryUrl } from '.';
 import { HOMEPAGE_URL, INFERRED, kTag, RUN_AT_RE, SUPPORT_URL } from './consts';
 import { getLocaleString } from './string';
 
+/** Built-in tag of the scripts that run on all sites, shown when its option is on */
+export const ALL_SITES_TAG = i18n('allSitesTag');
 /** Will be encoded to avoid splitting the URL in devtools UI */
 const BAD_URL_CHAR = /[#/?]/g;
 /** Fullwidth range starts at 0xFF00, normal range starts at space char code 0x20 */
@@ -103,4 +105,46 @@ export function getScriptUpdateUrl(script, { all, allowedOnly, enabledOnly } = {
     const url = downloadURL || updateURL;
     if (url) return all ? [downloadURL?.href, updateURL?.href] : url.href;
   }
+}
+
+/**
+ * @this {any} `true` for @include
+ * @param {string} str - a @match pattern, an @include glob or an @include /regexp/
+ * @return {boolean}
+ */
+export function isAllSitesPattern(str) {
+  if (
+    str === '<all_urls>' ||
+    str === '*' ||
+    str === 'http*' ||
+    str === 'https*'
+  ) return true;
+  if (this === true /* @include can be a regex */
+  && str.length >= 4 && str.charCodeAt(0) === 47/*"/"*/ && str.endsWith('/')) {
+    str = str.slice(1, -1);
+    return str === '.*' ||
+      str === '^.*$' ||
+      str === '^https?://.*' ||
+      str === '^https?:\\/\\/.*' ||
+      str === 'https?://.*';
+  }
+  const [, , host, path] = str.split('/', 4);
+  return host === '*' && (!path || path === '*'); // specific paths like /recaptcha don't apply to all sites
+}
+
+/**
+ * Detects scripts that run on every website, so the UI can flag them.
+ * A pattern counts when its host is `*` and it has no specific path.
+ * Excludes are ignored on purpose: a script with a few excludes still
+ * runs on almost every site.
+ * @param {VMScript} script
+ * @return {boolean}
+ */
+export function isAllSitesScript({ meta, custom = {} }) {
+  return !!(
+    custom.origMatch !== false && meta.match?.some(isAllSitesPattern)
+    || custom.match?.some(isAllSitesPattern)
+    || custom.origInclude !== false && meta.include?.some(isAllSitesPattern, true)
+    || custom.include?.some(isAllSitesPattern, true)
+  );
 }

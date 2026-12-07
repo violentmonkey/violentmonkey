@@ -3,8 +3,7 @@ import { i18n, noop } from '@/common';
 import { kTag } from '@/common/consts';
 import { sendCmdDirectly } from '@/common/messaging';
 import { route } from '@/common/router';
-import { getScriptsTags } from '@/common/script';
-import { ALL_SITES_TAG, runsOnAllSites } from '@/common/script-scope';
+import { ALL_SITES_TAG, getScriptsTags, isAllSitesScript } from '@/common/script';
 import { getLocaleString, trueJoin } from '@/common/string';
 
 export * from './search';
@@ -121,8 +120,11 @@ export function performSearch(scripts, allSites) {
     let show = 0;
     let marks, m, name, isAllSites;
     for (const { re, negative, scope } of rules) {
-      const res = scope === kTag ? ($cache[kTag].some(re.test, re)
-        || allSites && re.test(ALL_SITES_TAG) && (isAllSites ??= runsOnAllSites(script))) && 3 :
+      const res =
+        scope === kTag ? (
+          $cache[kTag].some(re.test, re) ||
+          allSites && re.test(ALL_SITES_TAG) && (isAllSites ??= isAllSitesScript(script))
+        ) && 3 :
         (!scope || scope === 'name') && (m = re.exec(name ||= $cache.name)) &&
           ((marks ||= {})[m.index + 1e9/* padding the key for native sort() */] = m, 4) ||
         (!scope || scope === 'desc') && re.test($cache.desc) && 2 ||

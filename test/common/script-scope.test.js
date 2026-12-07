@@ -1,4 +1,4 @@
-import { isAllSitesPattern, runsOnAllSites } from '@/common/script-scope';
+import { isAllSitesPattern, isAllSitesScript } from '@/common/script';
 
 test('isAllSitesPattern: broad patterns', () => {
   [
@@ -35,17 +35,17 @@ test('isAllSitesPattern: narrow patterns', () => {
 test('runsOnAllSites: meta and custom rules', () => {
   const narrow = { match: ['https://example.com/*'], include: [] };
   const broad = { match: ['*://*/*'], include: [] };
-  expect(runsOnAllSites({ meta: narrow })).toBe(false);
-  expect(runsOnAllSites({ meta: broad })).toBe(true);
-  expect(runsOnAllSites({ meta: { match: [], include: ['*'] } })).toBe(true);
+  expect(isAllSitesScript({ meta: narrow })).toBe(false);
+  expect(isAllSitesScript({ meta: broad })).toBe(true);
+  expect(isAllSitesScript({ meta: { match: [], include: ['*'] } })).toBe(true);
   // user replaced the original @match with a narrow one
-  expect(runsOnAllSites({ meta: broad, custom: { origMatch: false, match: ['https://a.com/*'] } }))
+  expect(isAllSitesScript({ meta: broad, custom: { origMatch: false, match: ['https://a.com/*'] } }))
     .toBe(false);
   // user turned off the original broad @include
-  expect(runsOnAllSites({ meta: { match: [], include: ['*'] }, custom: { origInclude: false } }))
+  expect(isAllSitesScript({ meta: { match: [], include: ['*'] }, custom: { origInclude: false } }))
     .toBe(false);
   // user added a broad rule to a narrow script
-  expect(runsOnAllSites({ meta: narrow, custom: { include: ['*'] } })).toBe(true);
+  expect(isAllSitesScript({ meta: narrow, custom: { include: ['*'] } })).toBe(true);
   // excludes do not change the answer
-  expect(runsOnAllSites({ meta: { ...broad, exclude: ['https://a.com/*'] } })).toBe(true);
+  expect(isAllSitesScript({ meta: { ...broad, exclude: ['https://a.com/*'] } })).toBe(true);
 });
