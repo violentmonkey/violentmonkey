@@ -7,6 +7,7 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - '@violentmonkey/mcp-client@0.3.0'
   - '@violentmonkey/mcp-protocol@0.3.0'
+  - fflate@0.8.4
 
 overrides:
   braces@<3.0.3: ^3.0.3
