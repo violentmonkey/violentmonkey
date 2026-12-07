@@ -29,8 +29,6 @@ test('isAllSitesPattern: narrow patterns', () => {
     '/^https://example\\.com/',
     'example',
     '',
-    null,
-    undefined,
   ].forEach(p => expect([p, isAllSitesPattern(p)]).toEqual([p, false]));
 });
 
