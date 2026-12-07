@@ -810,15 +810,12 @@ labelSyncGitCreateMethod:
     Label for the Git file-creation-method select, matching the createMethod
     option key.
   message: 'File creation method: '
-labelSyncGitOwner:
-  description: Label for the Git repository owner input.
-  message: 'Owner: '
 labelSyncGitPathPrefix:
   description: Label for the Git path-prefix input (folder within the repo).
   message: 'Path Prefix: '
-labelSyncGitRepo:
-  description: Label for the Git repository name input.
-  message: 'Repository: '
+labelSyncGitRepoUrl:
+  description: Label for the Git repository URL input.
+  message: 'Repository URL: '
 labelSyncGitToken:
   description: Label for the Git access token input.
   message: 'Access Token: '
@@ -1337,6 +1334,11 @@ titleSearchHintV2:
 
     * Regular expressions: <code>/\w+?/</code>, <code>/\w+?/gi</code>,
     <code>name:/\w+?/</code>, <code>name+re:"\w+? with space"</code>
+titleSyncGitApiBase:
+  description: Hover title for the Git API base URL input.
+  message: >-
+    API base URL of this server. It must be on the repository's host or a
+    subdomain of it.
 titleSyncGitCreateMethod:
   description: >-
     Hover title for the Git file-creation-method select, explaining when to

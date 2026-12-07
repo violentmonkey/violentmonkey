@@ -157,30 +157,56 @@
       </div>
     </fieldset>
     <fieldset v-if="rService && rAuthType === GIT_AUTH" class="mt-1c">
-      <div class="mr-2c">
-        <label class="inline-block">
-          <span v-text="i18n('labelSyncGitOwner')"></span>
+      <label class="sync-server-url flex pre">
+        <span v-text="i18n('labelSyncGitRepoUrl')"></span>
+        <input
+          type="text"
+          class="flex-1"
+          v-model="rUserConfig[REPO_URL]"
+          :disabled="!rCanUpdateConfig"
+          placeholder="https://github.com/owner/repo"
+          :class="{ 'has-error': rUrlInvalid }"
+        />
+      </label>
+      <label class="sync-server-url flex pre">
+        <span v-text="i18n('labelSyncGitBranch')"></span>
+        <input
+          type="text"
+          class="flex-1"
+          v-model="rUserConfig[BRANCH]"
+          :disabled="!rCanUpdateConfig"
+          placeholder="main"
+        />
+      </label>
+      <label class="sync-server-url flex pre" :title="i18n('titleSyncGitPathPrefix')">
+        <span v-text="i18n('labelSyncGitPathPrefix')"></span>
+        <input
+          type="text"
+          class="flex-1"
+          v-model="rUserConfig[PATH_PREFIX]"
+          :disabled="!rCanUpdateConfig"
+        />
+      </label>
+      <label class="sync-server-url flex pre" :title="i18n('titleSyncGitToken')">
+        <span v-text="i18n('labelSyncGitToken')"></span>
+        <input
+          type="password"
+          class="flex-1"
+          v-model="rUserConfig[PASSWORD]"
+          :disabled="!rCanUpdateConfig"
+          :class="{ 'has-error': rServer && !rUserConfig[PASSWORD]?.trim() }"
+        />
+      </label>
+      <template v-if="rServer && !rServer.known">
+        <label class="sync-server-url flex pre" :title="i18n('titleSyncGitApiBase')">
+          <span v-text="i18n('labelSyncGitApiBase')"></span>
           <input
-            type="text"
-            v-model="rUserConfig[OWNER]"
+            type="url"
+            class="flex-1"
+            v-model="rUserConfig[API_BASE]"
             :disabled="!rCanUpdateConfig"
-          />
-        </label>
-        <label class="inline-block">
-          <span v-text="i18n('labelSyncGitRepo')"></span>
-          <input
-            type="text"
-            v-model="rUserConfig[REPO]"
-            :disabled="!rCanUpdateConfig"
-          />
-        </label>
-        <label class="inline-block">
-          <span v-text="i18n('labelSyncGitBranch')"></span>
-          <input
-            type="text"
-            v-model="rUserConfig[BRANCH]"
-            :disabled="!rCanUpdateConfig"
-            placeholder="main"
+            :placeholder="`https://${rServer.host}${rServer.mount}/api/v1`"
+            :class="{ 'has-error': !rServer.apiBase }"
           />
         </label>
         <label class="inline-block" :title="i18n('titleSyncGitCreateMethod')">
@@ -190,28 +216,13 @@
             <option value="post">POST - Gitea / Forgejo</option>
           </select>
         </label>
-      </div>
-      <label
-        v-for="{ key, label, type, placeholder, hint } in GIT_FIELDS"
-        :key="key"
-        class="sync-server-url flex pre"
-        :title="hint"
-      >
-        <span v-text="label"></span>
-        <input
-          :type="type"
-          class="flex-1"
-          v-model="rUserConfig[key]"
-          :disabled="!rCanUpdateConfig"
-          :placeholder="placeholder"
-        />
-      </label>
+      </template>
       <p class="text-sm" v-text="i18n('descSyncGitRepoPreexisting')"></p>
       <div>
         <button
           v-text="i18n('buttonSave')"
           @click.prevent="onSaveUserConfig"
-          :disabled="!rCanUpdateConfig"
+          :disabled="!rCanUpdateConfig || rUrlInvalid"
         />
       </div>
     </fieldset>
@@ -241,11 +252,10 @@ import {
   BUCKET,
   CREATE_METHOD,
   GIT_AUTH,
-  OWNER,
   PASSWORD,
   PATH_PREFIX,
   REGION,
-  REPO,
+  REPO_URL,
   S3_AUTH,
   S3_ENDPOINT,
   S3_PREFIX,
@@ -257,6 +267,7 @@ import {
   USER_CONFIG,
   USERNAME,
 } from '@/common/consts-sync';
+import { resolveGitServer } from '@/common/git-sync';
 import hookSetting from '@/common/hook-setting';
 import options from '@/common/options';
 import { computed, ref, watchEffect } from 'vue';
@@ -310,31 +321,12 @@ const rMessage = ref();
 const rService = ref();
 const rSyncServices = ref();
 const rUserConfig = ref();
+const rServer = computed(() => resolveGitServer(rUserConfig.value || {}));
+// An empty URL is allowed, to clear the config
+const rUrlInvalid = computed(
+  () => !!rUserConfig.value?.[REPO_URL]?.trim() && !rServer.value,
+);
 //#endregion
-const GIT_FIELDS = computed(() => [
-  {
-    key: API_BASE,
-    label: i18n('labelSyncGitApiBase'),
-    type: 'url',
-    placeholder:
-      rUserConfig.value?.[CREATE_METHOD] === 'post'
-        ? 'https://your-gitea-host/api/v1'
-        : 'https://api.github.com',
-  },
-  {
-    key: PATH_PREFIX,
-    label: i18n('labelSyncGitPathPrefix'),
-    type: 'text',
-    placeholder: 'optional, e.g. userscripts',
-    hint: i18n('titleSyncGitPathPrefix'),
-  },
-  {
-    key: PASSWORD,
-    label: i18n('labelSyncGitToken'),
-    type: 'password',
-    hint: i18n('titleSyncGitToken'),
-  },
-]);
 hookSetting(SYNC_CURRENT, (value) => {
   rCurrentName.value = value || '';
 });
