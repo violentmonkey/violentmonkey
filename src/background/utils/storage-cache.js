@@ -49,6 +49,7 @@ export const cachedStorageApi = storage.api = {
 
   async get(keys) {
     const res = {};
+    const start = performance.now();
     cache.batch(true);
     keys = keys?.filter(key => {
       const cached = cache.get(key);
@@ -59,7 +60,17 @@ export const cachedStorageApi = storage.api = {
     if (!keys || keys.length) {
       let lifetime, id;
       if (!keys) lifetime = TTL_SKIM; // DANGER! Must be `undefined` otherwise.
-      (await api.get(keys))::forEachEntry(([key, val]) => {
+      const data = await api.get(keys);
+      // Anything cached while we were reading is newer than `data`: set() and onChanged put it
+      const newer = cache.getNewer(keys || Object.keys(data), start);
+      Object.assign(data, newer); // also covers the keys that are not on the disk yet
+      data::forEachEntry(([key, val]) => {
+        if (hasOwnProperty(newer, key)) {
+          res[key] = deepCopy(val);
+          return;
+        }
+        // Skipping the stale `val` of a key that was removed during the read
+        if (dbKeys.get(key) === 0) return;
         res[key] = val;
         dbKeys.set(key, 1);
         cache.put(key, deepCopy(val), lifetime);
