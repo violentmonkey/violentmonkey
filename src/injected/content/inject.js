@@ -117,11 +117,11 @@ export function injectPageSandbox(data) {
     if (!ok) {
       // first dispatch from page may come before the browser enforced CSP
       ok = true;
-      bridge.setPost(bindEvents(contentId, webId, bridge.onHandle, true));
       fireBridgeEvent(handshakeId + HANDSHAKE_ACK, [webId, contentId]);
     } else {
       // second dispatch arguably confirms the page keeps running our code
       pageInjectable = true;
+      bridge.setPost(bindEvents(contentId, webId, bridge.onHandle, true));
     }
   }
 }
