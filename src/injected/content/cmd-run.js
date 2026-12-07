@@ -15,7 +15,7 @@ bridge.onScripts.push(() => {
 on('pageshow', onShown);
 if (pending) {
   document::on('prerenderingchange', onShown.bind(null), { once: true });
-  bridge.setReify(new Promise(resolve => (resolveOnReify = resolve)));
+  bridge.setReify(new SafePromise(resolve => (resolveOnReify = resolve)));
 }
 
 function onShown(evt) {

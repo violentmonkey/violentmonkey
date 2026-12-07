@@ -2,7 +2,7 @@ import { vivaldiRuntimeBug } from '@/common/browser'; // eslint-disable-line no-
 import * as bridge from './bridge';
 import { onClipboardCopy } from './clipboard';
 import { injectPageSandbox, injectScripts } from './inject';
-import { setLogCapture } from './logs';
+import { enableLogCapture } from './logs';
 import { setMcp } from './mcp';
 import './notifications';
 import { download } from './requests';
@@ -37,7 +37,7 @@ async function init() {
   const info = data.info;
   const injectInto = data[INJECT_INTO];
   // Decided by the host when it replies, so it travels with the injection below
-  setLogCapture(data[kLogCapture]);
+  if (data[kLogCapture]) enableLogCapture();
   bridge.init(data);
   if (IS_FIREFOX && !data.clipFF) {
     off('copy', onClipboardCopy, true);
