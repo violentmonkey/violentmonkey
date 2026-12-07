@@ -1,9 +1,9 @@
 import { createApp, h, reactive } from 'vue';
 import Modal from './modal';
-import { trueJoin } from '@/common';
 import { i18n } from '@/common/util';
 import Message from './message';
 import { VM_HOME } from '@/common/consts';
+import { trueJoin } from '@/common/string';
 
 /** Showing unexpected errors in UI so that the users can notify us */
 global.onerror = global.onunhandledrejection = showUnhandledError;

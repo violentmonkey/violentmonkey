@@ -40,8 +40,9 @@
 
 <script setup>
 import { computed, nextTick, onActivated, onDeactivated, ref, watch, watchEffect } from 'vue';
-import { dataUri2text, formatByteLength, getFullUrl, i18n, makeDataUri, sendCmdDirectly }
+import { dataUri2text, formatByteLength, i18n, sendCmdDirectly }
   from '@/common';
+import { getFullUrl, makeDataUri } from '@/common/string';
 import VmCode from '@/common/ui/code';
 import { focusMe, hasKeyModifiers } from '@/common/ui/index';
 

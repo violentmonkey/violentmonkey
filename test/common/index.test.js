@@ -1,6 +1,5 @@
-import {
-  compareVersion, debounce, dumpQuery, getLocaleString, isRemote, loadQuery, throttle,
-} from '@/common';
+import { compareVersion, debounce, isRemote, throttle } from '@/common';
+import { dumpQuery, getLocaleString, loadQuery } from '@/common/string';
 
 jest.useFakeTimers();
 

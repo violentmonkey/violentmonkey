@@ -1,8 +1,9 @@
-import { i18n, ignoreChromeErrors, makeDataUri, noop } from '@/common';
+import { i18n, ignoreChromeErrors, noop } from '@/common';
 import browser from '@/common/browser';
 import { registerInjector } from '@/common/browser-scripts-api';
 import { BLACKLIST } from '@/common/consts';
 import loadIconData from '@/common/load-icon-data';
+import { makeDataUri } from '@/common/string';
 import { addOwnCommands, commands, init } from './init';
 import { installedOver } from './on-installed';
 import { getOption, hookOptions, setOption } from './options';

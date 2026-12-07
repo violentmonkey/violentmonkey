@@ -1,6 +1,6 @@
 import { reactive } from 'vue';
-import { loadQuery } from '@/common';
 import { showConfirmation } from '@/common/ui';
+import { loadQuery } from './string';
 import { i18n } from './util';
 
 const stack = [];

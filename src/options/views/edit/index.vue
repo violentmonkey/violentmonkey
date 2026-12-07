@@ -105,8 +105,7 @@ import Icon from '@/common/ui/icon';
 import IconCopy from '~icons/mdi/content-copy';
 import IconPaste from '~icons/mdi/content-paste';
 import {
-  browserWindows, debounce, formatByteLength, getUniqId, i18n, isEmpty, nullBool2string,
-  sendCmdDirectly, trueJoin,
+  browserWindows, debounce, formatByteLength, getUniqId, i18n, isEmpty, sendCmdDirectly,
 } from '@/common';
 import { ERR_BAD_PATTERN, INCOGNITO, VM_DOCS_MATCHING, VM_HOME, kOrigTag, kTag } from '@/common/consts';
 import { deepCopy, deepEqual, objectPick } from '@/common/object';
@@ -115,6 +114,7 @@ import { keyboardService } from '@/common/keyboard';
 import options from '@/common/options';
 import { getUnloadSentry } from '@/common/router';
 import { getScriptName, getScriptUpdateUrl, isGmStorageGranted } from '@/common/script';
+import { nullBool2string } from '@/common/string';
 import { EXTERNAL_LINK_PROPS } from '@/common/ui';
 import {
   kDownloadURL, kExclude, kExcludeMatch, kHomepageURL, kIcon, kInclude, kMatch, kName, kOrigExclude, kOrigExcludeMatch,
