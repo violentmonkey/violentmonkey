@@ -4,7 +4,6 @@ import browser from './browser';
 import { noop } from './util';
 
 export { normalizeKeys } from './object';
-export * from './messaging';
 export * from './util';
 
 export const ignoreChromeErrors = () => chrome.runtime.lastError;

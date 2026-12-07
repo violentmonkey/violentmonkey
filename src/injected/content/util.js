@@ -1,5 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
-import { sendMessage } from '@/common';
+import { sendMessage } from '@/common/messaging';
 import { U8_fromBase64 } from '../util';
 
 export * from './util-task';

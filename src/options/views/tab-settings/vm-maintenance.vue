@@ -13,9 +13,10 @@
 <script setup>
 import { ref } from 'vue';
 import Tooltip from '@/common/ui/tooltip';
-import { i18n, sendCmdDirectly } from '@/common';
+import { i18n } from '@/common';
 import options from '@/common/options';
 import defaults from '@/common/options-defaults';
+import { sendCmdDirectly } from '@/common/messaging';
 import { deepEqual, mapEntry } from '@/common/object';
 import { showConfirmation } from '@/common/ui';
 import { runInBatch, store } from '../../utils';

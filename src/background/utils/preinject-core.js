@@ -1,4 +1,4 @@
-import { noop, sendTabCmd } from '@/common';
+import { noop } from '@/common';
 import browser from '@/common/browser';
 import { executeScript, INJECTED_API_ID, INJECTED_DATA_ID } from '@/common/browser-scripts-api';
 import initCache from '@/common/cache';
@@ -6,6 +6,7 @@ import {
   __CODE, AREA_TOP, BLACKLIST, CACHE_KEYS, GLOB_ALL, kDownloadMode, kMainFrame, kSubFrame, REQ_KEYS,
   UNWRAP, VALUE_IDS, XHR_COOKIE_RE,
 } from '@/common/consts';
+import { sendTabCmd } from '@/common/messaging';
 import { forEachEntry, objectSet } from '@/common/object';
 import { kGmDownloadViaApi, kPageMenuCommands } from '@/common/options-defaults';
 import { revokeBlobRules } from './dnr';

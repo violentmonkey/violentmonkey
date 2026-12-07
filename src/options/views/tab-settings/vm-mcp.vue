@@ -89,9 +89,10 @@
 
 <script setup>
 import { computed, onActivated, nextTick, reactive, ref, watch } from 'vue';
-import { i18n, sendCmdDirectly } from '@/common';
+import { i18n } from '@/common';
 import { VM_HOME } from '@/common/consts';
 import handlers from '@/common/handlers';
+import { sendCmdDirectly } from '@/common/messaging';
 import Icon from '@/common/ui/icon';
 
 const GUIDE_URL = VM_HOME + 'guide/ai-agent-access/';

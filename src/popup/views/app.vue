@@ -240,8 +240,9 @@ import options from '@/common/options';
 import optionsDefaults, {
   kFiltersPopup, kFindUrls, kPopupWidth, kUpdateEnabledScriptsOnly,
 } from '@/common/options-defaults';
-import { i18n, makePause, sendCmdDirectly, sendTabCmd } from '@/common';
+import { i18n, makePause } from '@/common';
 import handlers from '@/common/handlers';
+import { sendCmdDirectly, sendTabCmd } from '@/common/messaging';
 import { objectPick } from '@/common/object';
 import { getScriptHome, getScriptRunAt, getScriptSupportUrl, getScriptUpdateUrl } from '@/common/script';
 import { EXTERNAL_LINK_PROPS, getActiveElement, isTouch } from '@/common/ui';

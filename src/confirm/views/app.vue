@@ -123,12 +123,13 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import Tooltip from '@/common/ui/tooltip';
-import { debounce, formatByteLength, i18n, isRemote, makePause, sendCmdDirectly } from '@/common';
+import { debounce, formatByteLength, i18n, isRemote, makePause } from '@/common';
 import browser from '@/common/browser';
 import { FMT_SIZE_KB_MB } from '@/common/consts';
 import { keyboardService, isMacintosh } from '@/common/keyboard';
 import initCache from '@/common/cache';
 import { loadScriptIcon } from '@/common/load-script-icon';
+import { sendCmdDirectly } from '@/common/messaging';
 import { deepEqual, objectPick } from '@/common/object';
 import { route } from '@/common/router';
 import { getScriptHome } from '@/common/script';

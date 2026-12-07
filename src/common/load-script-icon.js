@@ -1,4 +1,5 @@
-import { isDataUri, isValidHttpUrl, sendCmdDirectly } from '@/common';
+import { isDataUri, isValidHttpUrl } from '@/common';
+import { sendCmdDirectly } from '@/common/messaging';
 
 // TODO: convert this into a component tag e.g. <safe-icon>
 const KEY = 'safeIcon';

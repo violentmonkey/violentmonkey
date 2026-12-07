@@ -15,10 +15,10 @@
 
 <script setup>
 import { computed, ref } from 'vue';
-import { sendCmdDirectly } from '@/common';
 import { formatDate } from '@/common/date';
-import options from '@/common/options';
 import { downloadBlob } from '@/common/download';
+import { sendCmdDirectly } from '@/common/messaging';
+import options from '@/common/options';
 import { getScriptName } from '@/common/script';
 import SettingCheck from '@/common/ui/setting-check';
 import SettingText from '@/common/ui/setting-text';

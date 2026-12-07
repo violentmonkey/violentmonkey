@@ -1,7 +1,8 @@
 import { executeScript, extensionDetailsUrl, registerInjector } from '@/common/browser-scripts-api';
-import { getActiveTab, i18n, noop, sendTabCmd } from '@/common';
+import { getActiveTab, i18n, noop } from '@/common';
 import browser from '@/common/browser';
 import { kMainFrame, kDiscard } from '@/common/consts';
+import { sendTabCmd } from '@/common/messaging';
 import cache from './cache';
 import { getData, getScriptsByURL } from './db';
 import { getFailureReason } from './icon';

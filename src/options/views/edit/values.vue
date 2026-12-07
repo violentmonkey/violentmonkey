@@ -132,13 +132,14 @@
 
 <script setup>
 import { computed, nextTick, onActivated, onDeactivated, ref, watch } from 'vue';
-import { dumpScriptValue, formatByteLength, getBgPage, i18n, isEmpty, sendCmdDirectly } from '@/common';
+import { dumpScriptValue, formatByteLength, i18n, isEmpty } from '@/common';
 import { handleTabNavigation, keyboardService } from '@/common/keyboard';
 import { deepCopy, deepEqual, forEachEntry, mapEntry } from '@/common/object';
 import options from '@/common/options';
 import { kEditAsString, kValueEditor } from '@/common/options-defaults';
 import { WATCH_STORAGE } from '@/common/consts';
 import hookSetting from '@/common/hook-setting';
+import { getBgPage, sendCmdDirectly } from '@/common/messaging';
 import CodeMirror from 'codemirror';
 import Dropdown from '@/common/ui/dropdown';
 import VmCode from '@/common/ui/code';

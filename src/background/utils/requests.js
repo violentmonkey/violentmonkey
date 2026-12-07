@@ -1,6 +1,7 @@
-import { keepAlive, leaseBlobUrl, noop, sendTabCmd, string2uint8array } from '@/common';
+import { keepAlive, leaseBlobUrl, noop, string2uint8array } from '@/common';
 import browser from '@/common/browser';
 import { CHARSET_UTF8, FORM_URLENCODED, UA_PROPS, UPLOAD } from '@/common/consts';
+import { sendTabCmd } from '@/common/messaging';
 import { deepEqual, forEachEntry, forEachValue } from '@/common/object';
 import { kGmDownloadViaApi } from '@/common/options-defaults';
 import { initXHR } from '@/offscreen/xhr';

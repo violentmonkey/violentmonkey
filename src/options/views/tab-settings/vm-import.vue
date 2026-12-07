@@ -20,9 +20,10 @@
 </template>
 
 <script setup>
-import { ensureArray, getUniqId, i18n, sendCmdDirectly } from '@/common';
+import { ensureArray, getUniqId, i18n } from '@/common';
 import { listenOnce } from '@/common/browser';
 import { kOrigTag, kTag, RUN_AT_RE } from '@/common/consts';
+import { sendCmdDirectly } from '@/common/messaging';
 import options from '@/common/options';
 import { showConfirmation } from '@/common/ui';
 import { kOptionsJson, kStorageJson, kUserJs, zipOrUnzip } from '@/common/zip';
