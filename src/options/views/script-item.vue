@@ -175,11 +175,12 @@
 </template>
 
 <script>
-import { formatTime, getLocaleString, getScriptHome, getScriptSupportUrl, i18n } from '@/common';
+import { formatTime, getLocaleString, i18n } from '@/common';
 import { INCOGNITO, INFERRED, kTag } from '@/common/consts';
 import { runsOnAllSites } from '@/common/script-scope';
 import { EXTERNAL_LINK_PROPS, getActiveElement, showConfirmation } from '@/common/ui';
 import { isInput, keyboardService, toggleTip } from '@/common/keyboard';
+import { getScriptHome, getScriptSupportUrl } from '@/common/script';
 import {
   CLICK_TAG, REMOVE, RESTORE, SCROLL_DELTA, TOGGLE, TOGGLE_OFF, TOGGLE_ON, UPDATE, kDescription,
   store,

@@ -139,11 +139,12 @@ import IconIncognito from '~icons/mdi/incognito';
 import IconIncognitoOff from '~icons/mdi/incognito-off';
 import LocaleGroup from '@/common/ui/locale-group.vue';
 import Tooltip from '@/common/ui/tooltip';
-import { getScriptHome, i18n } from '@/common';
+import { i18n } from '@/common';
 import { ESC_STR_RE, INCOGNITO, KNOWN_INJECT_INTO, kOrigTag, kTag, VM_HOME } from '@/common/consts';
 import hookSetting from '@/common/hook-setting';
 import { objectPick } from '@/common/object';
 import { kGmCookieHttpOnly } from '@/common/options-defaults';
+import { getScriptHome } from '@/common/script';
 import VMSettingsUpdate from './settings-update';
 import {
   kDownloadURL, kExclude, kExcludeMatch, kHomepageURL, kIcon, kInclude, kMatch, kName, kOrigExclude,

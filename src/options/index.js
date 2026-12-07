@@ -1,8 +1,9 @@
-import { formatByteLength, getScriptUpdateUrl, makePause, sendCmdDirectly } from '@/common';
+import { formatByteLength, makePause, sendCmdDirectly } from '@/common';
 import { getLocaleString } from '@/common/string';
 import { FMT_SIZE_KB_MB, FMT_SIZE_TIGHT, kOrigTag, kTag } from '@/common/consts';
 import handlers from '@/common/handlers';
 import { loadScriptIcon } from '@/common/load-script-icon';
+import { getScriptUpdateUrl } from '@/common/script';
 import { render } from '@/common/ui';
 import '@/common/ui/favicon';
 import '@/common/ui/style';

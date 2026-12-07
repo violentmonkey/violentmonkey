@@ -1,12 +1,11 @@
-import {
-  encodeFilename, getFullUrl, getScriptHome, getScriptSupportUrl, getTab, i18n,
-} from '@/common';
+import { encodeFilename, getFullUrl, getTab, i18n } from '@/common';
 import {
   __CODE, GLOB_ALL, HOMEPAGE_URL, INFERRED, kOrigTag, METABLOCK_RE, SUPPORT_URL,
 } from '@/common/consts';
 import { formatDate } from '@/common/date';
 import { mapEntry } from '@/common/object';
 import defaults, { kScriptTemplate } from '@/common/options-defaults';
+import { getScriptHome, getScriptSupportUrl } from '@/common/script';
 import { defaultMetaType, metaOptionalTypes, metaTypes } from '@/common/userscript-meta';
 import broadcast from './broadcast';
 import { addOwnCommands, commands } from './init';

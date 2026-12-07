@@ -1,17 +1,18 @@
-import { compareVersion, getScriptName, getScriptUpdateUrl, i18n, trueJoin } from '@/common';
+import { compareVersion, i18n, trueJoin } from '@/common';
 import {
   __CODE, FETCH_OPTS, METABLOCK_RE, NO_CACHE, TIMEOUT_MAX,
 } from '@/common/consts';
 import {
   getMissedCronTime, getNextCronTime, normalizeUpdateCron,
 } from '@/common/cron';
+import { kUpdateCron, kUpdateEnabledScriptsOnly } from '@/common/options-defaults';
+import { getScriptName, getScriptUpdateUrl } from '@/common/script';
 import broadcast from './broadcast';
 import { fetchResources, getScriptById, getScripts, notifyToOpenScripts, parseScript } from './db';
 import { addOwnCommands, init } from './init';
 import { parseMeta } from './script';
 import { kAlarmUpdate } from './session-data';
 import { getOption, hookOptions, setOption } from './options';
-import { kUpdateCron, kUpdateEnabledScriptsOnly } from '@/common/options-defaults';
 import { requestNewer } from './storage-fetch';
 
 const processes = {};

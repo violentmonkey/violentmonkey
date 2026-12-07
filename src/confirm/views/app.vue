@@ -124,7 +124,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import Tooltip from '@/common/ui/tooltip';
 import {
-  debounce, formatByteLength, getFullUrl, getLocaleString, getScriptHome, i18n, isRemote,
+  debounce, formatByteLength, getFullUrl, getLocaleString, i18n, isRemote,
   makePause, sendCmdDirectly, trueJoin,
 } from '@/common';
 import browser from '@/common/browser';
@@ -134,6 +134,7 @@ import initCache from '@/common/cache';
 import { loadScriptIcon } from '@/common/load-script-icon';
 import { deepEqual, objectPick } from '@/common/object';
 import { route } from '@/common/router';
+import { getScriptHome } from '@/common/script';
 import { externalEditorInfoUrl } from '@/common/ui';
 import Icon from '@/common/ui/icon';
 import SettingCheck from '@/common/ui/setting-check';

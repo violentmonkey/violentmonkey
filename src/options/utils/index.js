@@ -1,7 +1,8 @@
 import { reactive, ref } from 'vue';
-import { getLocaleString, getScriptsTags, i18n, noop, sendCmdDirectly, trueJoin } from '@/common';
+import { getLocaleString, i18n, noop, sendCmdDirectly, trueJoin } from '@/common';
 import { kTag } from '@/common/consts';
 import { route } from '@/common/router';
+import { getScriptsTags } from '@/common/script';
 
 export * from './search';
 
