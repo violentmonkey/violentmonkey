@@ -36,7 +36,7 @@ export function getFaviconUrl(url) {
  * Parses newline-delimited script search URL templates for a target domain.
  * @param {string} raw
  * @param {string} domain
- * @returns {Map<string, { favicon: string, message: string }>}
+ * @returns {Map<string, { icon: string, text: string }>}
  */
 export function parseFindUrls(raw, domain) {
   const res = new Map();
@@ -47,8 +47,8 @@ export function parseFindUrls(raw, domain) {
     const u = line && isValidHttpUrl(line.replaceAll('%s', query));
     if (u && !res.has(u.href)) {
       res.set(u.href, {
-        favicon: getFaviconUrl(u),
-        message: u.href.slice(u.protocol.length + 2),
+        icon: getFaviconUrl(u),
+        text: u.href.slice(u.protocol.length + 2),
       });
     }
   }

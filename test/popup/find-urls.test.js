@@ -32,15 +32,15 @@ test('parseFindUrls substitutes %s and returns a Map keyed by URL', () => {
       [
         'https://greasyfork.org/scripts/by-site/youtube.com',
         {
-          favicon: 'chrome://favicon/size/16@1x/https://greasyfork.org',
-          message: 'greasyfork.org/scripts/by-site/youtube.com',
+          icon: 'chrome://favicon/size/16@1x/https://greasyfork.org',
+          text: 'greasyfork.org/scripts/by-site/youtube.com',
         },
       ],
       [
         'https://openuserjs.org/?q=youtube.com',
         {
-          favicon: 'chrome://favicon/size/16@1x/https://openuserjs.org',
-          message: 'openuserjs.org/?q=youtube.com',
+          icon: 'chrome://favicon/size/16@1x/https://openuserjs.org',
+          text: 'openuserjs.org/?q=youtube.com',
         },
       ],
     ]);
@@ -65,15 +65,15 @@ test('parseFindUrls ignores blank, invalid, unsafe, and duplicate lines', () => 
       [
         'https://example.com/search?q=a%20b.com&ref=a%20b.com',
         {
-          favicon: 'chrome://favicon/size/16@1x/https://example.com',
-          message: 'example.com/search?q=a%20b.com&ref=a%20b.com',
+          icon: 'chrome://favicon/size/16@1x/https://example.com',
+          text: 'example.com/search?q=a%20b.com&ref=a%20b.com',
         },
       ],
       [
         'http://localhost:8080/scripts/a%20b.com',
         {
-          favicon: 'chrome://favicon/size/16@1x/http://localhost:8080',
-          message: 'localhost:8080/scripts/a%20b.com',
+          icon: 'chrome://favicon/size/16@1x/http://localhost:8080',
+          text: 'localhost:8080/scripts/a%20b.com',
         },
       ],
     ]);

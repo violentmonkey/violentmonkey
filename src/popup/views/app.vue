@@ -46,19 +46,23 @@
         <icon name="more" />
       </span>
     </div>
-    <div class="menu" v-if="store.injectable" v-show="store.domain && findUrls.size">
-      <div class="menu-item menu-find">
-        <a v-for="([url, { favicon, message: msg }], i) in findUrls"
-           :key="url"
-           class="menu-area"
+    <div v-if="showSettings" class="mb-1c menu settings">
+      <settings-popup/>
+      <button v-text="i18n('buttonClose')" @click="showSettings = false"/>
+    </div>
+    <div v-if="store.injectable && findUrls.size"
+         class="menu menu-find flex flex-col"
+         :class="{ expand: activeMenu === 'find' }">
+      <div class="menu-item menu-area" :tabIndex @click="toggleMenu('find')">
+        <icon name="search"/>{{i18n('menuFindScripts')}}
+      </div>
+      <div class="submenu" :style="{ 'flex-basis': menuExpanded?.find }">
+        <a v-for="[url, { icon, text }] in findUrls" :key="url"
+           class="menu-area menu-item"
            target="_blank"
            :href="url"
-           :data-message="msg"
            :tabIndex>
-          <span v-if="!i" class="flex center-items mr-1">
-            <icon name="search"/>{{i18n('menuFindScriptsShort')}}
-          </span>
-          <img :src="favicon">
+          <img :src="icon">{{ text }}
         </a>
       </div>
     </div>
@@ -67,10 +71,6 @@
          :href="store.infoUrl"/>
       <span v-else v-text="store.failureText"/>
       <code v-text="store.blacklisted" v-if="store.blacklisted" class="ellipsis inline-block"/>
-    </div>
-    <div v-if="showSettings" class="mb-1c menu settings">
-      <settings-popup/>
-      <button v-text="i18n('buttonClose')" @click="showSettings = false"/>
     </div>
     <div
       v-for="scope in injectionScopes"
