@@ -23,8 +23,7 @@
       </span>
       <span
         class="menu-area"
-        :data-message="i18n('menuDashboard') + '\n' +
-          (isTouch ? i18n('popupSettingsHintTouch') : i18n('popupSettingsHint'))"
+        :data-message="i18n('menuDashboard') + '\n' + SETTINGS_HINT"
         :tabIndex
         @contextmenu.prevent="showSettings = !showSettings"
         @auxclick="$event.button !== 2 && onManage($event)"
@@ -50,19 +49,24 @@
       <settings-popup/>
       <button v-text="i18n('buttonClose')" @click="showSettings = false"/>
     </div>
-    <div v-if="store.injectable && findUrls.size"
+    <div v-if="store.injectable && findUrls"
          class="menu menu-find flex flex-col"
-         :class="{ expand: activeMenu === 'find' }">
-      <div class="menu-item menu-area" :tabIndex @click="toggleMenu('find')">
-        <icon name="search"/>{{i18n('menuFindScripts')}}
+         :class="{ expand: findMenuExpanded }">
+      <div class="menu-area menu-item" :tabIndex
+           :data-message="(findUrls[1] ? '' : findUrls[0].text.join('') + '\n') + SETTINGS_HINT"
+           @contextmenu.prevent="showSettings = !showSettings"
+           @click="findUrls[1] ? findMenuExpanded = !findMenuExpanded : onOpenUrl(null, findUrls[0].url)">
+        <icon name="search"/>{{i18n('menuFindScripts') + (findUrls[1] ? '...' : '')}}
       </div>
-      <div class="submenu" :style="{ 'flex-basis': menuExpanded?.find }">
-        <a v-for="[url, { icon, text }] in findUrls" :key="url"
+      <div class="submenu" v-if="findUrls[1]">
+        <a v-for="{ url, icon, text: [host, tail] } in findUrls" :key="url"
            class="menu-area menu-item"
            target="_blank"
            :href="url"
            :tabIndex>
-          <img :src="icon">{{ text }}
+          <img :src="icon">
+          <span v-text="host"/>
+          <span v-text="tail" class="dim"/>
         </a>
       </div>
     </div>
@@ -257,6 +261,7 @@ const INJECT_LEARN = IS_FIREFOX
   ? i18n('labelFirefoxPatchCspPopup', ['<content>', i18n('labelFirefoxPatchCsp')])
   : '@inject-into content\n' + i18n('learnInjectionMode');
 const SCRIPT_CLS = '.script';
+const SETTINGS_HINT = isTouch ? i18n('popupSettingsHintTouch') : i18n('popupSettingsHint');
 const RUN_AT_ORDER = ['start', 'body', 'end', 'idle'];
 const kNoCmdNames = 'noCmdNames';
 const needsReload = reactive({});
@@ -271,6 +276,7 @@ const optionsData = reactive(objectPick(optionsDefaults, [
   kUpdateEnabledScriptsOnly,
 ]));
 const sortModes = getSortModes();
+const findMenuExpanded = ref();
 const activeMenu = ref(SCRIPTS);
 const showSettings = ref();
 const extras = ref();
@@ -445,11 +451,10 @@ function onManage(evt) {
     evt === 1 || evt.button === 1 || evt.ctrlKey ? TAB_SETTINGS : '')
   .then(close);
 }
-function onOpenUrl(e) {
-  const el = e.target.closest('a[href][target=_blank]');
-  if (!el) return;
-  e.preventDefault();
-  sendCmdDirectly('TabOpen', { url: el.href }).then(close);
+function onOpenUrl(e, url = e.target.closest('a[href][target=_blank]')?.href) {
+  if (!url) return;
+  e?.preventDefault();
+  sendCmdDirectly('TabOpen', { url }).then(close);
 }
 function onEditScript(item) {
   sendCmdDirectly('OpenEditor', item.props.id).then(close);

@@ -202,7 +202,9 @@ footer {
     }
   }
   &-find {
-    cursor: default;
+    &.expand {
+      min-height: calc(3 * (1px + $itemHeight));
+    }
     a {
       text-decoration: none;
     }
@@ -230,7 +232,7 @@ footer {
     .icon-collapse {
       transform: rotate(90deg);
     }
-    > .menu-group {
+    > :first-child {
       font-weight: bold;
     }
   }
@@ -431,6 +433,10 @@ footer {
 .block-scroll {
   pointer-events: none;
   user-select: none;
+}
+
+.dim {
+  color: var(--fill-5);
 }
 
 .upd[title] {

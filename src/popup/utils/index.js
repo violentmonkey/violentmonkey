@@ -36,21 +36,20 @@ export function getFaviconUrl(url) {
  * Parses newline-delimited script search URL templates for a target domain.
  * @param {string} raw
  * @param {string} domain
- * @returns {Map<string, { icon: string, text: string }>}
+ * @returns {FindUrlItem[] | void}
  */
 export function parseFindUrls(raw, domain) {
+  if (!raw || !domain) return;
+  domain = encodeURIComponent(domain);
   const res = new Map();
-  if (!raw || !domain) return res;
-  const query = encodeURIComponent(domain);
-  for (let line of raw.split(/\r?\n/)) {
-    line = line.trim();
-    const u = line && isValidHttpUrl(line.replaceAll('%s', query));
-    if (u && !res.has(u.href)) {
-      res.set(u.href, {
-        icon: getFaviconUrl(u),
-        text: u.href.slice(u.protocol.length + 2),
-      });
-    }
+  for (const line of raw.split(/\r?\n/)) {
+    const href = line.trim().replace(/%s/g, domain);
+    const u = href && !res.has(href) && isValidHttpUrl(href);
+    if (u) res.set(href, /** @namespace FindUrlItem */ {
+      url: href,
+      icon: getFaviconUrl(u),
+      text: [u.host, u.pathname + u.search],
+    });
   }
-  return res;
+  if (res.size) return [...res.values()];
 }

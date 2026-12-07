@@ -23,27 +23,19 @@ test('getFaviconUrl builds Chrome MV2, MV3, and Firefox favicon URLs', () => {
   }
 });
 
-test('parseFindUrls substitutes %s and returns a Map keyed by URL', () => {
+test('parseFindUrls substitutes %s', () => {
   const prevDpr = global.devicePixelRatio;
   try {
     global.devicePixelRatio = 1;
-    const res = parseFindUrls(defaults[kFindUrls], 'youtube.com');
-    expect([...res]).toEqual([
-      [
-        'https://greasyfork.org/scripts/by-site/youtube.com',
-        {
-          icon: 'chrome://favicon/size/16@1x/https://greasyfork.org',
-          text: 'greasyfork.org/scripts/by-site/youtube.com',
-        },
-      ],
-      [
-        'https://openuserjs.org/?q=youtube.com',
-        {
-          icon: 'chrome://favicon/size/16@1x/https://openuserjs.org',
-          text: 'openuserjs.org/?q=youtube.com',
-        },
-      ],
-    ]);
+    expect(parseFindUrls(defaults[kFindUrls], 'youtube.com')).toEqual([{
+      url: 'https://greasyfork.org/scripts/by-site/youtube.com',
+      icon: 'chrome://favicon/size/16@1x/https://greasyfork.org',
+      text: ['greasyfork.org', '/scripts/by-site/youtube.com'],
+    }, {
+      url: 'https://openuserjs.org/?q=youtube.com',
+      icon: 'chrome://favicon/size/16@1x/https://openuserjs.org',
+      text: ['openuserjs.org', '/?q=youtube.com'],
+    }]);
   } finally {
     global.devicePixelRatio = prevDpr;
   }
@@ -61,24 +53,17 @@ test('parseFindUrls ignores blank, invalid, unsafe, and duplicate lines', () => 
   const prevDpr = global.devicePixelRatio;
   try {
     global.devicePixelRatio = 1;
-    expect([...parseFindUrls(raw, 'a b.com')]).toEqual([
-      [
-        'https://example.com/search?q=a%20b.com&ref=a%20b.com',
-        {
-          icon: 'chrome://favicon/size/16@1x/https://example.com',
-          text: 'example.com/search?q=a%20b.com&ref=a%20b.com',
-        },
-      ],
-      [
-        'http://localhost:8080/scripts/a%20b.com',
-        {
-          icon: 'chrome://favicon/size/16@1x/http://localhost:8080',
-          text: 'localhost:8080/scripts/a%20b.com',
-        },
-      ],
-    ]);
-    expect(parseFindUrls('', 'youtube.com').size).toBe(0);
-    expect(parseFindUrls(defaults[kFindUrls], '').size).toBe(0);
+    expect(parseFindUrls(raw, 'a b.com')).toEqual([{
+      url: 'https://example.com/search?q=a%20b.com&ref=a%20b.com',
+      icon: 'chrome://favicon/size/16@1x/https://example.com',
+      text: ['example.com', '/search?q=a%20b.com&ref=a%20b.com'],
+    }, {
+      url: 'http://localhost:8080/scripts/a%20b.com',
+      icon: 'chrome://favicon/size/16@1x/http://localhost:8080',
+      text: ['localhost:8080', '/scripts/a%20b.com'],
+    }]);
+    expect(parseFindUrls('   ', 'youtube.com')).toBeFalsy();
+    expect(parseFindUrls(defaults[kFindUrls], '')).toBeFalsy();
   } finally {
     global.devicePixelRatio = prevDpr;
   }
