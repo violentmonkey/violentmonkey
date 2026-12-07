@@ -118,9 +118,10 @@
               <div>
                 <SettingCheck name="filters.showVisit" :label="i18n('labelShowVisited')" />
               </div>
-              <div>
-                <SettingCheck name="filters.showAllSites" :label="i18n('labelShowAllSites')" />
-              </div>
+              <Tooltip is="div" :content="i18n('allSitesOptionHint', i18n('labelKeepOriginal'))">
+                <SettingCheck name="filters.showAllSites"
+                              :label="i18n('allSitesOption', '#' + ALL_SITES_TAG)" />
+              </Tooltip>
               <div class="mr-2c">
                 <SettingCheck name="filters.viewTable" :label="i18n('labelViewTable')" />
                 <SettingCheck name="filters.viewSingleColumn" :label="i18n('labelViewSingleColumn')" />
@@ -203,6 +204,7 @@ import { keyboardService, handleTabNavigation, kbdTypable, kbdNavigatable } from
 import { sendCmdDirectly } from '@/common/messaging';
 import { loadData } from '@/options';
 import { defaultsFilters } from '@/common/options-defaults';
+import { ALL_SITES_TAG } from '@/common/script';
 import { trueJoin } from '@/common/string';
 import { EXTERNAL_LINK_PROPS, getActiveElement, isTouch, showConfirmation, showMessage, vFocus } from '@/common/ui';
 import Icon from '@/common/ui/icon';
@@ -420,7 +422,7 @@ function sortScripts(scripts) {
 /** @param onlyReorder - only set when invoked from watch() for options that reorder the list */
 function onUpdate(onlyReorder) {
   const scripts = [...getCurrentList()];
-  if (!onlyReorder) performSearch(scripts, filters.showAllSites && !showRecycle.value);
+  if (!onlyReorder) performSearch(scripts, filters.showAllSites);
   sortScripts(scripts);
   filteredScripts.value = !onlyReorder && state.search.rules.length
     ? scripts.filter(s => s.$cache.show)

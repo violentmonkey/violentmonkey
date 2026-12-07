@@ -3,9 +3,7 @@ import { i18n, noop } from '@/common';
 import { kTag } from '@/common/consts';
 import { sendCmdDirectly } from '@/common/messaging';
 import { route } from '@/common/router';
-import { getScriptsTags } from '@/common/script';
-import { ALL_SITES_TAG, runsOnAllSites } from '@/common/script-scope';
-import { getLocaleString, trueJoin } from '@/common/string';
+import { ALL_SITES_TAG, getScriptsTags } from '@/common/script';
 
 export * from './search';
 
@@ -70,28 +68,6 @@ export const INCOGNITO_TITLES = [
 ];
 /** Prevent wrapping for big space-separated numbers */
 export const formatSizesStr = str => str.trim().replace(/\x20/g, '\xA0');
-export const UIScriptCacheProxyHandler = {
-  /**
-   * @param {UIScriptCache} me
-   * @param {string} key
-   */
-  get(me, key) {
-    if (key === 'desc') {
-      const { custom, meta } = me.script;
-      const res = me[key] = [
-        meta[kName],
-        me.localeName,
-        meta[kDescription],
-        getLocaleString(meta, kDescription),
-        custom[kName],
-        custom[kDescription],
-        custom[kComment],
-      ]::trueJoin('\n');
-      return res;
-    }
-  },
-};
-
 export let K_SAVE; // deduced from the current CodeMirror keymap
 
 export function inferSaveHotKey(hotkeys) {
@@ -111,22 +87,25 @@ export function markRemove(script, removed) {
 
 /**
  * @param {UIScript[]} scripts
- * @param {boolean} [allSites] - match the built-in ALL_SITES_TAG too
+ * @param {boolean} [showAllSites] - match the built-in ALL_SITES_TAG too
  */
-export function performSearch(scripts, allSites) {
+export function performSearch(scripts, showAllSites) {
   const rules = store.search.rules;
   if (!rules?.length) return;
   for (const script of scripts) {
     const { $cache } = script;
     let show = 0;
-    let marks, m, name, isAllSites;
+    let marks, m, allSites, code, desc, name, tags;
     for (const { re, negative, scope } of rules) {
-      const res = scope === kTag ? ($cache[kTag].some(re.test, re)
-        || allSites && re.test(ALL_SITES_TAG) && (isAllSites ??= runsOnAllSites(script))) && 3 :
+      const res =
+        scope === kTag ? (
+          (tags ||= $cache[kTag]).some(re.test, re) ||
+          showAllSites && re.test(ALL_SITES_TAG) && (allSites ??= $cache.allSites)
+        ) && 3 :
         (!scope || scope === 'name') && (m = re.exec(name ||= $cache.name)) &&
           ((marks ||= {})[m.index + 1e9/* padding the key for native sort() */] = m, 4) ||
-        (!scope || scope === 'desc') && re.test($cache.desc) && 2 ||
-        (!scope || scope === 'code') && re.test($cache.code) && 1;
+        (!scope || scope === 'desc') && re.test(desc ||= $cache.desc) && 2 ||
+        (!scope || scope === 'code') && re.test(code ||= $cache.code) && 1;
       if (negative ? res : !res) { show = 0; break; }
       if (res > show) show = res;
     }

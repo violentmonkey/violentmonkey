@@ -1,3 +1,14 @@
+allSitesOption:
+  description: Option in the dashboard, $1 is replaced with the translation for #all-sites.
+  message: Show $1 tag for global scripts
+allSitesOptionHint:
+  description: Tooltip of the option in the dashboard, "$1" is replaced with a translation for "Keep original" option.
+  message: >-
+    A global script runs everywhere. You can limit it to specific sites in its
+    settings (uncheck "$1") to improve performance.
+allSitesTag:
+  description: All-lowercase hyphenated tag shown in the dashboard as "#tag" without quotes.
+  message: all-sites
 batchActionDisable:
   description: Tooltip for batch disable (first click).
   message: Disable all scripts
@@ -769,9 +780,6 @@ labelSearchScript:
 labelSettings:
   description: Label shown on the top of settings page
   message: Settings
-labelShowAllSites:
-  description: Option in the dashboard to show the built-in #all-sites tag on scripts that run on every website.
-  message: 'Show #all-sites tag for global scripts'
 labelShowOrder:
   description: Label for option in dashboard -> script list
   message: Show execution order positions
@@ -1287,11 +1295,6 @@ sortOrder:
 stopTracking:
   description: Button in a script installation dialog when actually tracking local file.
   message: Stop tracking
-titleAllSites:
-  description: Tooltip of the "All sites" badge.
-  message: >-
-    Runs on every website. Limit its sites in the script settings if you do not
-    need it everywhere.
 titleBadgeColor:
   description: Tooltip for option to set badge color.
   message: Normal badge color
