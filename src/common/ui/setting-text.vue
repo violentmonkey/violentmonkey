@@ -5,6 +5,7 @@
       class="monospace-font"
       :class="{'has-error': error}"
       spellcheck="false"
+      wrap="off"
       v-model="text"
       :disabled
       :placeholder
