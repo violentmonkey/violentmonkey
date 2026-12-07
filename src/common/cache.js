@@ -17,7 +17,7 @@ export default function initCache({
   const getNow = () => batchStarted && batchStartTime || (batchStartTime = performance.now());
   const OVERRUN = 1000; // in ms, to reduce frequency of calling setTimeout
   const exports = {
-    batch, get, some, pop, put, del, has, hit, destroy,
+    batch, get, getNewer, some, pop, put, del, has, hit, destroy,
   };
   if (__.DEV) Object.defineProperty(exports, 'data', { get: () => cache });
   return exports;
@@ -31,6 +31,21 @@ export default function initCache({
       reschedule(item, item.lifetime);
     }
     return item ? item.value : def;
+  }
+  /**
+   * Returns the values of the entries that were put or hit at `time` or later,
+   * which is how a slow async read finds out what has been cached since it started.
+   * @param {string[]} keys
+   * @param {number} time - performance.now() of the moment to compare with
+   * @returns {Object} key => value, only for the matching keys
+   */
+  function getNewer(keys, time) {
+    const res = {};
+    for (const key of keys) {
+      const item = cache[key];
+      if (item && item.time >= time) res[key] = item.value;
+    }
+    return res;
   }
   /**
    * @param {(val:?, key:string) => void} fn
@@ -67,6 +82,7 @@ export default function initCache({
   function hit(key, lifetime) {
     const entry = cache[key];
     if (entry) {
+      if (lifetime) entry.lifetime = lifetime;
       reschedule(entry, lifetime);
     }
   }
@@ -85,7 +101,7 @@ export default function initCache({
     timer = 0;
   }
   function reschedule(entry, lifetime = defaultLifetime) {
-    entry.expiry = lifetime + getNow();
+    entry.time = getNow();
     if (timer) {
       if (lifetime >= minLifetime) return;
       clearTimeout(timer);
@@ -98,7 +114,8 @@ export default function initCache({
     let closestExpiry = Number.MAX_SAFE_INTEGER;
     // eslint-disable-next-line guard-for-in
     for (const key in cache) {
-      const { expiry } = cache[key];
+      const { time, lifetime = defaultLifetime } = cache[key];
+      const expiry = time + lifetime;
       if (expiry < now) {
         del(key);
       } else if (expiry < closestExpiry) {
