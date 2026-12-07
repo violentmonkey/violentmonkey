@@ -1,33 +1,33 @@
 batchActionDisable:
   description: Tooltip for batch disable (first click).
-  message: Disable all scripts
+  message: Inaktivera alla skript
 batchActionDisableConfirm:
   description: Tooltip for batch disable (confirm click).
-  message: Confirm disabling all scripts
+  message: Bekräfta inaktivering av alla skript
 batchActionEnable:
   description: Tooltip for batch enable (first click).
-  message: Enable all scripts
+  message: Aktivera alla skript
 batchActionEnableConfirm:
   description: Tooltip for batch enable (confirm click).
-  message: Confirm enabling all scripts
+  message: Bekräfta aktivering av alla skript
 batchActionRemove:
   description: Tooltip for batch remove (first click).
-  message: Remove all scripts
+  message: Ta bort alla skript
 batchActionRemoveConfirm:
   description: Tooltip for batch remove (confirm click).
-  message: Confirm removal of all scripts
+  message: Bekräfta borttagning av alla skript
 batchActionUpdate:
   description: Tooltip for batch update (first click).
-  message: Update all scripts
+  message: Uppdatera alla skript
 batchActionUpdateConfirm:
   description: Tooltip for batch update (confirm click).
-  message: Confirm update of all scripts
+  message: Bekräfta uppdatering av alla skript
 buttonApply:
   description: Apply button on dialog that applies changes without closing the dialog.
   message: Verkställ
 buttonApprove:
   description: Button to approve a request.
-  message: Approve
+  message: Godkänn
 buttonCancel:
   description: Cancel button on dialog.
   message: Avbryt
@@ -51,7 +51,7 @@ buttonDisable:
   message: Inaktivera
 buttonDisconnect:
   description: Button to disconnect.
-  message: Disconnect
+  message: Koppla från
 buttonDownloadThemes:
   description: Button in Violentmonkey settings for editor.
   message: ''
@@ -61,7 +61,12 @@ buttonEdit:
   message: Redigera
 buttonEditClickHint:
   description: Tooltip for the Edit button in popup.
-  message: Du kan också högerklicka, CTRL-klicka eller hjulklicka på skriptnamnet.
+  message: >-
+    Du kan också högerklicka, Ctrl-klicka eller klicka med mushjulet på
+    skriptnamnet.
+buttonEditClickHintTouch:
+  description: Tooltip for the Edit button in popup on a touch device.
+  message: Du kan också trycka på skriptnamnet och hålla kvar fingret.
 buttonEmptyRecycleBin:
   description: Button to empty the recycle bin.
   message: Töm papperskorgen nu!
@@ -90,19 +95,24 @@ buttonInstallOptions:
   touched: false
 buttonNew:
   description: Button to create a new script.
-  message: Ny
+  message: Nytt
 buttonNewFromFile:
   description: Button to create a new script from a local file.
-  message: New from file
+  message: Nytt från fil
 buttonOK:
   description: OK button on dialog.
   message: OK
+buttonOpenExtensionDetails:
+  description: >-
+    Button in the dashboard banner that opens the extension details page in
+    chrome://extensions.
+  message: ''
 buttonRecycleBin:
   description: Button to list scripts in recycle bin.
   message: Papperskorg
 buttonReject:
   description: Button to reject a request.
-  message: Reject
+  message: Avvisa
 buttonRemove:
   description: Button to remove a script.
   message: Ta bort
@@ -121,27 +131,30 @@ buttonResetSettings:
 buttonRestore:
   description: Button to restore a removed script.
   message: Återställ
+buttonRetry:
+  description: Button to try a failed action again.
+  message: ''
 buttonSave:
   description: Button to save modifications of a script.
   message: Spara
 buttonSaveClose:
   description: Button to save modifications of a script and then close the editing page.
-  message: Spara & stäng
+  message: Spara och stäng
 buttonSaved:
   description: Button text after saving.
-  message: Sparad
+  message: Sparat
 buttonShowEditorState:
   description: Button to show the list of currently used CodeMirror options.
-  message: Visa redigerarens tillstånd
+  message: Visa redigerarens aktuella inställningar
 buttonSupport:
   description: Button to open support page.
   message: Supportsida
 buttonSyncPullOnce:
   description: Button to sync scripts from remote to local for once
-  message: Pull once to local
+  message: Hämta från fjärrlagringen en gång
 buttonSyncPushOnce:
   description: Button to sync scripts from local to remote for once
-  message: Push once to remote
+  message: Skicka till fjärrlagringen en gång
 buttonUndo:
   description: Button to undo removement of a script.
   message: Ångra
@@ -154,83 +167,89 @@ buttonUpdateAll:
   touched: false
 buttonVacuum:
   description: Button to vacuum extension data.
-  message: Dammsug databasen
+  message: Städa databasen
 buttonVacuumed:
   description: Message shown when data is vacuumed.
-  message: Data har dammsugits
+  message: Databasen har städats
 buttonVacuuming:
   description: Message shown when data vacuum is in progress.
-  message: Dammsuger data...
+  message: Städar databasen...
 confirmManualUpdate:
   description: Confirm message shown when clicking update button for a single script.
   message: |-
-    Automatisk uppdatering är inaktiverad för detta skript
+    Automatisk uppdatering är inaktiverad för detta skript!
     Klicka på OK för att uppdatera det ändå.
 confirmNotSaved:
   description: Confirm message shown when there are unsaved script modifications.
   message: |-
-    Ändringar har inte sparats!
-    Klicka på OK för att förkasta dem eller avbryt för att stanna.
+    Ändringarna har inte sparats!
+    Klicka på OK för att förkasta dem eller på Avbryt för att stanna kvar.
 confirmUndoImport:
   description: >-
     Tooltip of the Undo button after importing a zip in settings. The same text
     is also shown as a confirmation dialog after clicking this button.
   message: >-
-    Återställ alla ändringar som gjorts i databasen (importering, uppdatering,
+    Ångra alla ändringar som gjorts i databasen (import, uppdatering,
     redigering, anpassning)
 descBlacklist:
   description: Description for the global injection blacklist.
-  message: Injektionssvartlista (skript körs inte på matchande webbplatser)
+  message: >-
+    Blockeringslista för skriptkörning (skript körs inte på matchande
+    webbplatser)
 descBlacklistNet:
   description: Description for the global network blacklist.
   message: >-
-    Nätverkssvartlista (skript ansluter inte till matchande webbplatser och
-    deras cookies)
+    Blockeringslista för nätverksåtkomst (skript får inte ansluta till matchande
+    webbplatser eller komma åt deras kakor)
 descCustomCSS:
   description: Description of custom CSS section.
   message: >-
-    Anpassad CSS för alternativsidan och skriptinstallationssidan. Om du inte är
-    säker på vad detta är till för, ändra inget.
+    Anpassad CSS för inställningssidan och skriptinstallationssidan. Om du inte
+    är säker på vad detta är till för, ändra inget.
 descEditorOptions:
   description: Description of editor options JSON section.
   message: >-
-    Anpassade alternativ för CodeMirror och tillägg i JSON-objekt som
-    <code>{"indentUnit":2, "smartIndent":true}</code> Observera att vissa av dem
-    kanske inte fungerar i Violentmonkey. Se <a
+    Anpassade inställningar för CodeMirror och tillägg anges som ett
+    JSON-objekt, till exempel <code>{"indentUnit":2, "smartIndent":true}</code>.
+    Observera att vissa av dem kanske inte fungerar i Violentmonkey. Se <a
     href="https://codemirror.net/doc/manual.html#config" target="_blank"
-    rel="noopener noreferrer">full lista</a>.
+    rel="noopener noreferrer">den fullständiga listan</a>.
 descEditorOptionsGeneric:
   description: Description of editor options in VM settings.
   message: >-
-    Booleska alternativ kan växlas genom att dubbelklicka på värdet:
-    <code>true</code> = aktiverad, <code>false</code> = inaktiverad. Numeriska
-    alternativ som slutar med <code>fördröjning</code>, <code>intervall</code>,
-    <code>värde</code> eller <code>tid</code> är i millisekunder.
+    Booleska inställningar kan växlas genom att du dubbelklickar på värdet:
+    <code>true</code> = aktiverat, <code>false</code> = inaktiverat. Numeriska
+    inställningar vars namn slutar med <code>Delay</code>,
+    <code>Interval</code>, <code>Rate</code> eller <code>Time</code> anges i
+    millisekunder.
 descEditorOptionsVM:
   description: Description of nonstandard editor options in VM settings.
   message: >-
-    Icke-standardiserade alternativ: <code>autocompleteOnTyping</code> är en
-    fördröjning i millisekunder för att visa autoslutförande tips efter att ha
-    skrivit klart (<code>0</code> = inaktivera),
-    <code>killTrailingSpaceOnSave</code> tar automatiskt bort efterföljande
-    mellanslag i varje rad när du sparar, <code>showTrailingSpace</code> visar
-    de efterföljande mellanslagen som punkter.
+    Icke-standardiserade inställningar: <code>autocompleteOnTyping</code> anger
+    fördröjningen i millisekunder innan förslag på automatisk komplettering
+    visas efter inmatning (<code>0</code> = inaktivera),
+    <code>killTrailingSpaceOnSave</code> tar automatiskt bort avslutande
+    mellanslag på varje rad när du sparar, <code>showTrailingSpace</code> visar
+    de avslutande mellanslagen som punkter.
+descFindUrls:
+  description: Description of the script search sources setting.
+  message: ''
 descScriptTemplate:
   description: Description of script template section.
   message: >-
     Variabler som stöds: <{{name}}>, <{{url}}>, <{{icon}}>, <{{date}}>,
-    <{{date:format}}> med MomentJS-kompatibelt format, för exempel
+    <{{date:format}}> med MomentJS-kompatibelt format, till exempel
     <{{date:YYYY-MM-DD}}>.
 descSyncGitRepoPreexisting:
   description: >-
     Note explaining the repository must already exist; Violentmonkey never
     creates it.
   message: >-
-    The repository must already exist — Violentmonkey never creates or
-    initializes it for you.
+    Kodförrådet måste redan finnas – Violentmonkey skapar eller initierar det
+    aldrig åt dig.
 disabledScriptsGroup:
   description: 'Used as "Disabled scripts: group"'
-  message: grupp
+  message: gruppera
 disabledScriptsHide:
   description: 'Used as "Disabled scripts: hide"'
   message: dölj
@@ -242,16 +261,16 @@ disabledScriptsShow:
   message: visa
 editHelpDocumentation:
   description: Label in the editor help tab for the documentation link.
-  message: 'Dokumentation om användarskriptmetadatablock och <code>GM</code> API:'
+  message: 'Dokumentation om användarskriptens metadatablock och <code>GM</code>-API:t:'
 editHelpKeyboard:
   description: Label in the editor help tab for the keyboard shortcuts.
-  message: 'Tangentbordsgenvägar:'
+  message: 'Kortkommandon:'
 editHowToHint:
   description: The text of the how-to link in the editor header.
-  message: Använd en annan redigerare?
+  message: Vill du använda en annan redigerare?
 editLabelMeta:
   description: Metadata section in settings tab of script editor.
-  message: Anpassad metadata
+  message: Anpassade metadata
 editLabelSettings:
   description: Settings section in settings tab of script editor.
   message: Skriptinställningar
@@ -261,7 +280,7 @@ editLongLine:
 editLongLineTooltip:
   description: Tooltip shown in the editor in lines that were cut due to being too long
   message: >-
-    Den här raden är för lång så texten är komprimerad för att undvika
+    Den här raden är för lång, så texten har fällts ihop för att undvika
     fördröjningar vid redigering.
 
     Du kan justera gränsen i avancerade inställningar, till exempel:
@@ -282,7 +301,7 @@ editValueAll:
   touched: false
 editValueAllHint:
   description: Tooltip for the 'all' button.
-  message: Visa/redigera hela skriptvärdeslagringen
+  message: Visa/redigera alla lagrade värden för skriptet
 extDescription:
   description: Description for this extension, will be displayed in web store
   message: En användarskripthanterare med öppen källkod som stöder många webbläsare
@@ -291,7 +310,7 @@ extName:
   message: Violentmonkey
 failureReasonBlacklisted:
   description: Shown for blacklisted URLs (in the extension icon tooltip, in the popup)
-  message: Svartlistad i Violentmonkey's inställningar
+  message: Blockerad i Violentmonkeys inställningar
 failureReasonNoninjectable:
   description: >-
     Shown for URLs that cannot be processed (same places as
@@ -299,42 +318,43 @@ failureReasonNoninjectable:
   message: >-
     Violentmonkey kan inte köra användarskript på den här sidan
 
-    (vanliga exempel: webbläsar-UI, tillägg, blockerad via policyer, en
-    sökmotorsida i Opera)
+    (vanliga exempel: webbläsarens gränssnitt, ett tillägg, en sida blockerad av
+    en policy eller en sökmotorsida i Opera)
 failureReasonRestarted:
   description: Shown in the popup.
   message: Violentmonkey har startats om. Ladda om fliken för att köra användarskript.
 fileInstallBlocked:
   description: Text in the installer when a local file is dropped into the browser window.
   message: >-
-    Det finns flera metoder för att installera eller spåra redigeringar i en
-    lokal fil: <1> Dra och släpp filen till en öppen Violentmonkey-sida eller
-    popup, inklusive denna. <2> Installera en lokal HTTP-server för denna fil
-    och öppna den via http://localhost. <3> Aktivera "Tillåt åtkomst till
-    filwebbadresser" i detaljer för Violentmonkey på sidan chrome://extensions.
-    Detta är farligt eftersom alla användarskript kan läsa alla lokala filer.
+    Det finns flera sätt att installera ett lokalt skript eller bevaka ändringar
+    i filen: <1> Dra och släpp filen på en öppen Violentmonkey-sida eller i ett
+    popupfönster, inklusive detta. <2> Installera en lokal HTTP-server för filen
+    och öppna den via http://localhost. <3> Aktivera ”Tillåt åtkomst till
+    webbadresser i filen” i informationen om Violentmonkey på sidan
+    chrome://extensions. Detta är farligt eftersom vilket användarskript som
+    helst då kan läsa vilken lokal fil som helst.
 fileInstallBlockedFF:
   description: Text in the installer when a local file is dropped into Firefox window.
   message: >-
-    Open about:addons, click "Violentmonkey", click "Permissions and data",
-    enable "Access local files on your computer".
+    Öppna about:addons, klicka på "Violentmonkey" och sedan på "Behörigheter och
+    data" och aktivera "Åtkomst till lokala filer på din dator".
 filterAlphabeticalOrder:
   description: Label for option to sort scripts in alphabetical order.
-  message: alfabetisk
+  message: alfabetisk ordning
 filterExecutionOrder:
   description: Label for option to sort scripts in execution order.
-  message: exekution
+  message: körordning
 filterLastUpdateOrder:
   description: Label for option to sort scripts by last update time.
-  message: senaste uppdateringstid
+  message: senaste uppdatering
 filterLastVisitOrder:
   description: >-
     Label for option to sort scripts by the last time the user visited any site
     targeted by this script.
-  message: last visit time
+  message: senaste besök
 filterLastVisitOrderTooltip:
   description: Tooltip for option to sort scripts.
-  message: The last time you visited any site targeted by this script.
+  message: Senaste gången du besökte en webbplats som skriptet är avsett för.
 filterScopeAll:
   description: Option in dashboard's search scope filter.
   message: ''
@@ -361,47 +381,52 @@ genericOn:
   message: på
 genericUseGlobal:
   description: To indicate some per-script option will use its analog in global settings.
-  message: använd globala inställningar
+  message: använd den globala inställningen
 hashPatternWarning:
   description: Warning shown in the editor, $1 is the pattern(s).
   message: >-
-    "#"-mönster fungerar endast när du öppnar webbplatsen eller laddar om
-    fliken: $1
+    Mönster med "#" fungerar bara när webbplatsen först öppnas eller när fliken
+    laddas om: $1
 headerRecycleBin:
   description: Text shown in the header when scripts in recycle bin are listed.
   message: Papperskorg
 helpForLocalFile:
   description: Label of the checkbox.
-  message: Show help when a local script can't be installed
+  message: Visa hjälp när ett lokalt skript inte kan installeras
 hintForBatchAction:
   description: Hint shown next to the buttons for batch actions.
   message: för $1 matchande skript
 hintGrantNone:
   description: Don't translate back-quoted terms.
-  message: '`@grant none` disables all other `@grant` keys.'
+  message: '`@grant none` inaktiverar alla andra `@grant`-direktiv.'
 hintGrantless:
   description: >-
     1) This is a tooltip so preserve the line breaks to ensure it's not too
     wide. 2) Don't translate back-quoted terms like `window` or `@grant none`.
   message: |-
-    A sandboxed script cannot change these global properties: $1.
-    To fix the script either add `@grant none` to disable the sandbox,
-    or use `unsafeWindow` instead of `window`.
+    Ett skript i en sandlåda kan inte ändra dessa globala egenskaper: $1.
+    Lägg till `@grant none` i skriptet för att inaktivera sandlådan,
+    eller använd `unsafeWindow` i stället för `window`.
 hintInputURL:
   description: Hint for a prompt box to input URL of a user script.
   message: 'Ange webbadress:'
 hintInvalidCron:
   description: Error shown for an invalid five-field cron expression
-  message: Invalid 5-field cron expression
+  message: Ogiltigt cron-uttryck med fem fält
 hintRecycleBin:
   description: Hint for recycle bin.
-  message: Borttagna skript listas här och kommer att sparas i 7 dagar.
+  message: Här sparas borttagna skript i 7 dagar.
 hintUseDownloadURL:
   description: Shown as a place holder for @updateURL when it is not assigned
   message: Använd @downloadURL
+hintUserScriptsBanner:
+  description: Title of the dashboard banner shown when the browser blocks userscripts.
+  message: ''
 hintVacuum:
   description: Hint for vacuuming data.
-  message: Förkasta redundansen och försök ladda om de saknade resurserna i cachen.
+  message: >-
+    Ta bort överflödiga data och försök hämta saknade resurser till cacheminnet
+    igen.
 install:
   description: Label for button to install a script.
   message: Installera
@@ -416,7 +441,7 @@ installOptionTrackTooltip:
   description: >-
     Tooltip in Firefox 68+ for the option to track the loading local file before
     window is closed.
-  message: Källfilsfliken bör hållas öppen i Firefox 68 och senare.
+  message: Låt fliken med källfilen vara öppen i Firefox 68 och senare.
 labelAbout:
   description: Label shown on top of the about page.
   message: ''
@@ -424,16 +449,19 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: Avancerat
+labelAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Tillåt uppdatering
 labelAuthor:
   description: Label of author shown in the details of a script.
-  message: 'Upphovsman: '
+  message: 'Upphovsperson: '
 labelAutoReloadCurrentTab:
   description: Option to reload current tab after a script is switched on or off from menu.
   message: >-
-    Ladda om aktuell flik efter att ha aktiverat/inaktiverat ett skript från
+    Ladda om den aktuella fliken när du aktiverar eller inaktiverar ett skript i
     menyn
 labelAutoReloadCurrentTabDisabled:
   description: >-
@@ -447,19 +475,19 @@ labelAutoUpdate:
   touched: false
 labelBackup:
   description: Label of the import/export section in settings.
-  message: Backup
+  message: Säkerhetskopiering
 labelBackupMaintenance:
   description: Label of the import/export/maintenance section in settings.
-  message: Säkerhetskopiera och underhåll
+  message: Säkerhetskopiering och underhåll
 labelBadge:
   description: Label for option to show number on badge.
-  message: 'Bricka:'
+  message: 'Indikator:'
 labelBadgeColors:
   description: Label for option group to set badge colors.
-  message: 'Brickfärger: '
+  message: 'Indikatorfärger: '
 labelBadgeNone:
   description: Option to display nothing on badge.
-  message: inga
+  message: ingen
 labelBadgeTotal:
   description: Option to display total number of running scripts on badge.
   message: antal skript som körs
@@ -468,37 +496,37 @@ labelBadgeUnique:
   message: antal unika skript som körs
 labelBlacklist:
   description: Label for global blacklist settings in security section.
-  message: Svartlista
+  message: Blockeringslista
 labelComment:
   description: Label for a comment text in the script editor settings.
-  message: Comment
+  message: Kommentar
 labelContributors:
   description: Label for link to contributors.
   message: Bidragsgivare
 labelCronDaily:
   description: Shortcut for a daily cron schedule.
-  message: daily
+  message: dagligen
 labelCronDayOfMonth:
   description: Label for the day-of-month field in a cron expression.
-  message: Day of Month
+  message: Dag i månaden
 labelCronDayOfWeek:
   description: Label for the day-of-week field in a cron expression.
-  message: Day of Week
+  message: Veckodag
 labelCronHour:
   description: Label for the hour field in a cron expression.
-  message: Hour
+  message: Timme
 labelCronHourly:
   description: Shortcut for an hourly cron schedule.
-  message: hourly
+  message: varje timme
 labelCronMinute:
   description: Label for the minute field in a cron expression.
-  message: Minute
+  message: Minut
 labelCronMonth:
   description: Label for the month field in a cron expression.
-  message: Month
+  message: Månad
 labelCronTwiceADay:
   description: Shortcut for a cron schedule that runs twice a day.
-  message: twice a day
+  message: två gånger om dagen
 labelCurrentLang:
   description: Label of current language.
   message: 'Aktuellt språk: '
@@ -519,7 +547,7 @@ labelDonate:
   touched: false
 labelDownloadURL:
   description: Label of script @downloadURL in custom meta data.
-  message: 'Nerladdningswebbadress:'
+  message: 'Webbadress för hämtning:'
 labelEditValue:
   description: Label shown in the panel to edit a script value.
   message: Redigera skriptvärde
@@ -531,63 +559,67 @@ labelEditor:
   message: Redigerare
 labelEnabledScriptsOnly:
   description: Sub-option for autoupdate option, begins with a lowercase letter.
-  message: endast aktiva skript
+  message: endast aktiverade skript
 labelExclude:
   description: Label of @exclude rules.
-  message: '@uteslutna regler'
+  message: Regler för @exclude
 labelExcludeMatch:
   description: Label of @exclude-match rules.
-  message: '@exclude-match regler'
+  message: Regler för @exclude-match
 labelExportScriptData:
   description: Option to export script data along with scripts.
   message: Exportera skriptdata
 labelExposeStatus:
-  description: Option in advanced settings.
-  message: 'Visa installerad version på användarskriptkatalogsidor: $1'
+  description: Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
+  message: >-
+    Webbplatser som får kontrollera skriptets versionsnummer för att visa en
+    uppdateringsknapp: $1
 labelFastInject:
   description: (`$1` will be shown as `page`) Option in Advanced settings.
   message: Alternativt $1-läge
 labelFastInjectHint:
   description: Tooltip hint for the option in Advanced settings.
   message: >-
-    En alternativ injektionsmetod för <document-start> skript, snabbare än
-    standardläget. På samma sätt som "Synkront sidläge" ökar det också
-    minnesförbrukningen, så du kanske vill inaktivera det om dina skript
-    fungerar korrekt utan detta alternativ.
+    En alternativ injektionsmetod för <document-start>-skript som är snabbare än
+    standardläget. Precis som det synkrona page-läget ökar den också
+    minnesförbrukningen, så du kan inaktivera den om dina skript fungerar
+    korrekt utan detta alternativ.
 labelFeedback:
   description: Label of link to feedback page.
   message: Återkoppling
 labelFirefoxPatchCsp:
   description: Option in Advanced settings.
-  message: Bypass CSP in Firefox
+  message: Kringgå CSP i Firefox
 labelFirefoxPatchCspHint:
   description: >-
     (`$1` will be shown as <page>, $2 is <wrappedJSObject>) Hint for the option
     in Advanced settings.
   message: >-
-    Adds a random value to the CSP of webpages that only Violentmonkey can use
-    to run scripts in the $1 injection mode, otherwise scripts have to be edited
-    to use $2.
+    Lägger till ett slumpmässigt värde i webbsidornas CSP som bara Violentmonkey
+    kan använda för att köra skript i injektionsläget $1. Annars måste skripten
+    ändras så att de använder $2.
 labelFirefoxPatchCspPopup:
   description: >-
     ($1 is <content>, $2 is a translation for "Bypass CSP") Message for a script
     in the popup's extras menu.
-  message: Isolated $1 mode may limit functionality, see "$2" in the options.
+  message: >-
+    Det isolerade $1-läget kan begränsa funktionaliteten. Se "$2" i
+    inställningarna.
 labelGeneral:
   description: Label for general settings.
   message: Allmänt
   touched: false
 labelGmDownloadViaApi:
   description: Option in Advanced settings to use the browser download API for GM_download.
-  message: Use browser download API
+  message: Använd webbläsarens hämtnings-API
 labelGmDownloadViaApiHint:
   description: Tooltip for the browser download option in Advanced settings.
   message: >-
-    Allows scripts to save files into subfolders inside your downloads directory
-    and shows download progress in the browser's download bar.
+    Gör det möjligt för skript att spara filer i undermappar i din hämtningsmapp
+    och visar hämtningsförloppet i webbläsarens hämtningsfält.
 labelGrantPermission:
   description: Button to request the API permission.
-  message: Grant permission
+  message: Ge behörighet
 labelHelpTranslate:
   description: Label for link to localization guide in about tab
   message: Hjälp med översättning
@@ -596,16 +628,17 @@ labelHomepage:
   message: Hemsida
 labelHomepageURL:
   description: Label of script @homepageURL in custom meta data.
-  message: Hemsidans webbadress
+  message: 'Hemsidans webbadress:'
 labelHttpOnlyCookie:
   description: Option in Advanced settings to enable HTTP-only cookies for GM_cookie.
-  message: Allow GM_cookie to access HTTP-only cookies
+  message: Tillåt GM_cookie att komma åt kakor med flaggan HttpOnly
 labelHttpOnlyCookieHint:
   description: Tooltip for the HTTP-only cookie option.
   message: >-
-    When enabled, scripts can read and write cookies with the HTTP-only flag.
-    This allows scripts to access cookies that cannot be accessed via
-    JavaScript. Use with caution as it may pose security risks.
+    När alternativet är aktiverat kan användarskript läsa och skriva kakor med
+    flaggan HttpOnly. Det ger skripten åtkomst till kakor som sidans egen
+    JavaScript-kod inte kan komma åt. Använd alternativet med försiktighet
+    eftersom det kan medföra säkerhetsrisker.
 labelIconURL:
   description: Label for the input.
   message: 'Ikonens webbadress:'
@@ -617,7 +650,7 @@ labelImportSettings:
   message: Importera inställningar
 labelInclude:
   description: Label of @include rules.
-  message: '@inkluderade regler'
+  message: Regler för @include
 labelInjectionMode:
   description: >-
     Label for option in advanced settings and in script settings. Don't forget
@@ -631,53 +664,60 @@ labelKeepOriginal:
   message: Behåll originalet
 labelLastUpdatedAt:
   description: Label shown on last updated time.
-  message: Senast uppdaterad $1
+  message: Senast uppdaterat $1
 labelLineNumber:
   description: Label for line number jumper.
-  message: 'Radnr.: '
+  message: 'Radnummer: '
 labelMatch:
   description: Label of @match rules.
-  message: '@matchande regler'
+  message: Regler för @match
 labelMcp:
   description: Title of the MCP (Model Context Protocol) section in settings.
-  message: AI agent access (MCP)
+  message: Åtkomst för AI-agenter (MCP)
 labelMcpAll:
   description: Checkbox that grants or revokes every listed tab at once.
-  message: All
+  message: Alla
 labelMcpCapturing:
   description: Tooltip of the icon shown for a granted tab whose logs are being captured.
-  message: Logs are captured
+  message: Loggar samlas in
 labelMcpClosed:
   description: Shown when the MCP server rejected or closed the connection.
-  message: The MCP server closed the connection. Open a new connect URL to retry.
+  message: >-
+    MCP-servern stängde anslutningen. Öppna en ny anslutningslänk för att
+    försöka igen.
 labelMcpConnected:
   description: Status text for an MCP connection. $1 is the port number.
-  message: 'MCP server on port $1: connected'
+  message: 'MCP-server på port $1: ansluten'
 labelMcpConnecting:
   description: Status text while connecting to an MCP server. $1 is the port number.
-  message: Connecting to MCP server on port $1...
+  message: Ansluter till MCP-server på port $1...
 labelMcpGrantTitle:
   description: Small title above the list of tabs that can be granted to an AI agent.
-  message: Grant tab access
+  message: Ge åtkomst till flikar
 labelMcpGuide:
   description: Link text pointing to the MCP setup guide.
-  message: Learn how to connect an AI agent
+  message: Läs om hur du ansluter en AI-agent
 labelMcpNoRequests:
   description: Shown when no MCP server is connected and no request is pending.
-  message: No pending requests.
+  message: Inga väntande förfrågningar.
 labelMcpNoTabs:
   description: >-
     Shown when no open tab is a web page, so there is nothing an AI agent could
     be granted.
-  message: No web page is open.
+  message: Ingen webbsida är öppen.
 labelMcpPending:
   description: Shown when an MCP server requests a connection. $1 is the port number.
   message: >-
-    An MCP server on port $1 wants to read and edit your scripts. Only approve
-    if you started it.
+    En MCP-server på port $1 vill läsa och redigera dina skript. Godkänn bara om
+    du själv har startat den.
 labelMcpTabs:
   description: Column header of the tab title in the MCP tab list.
-  message: Tabs
+  message: Flikar
+labelMcpUnreachable:
+  description: >-
+    Shown when Violentmonkey stopped retrying to reach the MCP server. $1 is the
+    port number.
+  message: ''
 labelName:
   description: Label of script name.
   message: 'Namn:'
@@ -701,10 +741,12 @@ labelNotifyUpdates:
   message: Visa meddelande om skriptuppdateringar
 labelNotifyUpdatesGlobal:
   description: Option to prioritize global notification option over script's setting.
-  message: ignorera avisering per skript ("inställningar" i redigeraren)
+  message: >-
+    ignorera skriptens aviseringsinställningar (fliken "Inställningar" i
+    redigeraren)
 labelPageMenuCommands:
   description: Checkbox item in page context menu and option to enable script commands.
-  message: Show script commands in page menu
+  message: Visa skriptkommandon i sidans snabbmeny
 labelPrivacyPolicy:
   description: Label of link to privacy policy
   message: Integritetspolicy
@@ -712,16 +754,16 @@ labelReinstall:
   description: >-
     Shown in the title of the confirm page while trying to install a script
     that's already installed.
-  message: Återinstallera skriptet
+  message: Installerar om skript
 labelRelated:
   description: Label of related links.
-  message: 'Ladda om länkarna: '
+  message: 'Relaterade länkar: '
 labelRemovedAt:
   description: Label for the time when the script is removed.
-  message: Borttagen vid $1
+  message: Borttaget $1
 labelReplace:
   description: Label for replace input in search box.
-  message: 'Ersatt med: '
+  message: 'Ersätt med: '
 labelRunAt:
   description: Label of script @run-at properties in custom meta data.
   message: 'Kör vid: '
@@ -730,10 +772,12 @@ labelRunAtDefault:
   message: (Standard)
 labelScriptOptionRequired:
   description: Shown after some global options in settings
-  message: (only for scripts with this option enabled in their settings)
+  message: (endast för skript som har alternativet aktiverat i sina inställningar)
 labelScriptOptionRequiredGlobal:
   description: Shown after some options in a script's settings
-  message: (this option must be also enabled in global settings)
+  message: >-
+    (det här alternativet måste också vara aktiverat i de globala
+    inställningarna)
 labelScriptTemplate:
   description: Label for custom script template.
   message: Anpassad skriptmall
@@ -746,18 +790,21 @@ labelSearchScript:
 labelSettings:
   description: Label shown on the top of settings page
   message: Inställningar
+labelShowAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelShowOrder:
   description: Label for option in dashboard -> script list
-  message: Visa exekveringsorderpositioner
+  message: Visa positioner i körordningen
 labelShowVisited:
   description: Label for option in dashboard -> script list
-  message: Show last visit time
+  message: Visa tidpunkt för senaste besök
 labelSize:
   description: $1 is a size number like "1.1 MB".
-  message: 'Size: $1'
+  message: 'Storlek: $1'
 labelSync:
   description: Label for sync options.
-  message: Synka
+  message: Synkronisering
 labelSyncAnonymous:
   description: Label for using anonymous account.
   message: Använd anonymt konto
@@ -769,33 +816,33 @@ labelSyncAuthorizing:
   message: Auktoriserar
 labelSyncAutomatically:
   description: Label for option to sync automatically.
-  message: Sync automatically
+  message: Synkronisera automatiskt
 labelSyncDisabled:
   description: Label for option to disable sync service.
-  message: Inga
+  message: Ingen
 labelSyncGitApiBase:
   description: Label for the Git API base URL input (GitHub/GHES/Gitea/Forgejo).
-  message: 'API Base URL: '
+  message: 'API-basadress: '
 labelSyncGitBranch:
   description: Label for the Git branch input.
-  message: 'Branch: '
+  message: 'Gren: '
 labelSyncGitCreateMethod:
   description: >-
     Label for the Git file-creation-method select, matching the createMethod
     option key.
-  message: 'File creation method: '
+  message: 'Metod för att skapa filer: '
 labelSyncGitOwner:
   description: Label for the Git repository owner input.
-  message: 'Owner: '
+  message: 'Ägare: '
 labelSyncGitPathPrefix:
   description: Label for the Git path-prefix input (folder within the repo).
-  message: 'Path Prefix: '
+  message: 'Sökvägsprefix: '
 labelSyncGitRepo:
   description: Label for the Git repository name input.
-  message: 'Repository: '
+  message: 'Kodförråd: '
 labelSyncGitToken:
   description: Label for the Git access token input.
-  message: 'Access Token: '
+  message: 'Åtkomsttoken: '
 labelSyncPassword:
   description: Label for input to hold password.
   message: 'Lösenord: '
@@ -808,31 +855,31 @@ labelSyncRevoke:
   message: Återkalla
 labelSyncS3AccessKeyId:
   description: Label for S3 access key ID input.
-  message: 'Access Key ID: '
+  message: 'Åtkomstnyckelns ID: '
 labelSyncS3Bucket:
   description: Label for S3 bucket name input.
-  message: 'Bucket: '
+  message: 'Lagringsbehållare: '
 labelSyncS3Endpoint:
   description: Label for custom S3-compatible endpoint URL input (leave blank for AWS).
-  message: 'Custom Endpoint: '
+  message: 'Anpassad slutpunkt: '
 labelSyncS3Prefix:
   description: Label for S3 key prefix input (folder within the bucket).
-  message: 'Key Prefix: '
+  message: 'Nyckelprefix: '
 labelSyncS3Region:
   description: Label for S3 region input.
   message: 'Region: '
 labelSyncS3SecretAccessKey:
   description: Label for S3 secret access key input.
-  message: 'Secret Access Key: '
+  message: 'Hemlig åtkomstnyckel: '
 labelSyncScriptStatus:
   description: Label for option to sync script status.
-  message: Skriptstatus för synkronisering
+  message: Synkronisera skriptstatus
 labelSyncServerUrl:
   description: Label for input to hold server URL.
-  message: 'Serverwebbadress: '
+  message: 'Serverns webbadress: '
 labelSyncService:
   description: Label for sync service select.
-  message: Synka till
+  message: Synkronisera till
 labelSyncUsername:
   description: Label for input to hold username.
   message: 'Användarnamn: '
@@ -842,30 +889,35 @@ labelTags:
 labelTheme:
   description: Label for the visual theme option.
   message: 'Tema: '
+labelTopLevelAwait:
+  description: >-
+    Label of a script setting in custom meta data editor, $1 is replaced with
+    <await>
+  message: '$1 på toppnivå: '
 labelTranslator:
   description: Label of translator.
   message: ''
   touched: false
 labelUpdateCustom:
   description: Option to enter a custom five-field cron expression for script update checks
-  message: Custom cron expression
+  message: Anpassat cron-uttryck
 labelUpdateDaily:
   description: Option to check for script updates every day at noon
-  message: Daily
+  message: Dagligen
 labelUpdateDisabled:
   description: Option to disable automatic script update checks
-  message: Disabled
+  message: Inaktiverat
 labelUpdateSchedule:
   description: Option to configure automatic script update checks
-  message: Check for script updates
+  message: Sök efter skriptuppdateringar
 labelUpdateURL:
   description: Label of script @updateURL in custom meta data.
-  message: 'Uppdateringswebbadress:'
+  message: 'Webbadress för uppdatering:'
 labelViewSingleColumn:
   description: >-
     Label for option in dashboard script list to show the scripts in single
     column.
-  message: Enkel kolumn
+  message: En kolumn
 labelViewTable:
   description: Label for option in dashboard script list to show the scripts as a table.
   message: Tabellvy
@@ -881,34 +933,34 @@ labelXhrInjectHint:
   description: Tooltip of the `Synchronous page mode` option in Advanced settings.
   message: >-
     Aktivera endast om du har ett skript som måste köras innan sidan börjar
-    laddas och för närvarande körs för sent. Precis som omedelbart
-    injektionsläge i Tampermonkey använder det här alternativet den föråldrade
-    synkrona XHR, så i Chrome/Chromium kommer du att se varningar i
-    devtools-konsolen, även om du säkert kan ignorera dem eftersom de negativa
-    effekterna är försumbara i det här fallet. Du kan dölja varningarna för gott
-    genom att högerklicka på en.
+    laddas men som för närvarande körs för sent. Precis som läget för omedelbar
+    injicering i Tampermonkey använder detta alternativ föråldrade synkrona
+    XHR-anrop. Därför visas varningar i utvecklarverktygens konsol i
+    Chrome/Chromium. Du kan bortse från dem eftersom de negativa effekterna är
+    försumbara i detta fall. Du kan dölja varningarna permanent genom att
+    högerklicka på en av dem.
 labelXhrInjectNote:
   description: Shown to the right of "synchronous page mode" in options.
-  message: (förutom inkognito och webbplatser med inaktiverade cookies)
+  message: (utom i privatläge och på webbplatser med inaktiverade kakor)
 lastSync:
   description: Label for last sync timestamp.
   message: Senaste synkronisering $1
 learnBlacklist:
   description: Refers to a link to introduce blacklist patterns.
-  message: Läs mer om svartlistade mönster.
+  message: Läs mer om mönster i blockeringslistan.
 learnInjectionMode:
   description: Refers to a link to introduce injection modes.
-  message: Lär dig mer om injektionslägen.
+  message: Läs mer om injektionslägen.
 linkManageRemoteFiles:
   description: Label for link to manage remote files.
-  message: Manage remote files
+  message: Hantera fjärrfiler
 menuCommands:
   description: Menu item to list script commands.
   message: ''
   touched: false
 menuDashboard:
   description: Label for menu item to open dashboard.
-  message: Öppna informationspanel
+  message: Öppna skriptöversikten
 menuExclude:
   description: >-
     Shown in popup menu after clicking script's "..." dropdown so try to keep
@@ -917,12 +969,12 @@ menuExclude:
 menuExcludeHint:
   description: Shown in popup menu after clicking "Exclude..." in script's "..." dropdown.
   message: >-
-    Den aktuella fliken kommer att laddas om automatiskt om du aktiverade det
-    här alternativet i allmänna inställningar.
+    Den aktuella fliken laddas om automatiskt om du har aktiverat detta
+    alternativ i de allmänna inställningarna.
 
-    För att verkställa ändringar på alla andra flikar, ladda om dem manuellt.
+    Ladda om övriga flikar manuellt för att tillämpa ändringarna där.
 
-    Använd fliken "Inställningar" i redigeraren för mer flexibilitet.
+    Använd fliken "Inställningar" i redigeraren för fler anpassningsmöjligheter.
 menuFeedback:
   description: >-
     Menu item in popup to open the selected script's feedback page. Please use a
@@ -931,23 +983,28 @@ menuFeedback:
 menuFindScripts:
   description: Menu item to find scripts for a site.
   message: Hitta skript för den här webbplatsen
+menuFindScriptsShort:
+  description: >-
+    Short label in popup menu before script search site favicons. Don't forget
+    the space after ":" if the translated language separates words with spaces.
+  message: ''
 menuInjectionFailed:
   description: Injection error.
   message: Det gick inte att injicera vissa skript.
 menuInjectionFailedFix:
   description: Injection error fix, shown in case the default mode is "page".
-  message: Försök igen i "auto-läge"
+  message: Försök igen i läget "auto"
 menuMatchedDisabledScripts:
   description: >-
     Label for menu listing matched disabled scripts when the option to group
     disabled scripts is selected.
-  message: Matchade inaktiverade skript
+  message: Inaktiverade skript som matchar sidan
 menuMatchedFrameScripts:
   description: Label for menu listing matching scripts in sub-frames.
-  message: Endast underramsskript
+  message: Skript som bara matchar underramar
 menuMatchedScripts:
   description: Label for menu listing matched scripts.
-  message: Matchade skript
+  message: Skript som matchar sidan
 menuNewScript:
   description: Menu item to create a new script.
   message: Skapa ett nytt skript
@@ -959,12 +1016,12 @@ menuScriptEnabled:
   message: Skript aktiverade
 msgCheckingForUpdate:
   description: Message shown when a script is being checked for updates by version numbers.
-  message: Sök efter uppdateringar...
+  message: Söker efter uppdateringar...
 msgDateFormatInfo:
   description: Help text of the info icon in VM settings for the export file name.
   message: >-
-    Klicka för att öppna MomentJS-dokumentationen. Tillåtna tokens: $1. Använd
-    [hakparenteser] för att skydda det som är text.
+    Klicka för att öppna MomentJS-dokumentationen. Tillåtna formatkoder: $1.
+    Använd [hakparenteser] för text som ska återges ordagrant.
 msgErrorFetchingResource:
   description: >-
     Message shown when Violentmonkey fails fetching a resource/require/icon of
@@ -980,10 +1037,10 @@ msgErrorLoadingData:
   description: >-
     Message shown on confirm page when the script to be installed cannot be
     loaded.
-  message: Det gick inte att ladda skriptdata.
+  message: Det gick inte att läsa in skriptdata.
 msgErrorLoadingDependency:
   description: Message shown when not all requirements are loaded successfully.
-  message: Fel vid laddning av behövande filer.
+  message: Det gick inte att läsa in beroenden.
 msgImported:
   description: >-
     Message shown after import. There is an argument referring to the count of
@@ -1012,15 +1069,15 @@ msgLoading:
   touched: false
 msgLoadingData:
   description: Message shown on confirm page when the script to be installed is loading.
-  message: Laddar skriptdata...
+  message: Läser in skriptdata...
 msgLoadingDependency:
   description: Message shown on confirm page when the requirements are being downloaded.
-  message: Laddar behövande filer... ($1/$2)
+  message: Läser in beroenden... ($1/$2)
 msgMissingResources:
   description: >-
     Notification title shown for a missing @require or other resource when
     running such scripts.
-  message: Saknar nödvändiga resurser.
+  message: Nödvändiga resurser saknas.
 msgNamespaceConflict:
   description: >-
     Message shown when namespace of the new script conflicts with an existent
@@ -1028,13 +1085,13 @@ msgNamespaceConflict:
   message: >-
     Ett sådant skript är redan installerat.
 
-    Använd antingen ett annat @namn och @namnutrymme här eller redigera det
-    skriptet i stället.
+    Använd andra värden för @name och @namespace här eller redigera det
+    befintliga skriptet i stället.
 msgNamespaceConflictRestore:
   description: >-
     Message shown when namespace of the script to restore from recycle bin
     conflicts with an existent one.
-  message: Ett skript med samma @namn och @namnrymd är redan installerat.
+  message: Ett skript med samma värden för @name och @namespace är redan installerat.
 msgNewVersion:
   description: >-
     Message shown when a new version of script is found by @updateURL, but no
@@ -1045,15 +1102,17 @@ msgNoUpdate:
   message: Ingen uppdatering hittades.
 msgOpenUpdateErrors:
   description: Shown at the beginning of a notification (Chrome) or in its title (Firefox).
-  message: Fel vid uppdatering av skript. Klicka för att öppna dem.
+  message: Vissa skript kunde inte uppdateras. Klicka för att öppna skripten.
 msgReinstallScripts:
   description: >-
     Notification body shown for a missing @require or other resource when
     running such scripts.
-  message: 'Spara eller installera om dessa skript:'
+  message: 'Spara dessa skript på nytt eller installera om dem:'
 msgRestartToUpdate:
   description: $1 is the old version, $2 is the new version.
-  message: Violentmonkey must be restarted to finish updating from $1 to $2.
+  message: >-
+    Violentmonkey måste startas om för att slutföra uppdateringen från $1 till
+    $2.
 msgSameCode:
   description: Shown inside the title when re-installing a script that's already installed.
   message: ' (koden är densamma)'
@@ -1075,7 +1134,7 @@ msgSavedScriptTemplate:
   touched: false
 msgScriptUpdated:
   description: Notification message for script updates.
-  message: Skript [$1] är uppdaterad!
+  message: Skriptet [$1] har uppdaterats!
 msgShowHide:
   description: Tooltip or text shown on a toggle that shows/hides stuff
   message: Visa/dölj
@@ -1090,7 +1149,7 @@ msgSyncInitError:
   message: Initieringsfel!
 msgSyncNoAuthYet:
   description: Message shown when the selected sync provider hasn't been authorized yet.
-  message: Inte auktoriserad ännu.
+  message: Violentmonkey har ännu inte fått åtkomst till synkroniseringstjänsten.
 msgSyncReady:
   description: Message shown when sync will start soon.
   message: Synkroniseringen startar snart...
@@ -1100,8 +1159,8 @@ msgSyncRepoNotFound:
     Message shown when the configured Git repository was not found, or the token
     can't access it. Violentmonkey never creates it automatically.
   message: >-
-    Repository not found. Create it first, then make sure your token has access
-    to it.
+    Kodförrådet hittades inte. Skapa det först och kontrollera sedan att din
+    åtkomsttoken ger rätt behörighet till förrådet.
 msgSyncing:
   description: Message shown when sync is in progress.
   message: Synkronisering pågår...
@@ -1111,14 +1170,15 @@ msgSyntaxError:
 msgTardyMatch:
   description: Shown in popup for scripts that missed their chance to run.
   message: >-
-    Skriptet fanns inte eller matchade inte webbadressen när sidan laddades,
-    vilket händer på ensidiga applikationswebbplatser som Facebook eller
-    Instagram som använder falsk navigering. Du kan ladda om fliken för att köra
-    skriptet. För att fixa skriptet använd @match för hela webbplatsen och
-    upptäck sedan ändringar med MutationObserver eller window.navigation-API.
+    Skriptet fanns inte eller matchade inte webbadressen när sidan laddades.
+    Detta händer på ensidesapplikationer som Facebook eller Instagram, där
+    navigering sker utan att hela sidan laddas om. Du kan ladda om fliken för
+    att köra skriptet. För att rätta skriptet använder du @match för hela
+    webbplatsen och upptäcker sedan ändringar med MutationObserver eller API:et
+    window.navigation.
 msgUpdated:
   description: Message shown when a script is updated/reinstalled.
-  message: Skript uppdaterad.
+  message: Skriptet har uppdaterats.
 msgUpdating:
   description: Message shown when a new version of script is being fetched.
   message: Uppdaterar...
@@ -1127,20 +1187,20 @@ noValues:
   message: Inget lagrat värde
 optionEditorWindow:
   description: Label for the option in settings
-  message: Öppna redigeraren från popup i ett nytt fönster
+  message: Öppna redigeraren från popupmenyn i ett nytt fönster
 optionEditorWindowHint:
   description: >-
     Tooltip for optionEditorWindow in case the browser doesn't support
     onBoundsChanged
   message: >-
-    Positionen på redigeringsfönstret kommer endast att kommas ihåg när du
-    ändrar storlek eller sparar
+    Redigerarfönstrets position sparas bara när du ändrar storlek på fönstret
+    eller sparar
 optionEditorWindowSimple:
   description: Label for the editor window type
-  message: Dölj omnibox
+  message: Dölj adressfältet
 optionPopup:
   description: Label of the popup menu section in settings.
-  message: Popup-meny och ikon
+  message: Popupmeny och ikon
 optionPopupEnabledFirst:
   description: Option to show enabled scripts first in popup.
   message: Aktiverade först
@@ -1150,7 +1210,7 @@ optionPopupGroupDisabled:
   touched: false
 optionPopupGroupRunAt:
   description: Option to group scripts in popup shown only when sorting by execution order.
-  message: Gruppera efter @körskede
+  message: Gruppera efter körskede (@run-at)
 optionPopupHideDisabled:
   description: Option to hide disabled scripts in popup.
   message: Dölj inaktiverade skript
@@ -1164,10 +1224,10 @@ optionShowEnabledFirst:
   message: Visa aktiverade skript först
 optionUiTheme:
   description: Label for the theme selector in Advanced settings.
-  message: 'UI-tema: '
+  message: 'Gränssnittstema: '
 optionUiThemeAuto:
   description: Name of a theme selector value in settings.
-  message: automatisk
+  message: automatiskt
 optionUiThemeDark:
   description: Name of a theme selector value in settings.
   message: mörkt
@@ -1178,13 +1238,16 @@ optionUpdate:
   description: >-
     Label of the update section in settings and notification title for script
     updates.
-  message: Uppdatera
+  message: Uppdateringar
 popupSettings:
   description: Item inside the popup's "⋮" menu
-  message: Popup-inställningar
+  message: Inställningar för popupmenyn
 popupSettingsHint:
   description: Hint for the config button in the popup
-  message: 'Högerklick: popup-inställningar'
+  message: Högerklicka för att öppna popupmenyns inställningar
+popupSettingsHintTouch:
+  description: Hint for the config button in the popup on a touch device
+  message: Tryck och håll ned för att öppna popupmenyns inställningar
 readonly:
   description: Text in the editor's header for non-editable scripts.
   message: Skrivskyddad
@@ -1198,7 +1261,7 @@ readonlyOpt:
   message: Tillåt redigering
 readonlyOptWarn:
   description: Text next to readonlyOpt label in the editor.
-  message: (nästa uppdatering kommer att skriva över dem)
+  message: (ändringarna skrivs över vid nästa uppdatering)
 reinstall:
   description: Button to reinstall a script
   message: Installera om
@@ -1208,8 +1271,8 @@ reloadTab:
 reloadTabTrackHint:
   description: Tooltip for "Reload tab" checkbox when installer is tracking a local file.
   message: >-
-    Aktiverad kommer den aktiva fliken att laddas om när ändringar upptäcks och
-    det här skriptet matchar flikens webbadress.
+    Om alternativet är aktiverat laddas den aktiva fliken om när ändringar
+    upptäcks och skriptet matchar flikens webbadress.
 removeAllScripts:
   description: Button to remove all scripts
   message: ''
@@ -1223,7 +1286,7 @@ searchCaseSensitive:
   message: Skiftlägeskänslig
 searchUseRegex:
   description: Option to perform a regular expression search
-  message: Använd Regex
+  message: Använd reguljära uttryck
 sideMenuAbout:
   description: 'Side menu: About'
   message: Om
@@ -1232,7 +1295,7 @@ sideMenuInstalled:
   message: Installerade skript
 sideMenuScripts:
   description: 'Side menu: Scripts'
-  message: Scripts
+  message: Skript
 sideMenuSettings:
   description: 'Side menu: Settings'
   message: Inställningar
@@ -1242,20 +1305,28 @@ skipScripts:
 skipScriptsMsg:
   description: Message shown in the popup if the tab was reloaded without scripts.
   message: >-
-    Du har inaktiverat användarskript för den här sidan. För att köra dem, ladda
-    om eller navigera på fliken.
+    Du har inaktiverat användarskript för den här sidan. Ladda om fliken eller
+    öppna en annan sida i den för att köra skripten.
 sortOrder:
   description: Label for the script sort order in dashboard, settings, popup settings.
   message: 'Sorteringsordning:'
 stopTracking:
   description: Button in a script installation dialog when actually tracking local file.
-  message: Sluta spåra
+  message: Sluta bevaka
+titleAllSites:
+  description: Tooltip of the "All sites" badge.
+  message: ''
 titleBadgeColor:
   description: Tooltip for option to set badge color.
-  message: Normal brickfärg
+  message: Indikatorns normala färg
 titleBadgeColorBlocked:
   description: Tooltip for option to set badge color of non-injectable tabs.
-  message: Brickfärg när platsen är icke-injicerbar (svartlistad eller stöds inte)
+  message: >-
+    Indikatorns färg när skript inte kan injiceras på webbplatsen (den finns på
+    blockeringslistan eller stöds inte)
+titleLargeScript:
+  description: Tooltip of the size of a large script. $1 is the size, e.g. 3.5 MB.
+  message: ''
 titleSearchHint:
   description: Hover title for search icon in dashboard.
   message: ''
@@ -1265,50 +1336,63 @@ titleSearchHintV2:
     Hover title for search icon in dashboard. Do not translate content between
     <code>...</code>.
   message: >-
-    * Conditions are space separated
+    * Villkor avgränsas med mellanslag
 
-    * All conditions must match
+    * Alla villkor måste matcha
 
-    * Case-insensitive for conditions that are lowercase unquoted or
-    <code>re:</code> prefixed
+    * Skiftlägesokänsligt för villkor med enbart gemener utan citattecken eller
+    med prefixet <code>re:</code>
 
-    * Case-sensitive for Mixed Case, "quoted text", <code>/re/</code> without
-    "i" flag
+    * Skiftlägeskänsligt för blandade versaler och gemener, "text inom
+    citattecken" samt <code>/re/</code> utan flaggan "i"
 
-    * Search by metadata: <code>"Awesome Script" "Description"</code>
+    * Sök efter metadata: <code>"Awesome Script" "Description"</code>
 
-    * Search by tags: <code>#tag1 #tag2</code>
+    * Sök efter taggar: <code>#tag1 #tag2</code>
 
-    * Search by script name: <code>name:"awesome name"</code>
+    * Sök efter skriptnamn: <code>name:"awesome name"</code>
 
-    * Search by script code: <code>code:"awesome code"</code>
+    * Sök i skriptkod: <code>code:"awesome code"</code>
 
-    * Negative search: <code>!#tag2 !name:"unwanted"</code>
+    * Negativ sökning: <code>!#tag2 !name:"unwanted"</code>
 
-    * Regular expressions: <code>/\w+?/</code>, <code>/\w+?/gi</code>,
+    * Reguljära uttryck: <code>/\w+?/</code>, <code>/\w+?/gi</code>,
     <code>name:/\w+?/</code>, <code>name+re:"\w+? with space"</code>
 titleSyncGitCreateMethod:
   description: >-
     Hover title for the Git file-creation-method select, explaining when to
     change it.
   message: >-
-    If sync fails when creating the file for the first time, try the other
-    method.
+    Om synkroniseringen misslyckas när filen skapas för första gången, prova den
+    andra metoden.
 titleSyncGitPathPrefix:
   description: Hover title for the Git path-prefix input, clarifying what it does.
-  message: Sync into this subfolder of the repo instead of its root. Optional.
+  message: >-
+    Synkronisera till denna undermapp i kodförrådet i stället för till
+    rotmappen. Valfritt.
 titleSyncGitToken:
   description: Hover title for the Git access token input, clarifying required permissions.
-  message: Needs read/write access to the repo's contents (repo must already exist).
+  message: >-
+    Kräver läs- och skrivåtkomst till kodförrådets innehåll (kodförrådet måste
+    redan finnas).
+toggleIncognito:
+  description: Label of incognito mode icon.
+  message: Både normalt läge och privatläge
+toggleIncognitoNot:
+  description: Label of incognito mode icon.
+  message: Endast normalt läge
+toggleIncognitoOnly:
+  description: Label of incognito mode icon.
+  message: Endast privatläge
 toggleInjection:
   description: Label for a keyboard shortcut.
-  message: Toggle userscript injection
+  message: Aktivera/inaktivera injicering av användarskript
 trackEdits:
   description: Button in a script installation dialog.
-  message: Spåra externa redigeringar
+  message: Bevaka externa ändringar
 trackEditsNote:
   description: Text shown in installer when starting to track a local file.
-  message: Håll den här sidan öppen för att spåra dina redigeringar i lokal fil
+  message: Låt den här sidan vara öppen för att bevaka ändringar i den lokala filen
 updateListedCmd:
   description: >-
     Command to update scripts e.g. in the extension popup, number of scripts in
@@ -1319,37 +1403,44 @@ updateScript:
   message: Uppdatera
 updateScriptForced:
   description: Tooltip for the update icon.
-  message: Right-click or long touch to force-update including dependencies
+  message: >-
+    Högerklicka eller tryck och håll ned för att tvinga fram en uppdatering,
+    inklusive beroenden
 updateScriptsAll:
   description: Command/button to update all scripts.
   message: Uppdatera alla skript
 updateScriptsInTab:
   description: Command/button to update scripts that run in current tab.
-  message: Uppdatera nuvarande fliks skript
+  message: Uppdatera skripten på den aktuella fliken
 userScriptsPermissionNote:
   description: Text in the popup or dashboard.
   message: >-
-    Please enable "Allow User Scripts" in details for Violentmonkey in
-    chrome://extensions and reload the tab
+    Aktivera "Tillåt användarskript" i inställningarna för Violentmonkey på
+    chrome://extensions och ladda om fliken
 userScriptsPermissionNoteOld:
   description: Text in the popup or dashboard in older browsers.
-  message: Please enable "Developer Mode" in chrome://extensions and reload the tab
+  message: Aktivera "Utvecklarläge" på chrome://extensions och ladda om fliken
 valueLabelKey:
   description: Label for key of a script value.
   message: Nyckel (sträng)
 valueLabelValue:
   description: Label for value of a script value.
-  message: Värden (serialiserade som JSON)
+  message: Värde (serialiserat som JSON)
 valueLabelValueAll:
   description: Label for input of entire script value storage.
   message: Alla värden (serialiserade som JSON)
 valueLabelValueOr:
   description: $1 is "[x] string"
-  message: Value (serialized as JSON or $1)
+  message: Värde (serialiserat som JSON eller $1)
 valueLabelValueString:
   description: '$1 is the checkbox: "Value (serialized as JSON or [x] string)"'
-  message: $1 string
+  message: $1 sträng
 visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: ''
   touched: false
+vivaldiRuntimeBug:
+  description: NEW_LOCALE_ITEM
+  message: >-
+    Ett fel i webbläsaren hindrade Violentmonkey från att köra skript i fliken.
+    Sätt fliken i viloläge manuellt eller klicka på ”Ladda om fliken” nedan.

@@ -64,6 +64,9 @@ buttonEditClickHint:
   message: >-
     Εναλλακτικά, μπορείτε να κάνετε δεξί κλικ, κλικ κρατώντας το πλήκτρο Ctrl
     πατημένο ή κλικ με τη ροδέλα του ποντικιού στο όνομα του script.
+buttonEditClickHintTouch:
+  description: Tooltip for the Edit button in popup on a touch device.
+  message: ''
 buttonEmptyRecycleBin:
   description: Button to empty the recycle bin.
   message: Άδειασμα κάδου ανακύκλωσης
@@ -99,6 +102,11 @@ buttonNewFromFile:
 buttonOK:
   description: OK button on dialog.
   message: ΟΚ
+buttonOpenExtensionDetails:
+  description: >-
+    Button in the dashboard banner that opens the extension details page in
+    chrome://extensions.
+  message: ''
 buttonRecycleBin:
   description: Button to list scripts in recycle bin.
   message: Κάδος ανακύκλωσης
@@ -123,6 +131,9 @@ buttonResetSettings:
 buttonRestore:
   description: Button to restore a removed script.
   message: Επαναφορά
+buttonRetry:
+  description: Button to try a failed action again.
+  message: ''
 buttonSave:
   description: Button to save modifications of a script.
   message: Αποθήκευση
@@ -225,6 +236,9 @@ descEditorOptionsVM:
     τυχόν διαστήματα στο τέλος του κειμένου, ενώ τέλος η επιλογή
     <code>showTrailingSpace</code> επιτρέπει την προβολή των διαστημάτων στο
     τέλος του κειμένου ως τελείες.
+descFindUrls:
+  description: Description of the script search sources setting.
+  message: ''
 descScriptTemplate:
   description: Description of script template section.
   message: >-
@@ -413,6 +427,9 @@ hintRecycleBin:
 hintUseDownloadURL:
   description: Shown as a place holder for @updateURL when it is not assigned
   message: Χρήση @downloadURL
+hintUserScriptsBanner:
+  description: Title of the dashboard banner shown when the browser blocks userscripts.
+  message: ''
 hintVacuum:
   description: Hint for vacuuming data.
   message: >-
@@ -442,6 +459,9 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: Για προχωρημένους
+labelAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Να επιτρέπεται ο έλεγχος για ενημερώσεις
@@ -562,7 +582,7 @@ labelExportScriptData:
   description: Option to export script data along with scripts.
   message: Εξαγωγή δεδομένων script
 labelExposeStatus:
-  description: Option in advanced settings.
+  description: Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
   message: >-
     Εμφάνιση της εγκατεστημένης έκδοσης σε ιστοσελίδες με καταλόγους userscript:
     $1
@@ -692,6 +712,11 @@ labelMcpPending:
 labelMcpTabs:
   description: Column header of the tab title in the MCP tab list.
   message: ''
+labelMcpUnreachable:
+  description: >-
+    Shown when Violentmonkey stopped retrying to reach the MCP server. $1 is the
+    port number.
+  message: ''
 labelName:
   description: Label of script name.
   message: 'Όνομα:'
@@ -760,6 +785,9 @@ labelSearchScript:
 labelSettings:
   description: Label shown on the top of settings page
   message: Ρυθμίσεις
+labelShowAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelShowOrder:
   description: Label for option in dashboard -> script list
   message: Εμφάνιση της σειράς εκτέλεσης των script
@@ -856,6 +884,11 @@ labelTags:
 labelTheme:
   description: Label for the visual theme option.
   message: 'Θέμα: '
+labelTopLevelAwait:
+  description: >-
+    Label of a script setting in custom meta data editor, $1 is replaced with
+    <await>
+  message: ''
 labelTranslator:
   description: Label of translator.
   message: 'Μεταφραστής: '
@@ -954,6 +987,11 @@ menuFeedback:
 menuFindScripts:
   description: Menu item to find scripts for a site.
   message: Βρείτε script για αυτή την σελίδα
+menuFindScriptsShort:
+  description: >-
+    Short label in popup menu before script search site favicons. Don't forget
+    the space after ":" if the translated language separates words with spaces.
+  message: ''
 menuInjectionFailed:
   description: Injection error.
   message: Δεν ήταν δυνατή η εκτέλεση ορισμένων script
@@ -1215,6 +1253,9 @@ popupSettings:
 popupSettingsHint:
   description: Hint for the config button in the popup
   message: 'Δεξί κλικ: ρυθμίσεις αναδυόμενου παραθύρου'
+popupSettingsHintTouch:
+  description: Hint for the config button in the popup on a touch device
+  message: ''
 readonly:
   description: Text in the editor's header for non-editable scripts.
   message: Μόνο για ανάγνωση
@@ -1286,6 +1327,9 @@ sortOrder:
 stopTracking:
   description: Button in a script installation dialog when actually tracking local file.
   message: Διακοπή παρακολούθησης
+titleAllSites:
+  description: Tooltip of the "All sites" badge.
+  message: ''
 titleBadgeColor:
   description: Tooltip for option to set badge color.
   message: Κανονικό χρώμα σήματος
@@ -1294,6 +1338,9 @@ titleBadgeColorBlocked:
   message: >-
     Χρώμα σήματος όταν δεν εκτελούνται script επειδή η ιστοσελίδα είναι στη
     λίστα blacklist ή επειδή δεν υποστηρίζεται η εκτέλεση script σε αυτήν
+titleLargeScript:
+  description: Tooltip of the size of a large script. $1 is the size, e.g. 3.5 MB.
+  message: ''
 titleSearchHint:
   description: Hover title for search icon in dashboard.
   message: ''
@@ -1333,6 +1380,15 @@ titleSyncGitPathPrefix:
   message: ''
 titleSyncGitToken:
   description: Hover title for the Git access token input, clarifying required permissions.
+  message: ''
+toggleIncognito:
+  description: Label of incognito mode icon.
+  message: ''
+toggleIncognitoNot:
+  description: Label of incognito mode icon.
+  message: ''
+toggleIncognitoOnly:
+  description: Label of incognito mode icon.
   message: ''
 toggleInjection:
   description: Label for a keyboard shortcut.
@@ -1387,3 +1443,6 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: Επισκεφτείτε την ιστοσελίδα
   touched: false
+vivaldiRuntimeBug:
+  description: NEW_LOCALE_ITEM
+  message: ''
