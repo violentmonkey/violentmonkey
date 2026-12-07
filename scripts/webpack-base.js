@@ -138,7 +138,9 @@ const getBaseConfig = (page) => /** @type {import('webpack/types').Configuration
             '/@violentmonkey/shortcut',
             '/@?vue',
           ]),
-          chunks: 'all',
+          chunks: c => ![
+            'background/index', // uses only 7kB of 180k common-ui chunk
+          ].includes(c.name),
           enforce: true,
         },
       },
