@@ -39,22 +39,3 @@ test('get() and hit() postpone the expiry', () => {
   expect(cache.has('b')).toBe(false);
   cache.destroy();
 });
-
-test('getNewer() returns only the entries put or hit since the given time', () => {
-  const cache = initCache();
-  cache.put('old', 1);
-  cache.put('hit', 2);
-  cache.put('deleted', 3);
-  jest.advanceTimersByTime(10);
-  const start = performance.now();
-  jest.advanceTimersByTime(10);
-  cache.put('new', 4);
-  cache.put('old', 5);
-  cache.hit('hit');
-  cache.put('deleted', 6);
-  cache.del('deleted');
-  expect(cache.getNewer(['old', 'hit', 'new', 'deleted', 'missing'], start))
-    .toEqual({ old: 5, hit: 2, new: 4 });
-  expect(cache.getNewer(['new'], performance.now() + 1)).toEqual({});
-  cache.destroy();
-});

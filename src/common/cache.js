@@ -17,6 +17,7 @@ export default function initCache({
   const OVERRUN = 1000; // in ms, to reduce frequency of calling setTimeout
 
   return {
+    _data: cache,
     /**
      * @param enable
      * @return {DOMHighResTimeStamp|number}
