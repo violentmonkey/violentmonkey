@@ -69,7 +69,12 @@ export const cachedStorageApi = storage.api = {
           continue;
         }
         // Skipping the stale `val` of a key that was removed during the read
-        if (dbKeys.get(key) === 0 || keys && !hasOwnProperty(data, key)) {
+        if (dbKeys.get(key) === 0) {
+          continue;
+        }
+        // Remembering a non-existent key to avoid reading it later
+        if (keys && !hasOwnProperty(data, key)) {
+          dbKeys.set(key, 0);
           continue;
         }
         val = data[key];
