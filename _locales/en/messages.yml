@@ -101,7 +101,9 @@ buttonOK:
   description: OK button on dialog.
   message: OK
 buttonOpenExtensionDetails:
-  description: Button in the dashboard banner that opens the extension details page in chrome://extensions.
+  description: >-
+    Button in the dashboard banner that opens the extension details page in
+    chrome://extensions.
   message: Open extension details
 buttonRecycleBin:
   description: Button to list scripts in recycle bin.
@@ -437,6 +439,9 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: Advanced
+labelAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Allow update
@@ -553,8 +558,7 @@ labelExportScriptData:
   description: Option to export script data along with scripts.
   message: Export script data
 labelExposeStatus:
-  description: >-
-    Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
+  description: Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
   message: >-
     Sites allowed to check the version number of your script to show an update
     button: $1
@@ -693,7 +697,9 @@ labelMcpTabs:
   description: Column header of the tab title in the MCP tab list.
   message: Tabs
 labelMcpUnreachable:
-  description: Shown when Violentmonkey stopped retrying to reach the MCP server. $1 is the port number.
+  description: >-
+    Shown when Violentmonkey stopped retrying to reach the MCP server. $1 is the
+    port number.
   message: 'MCP server on port $1: not reachable'
 labelName:
   description: Label of script name.
@@ -763,6 +769,9 @@ labelSearchScript:
 labelSettings:
   description: Label shown on the top of settings page
   message: Settings
+labelShowAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelShowOrder:
   description: Label for option in dashboard -> script list
   message: Show execution order positions
@@ -859,13 +868,15 @@ labelTags:
 labelTheme:
   description: Label for the visual theme option.
   message: 'Theme: '
+labelTopLevelAwait:
+  description: >-
+    Label of a script setting in custom meta data editor, $1 is replaced with
+    <await>
+  message: 'Top-level $1: '
 labelTranslator:
   description: Label of translator.
   message: 'Translator: '
   touched: false
-labelTopLevelAwait:
-  description: Label of a script setting in custom meta data editor, $1 is replaced with <await>
-  message: 'Top-level $1: '
 labelUpdateCustom:
   description: Option to enter a custom five-field cron expression for script update checks
   message: Custom cron expression
@@ -1281,7 +1292,9 @@ stopTracking:
   message: Stop tracking
 titleAllSites:
   description: Tooltip of the "All sites" badge.
-  message: Runs on every website. Limit its sites in the script settings if you do not need it everywhere.
+  message: >-
+    Runs on every website. Limit its sites in the script settings if you do not
+    need it everywhere.
 titleBadgeColor:
   description: Tooltip for option to set badge color.
   message: Normal badge color
@@ -1400,6 +1413,7 @@ visitWebsite:
   message: Visit Website
   touched: false
 vivaldiRuntimeBug:
+  description: NEW_LOCALE_ITEM
   message: >-
     Please discard the tab manually or click "Reload tab" below because the tab
     wasn't injected due to a browser bug.

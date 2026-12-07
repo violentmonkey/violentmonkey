@@ -62,6 +62,9 @@ buttonEdit:
 buttonEditClickHint:
   description: Tooltip for the Edit button in popup.
   message: Poți și să dai clic dreapta, Ctrl+clic, clic cu rotița pe numele scriptului.
+buttonEditClickHintTouch:
+  description: Tooltip for the Edit button in popup on a touch device.
+  message: ''
 buttonEmptyRecycleBin:
   description: Button to empty the recycle bin.
   message: Golește coșul de reciclare acum!
@@ -97,6 +100,11 @@ buttonNewFromFile:
 buttonOK:
   description: OK button on dialog.
   message: OK
+buttonOpenExtensionDetails:
+  description: >-
+    Button in the dashboard banner that opens the extension details page in
+    chrome://extensions.
+  message: ''
 buttonRecycleBin:
   description: Button to list scripts in recycle bin.
   message: Coș de reciclare
@@ -121,6 +129,9 @@ buttonResetSettings:
 buttonRestore:
   description: Button to restore a removed script.
   message: Restaurează
+buttonRetry:
+  description: Button to try a failed action again.
+  message: ''
 buttonSave:
   description: Button to save modifications of a script.
   message: Salvează
@@ -218,6 +229,9 @@ descEditorOptionsVM:
     elimină automat spațiile sfârșiturilor liniilor în fiecare linie atunci când
     salvezi, <code>showTrailingSpace</code> afișează spațiile sfârșiturilor
     liniilor sub formă de puncte.
+descFindUrls:
+  description: Description of the script search sources setting.
+  message: ''
 descScriptTemplate:
   description: Description of script template section.
   message: >-
@@ -400,6 +414,9 @@ hintRecycleBin:
 hintUseDownloadURL:
   description: Shown as a place holder for @updateURL when it is not assigned
   message: Folosește @downloadURL
+hintUserScriptsBanner:
+  description: Title of the dashboard banner shown when the browser blocks userscripts.
+  message: ''
 hintVacuum:
   description: Hint for vacuuming data.
   message: >-
@@ -429,6 +446,9 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: Avansat
+labelAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Permite actualizarea
@@ -547,7 +567,7 @@ labelExportScriptData:
   description: Option to export script data along with scripts.
   message: Exportă datele scripturilor
 labelExposeStatus:
-  description: Option in advanced settings.
+  description: Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
   message: 'Expune versiunea instalată pe site-urile de catalog ale userscripturilor: $1'
 labelFastInject:
   description: (`$1` will be shown as `page`) Option in Advanced settings.
@@ -673,6 +693,11 @@ labelMcpPending:
 labelMcpTabs:
   description: Column header of the tab title in the MCP tab list.
   message: File
+labelMcpUnreachable:
+  description: >-
+    Shown when Violentmonkey stopped retrying to reach the MCP server. $1 is the
+    port number.
+  message: ''
 labelName:
   description: Label of script name.
   message: 'Nume:'
@@ -741,6 +766,9 @@ labelSearchScript:
 labelSettings:
   description: Label shown on the top of settings page
   message: Setări
+labelShowAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelShowOrder:
   description: Label for option in dashboard -> script list
   message: Afișează pozițiile ordinii executării
@@ -837,6 +865,11 @@ labelTags:
 labelTheme:
   description: Label for the visual theme option.
   message: 'Temă:'
+labelTopLevelAwait:
+  description: >-
+    Label of a script setting in custom meta data editor, $1 is replaced with
+    <await>
+  message: ''
 labelTranslator:
   description: Label of translator.
   message: 'Traducător: '
@@ -927,6 +960,11 @@ menuFeedback:
 menuFindScripts:
   description: Menu item to find scripts for a site.
   message: Găsește scripturi pentru acest site
+menuFindScriptsShort:
+  description: >-
+    Short label in popup menu before script search site favicons. Don't forget
+    the space after ":" if the translated language separates words with spaces.
+  message: ''
 menuInjectionFailed:
   description: Injection error.
   message: Nu s-au putut injecta unele scripturi.
@@ -1182,6 +1220,9 @@ popupSettings:
 popupSettingsHint:
   description: Hint for the config button in the popup
   message: 'Clic dreapta: setări pentru popup'
+popupSettingsHintTouch:
+  description: Hint for the config button in the popup on a touch device
+  message: ''
 readonly:
   description: Text in the editor's header for non-editable scripts.
   message: Numai pentru citire
@@ -1247,6 +1288,9 @@ sortOrder:
 stopTracking:
   description: Button in a script installation dialog when actually tracking local file.
   message: Oprește urmărirea
+titleAllSites:
+  description: Tooltip of the "All sites" badge.
+  message: ''
 titleBadgeColor:
   description: Tooltip for option to set badge color.
   message: Culoare normală a insignei
@@ -1255,6 +1299,9 @@ titleBadgeColorBlocked:
   message: >-
     Culoarea insignei atunci când site-ul este neinjectabil (în lista neagră sau
     nesuportat)
+titleLargeScript:
+  description: Tooltip of the size of a large script. $1 is the size, e.g. 3.5 MB.
+  message: ''
 titleSearchHint:
   description: Hover title for search icon in dashboard.
   message: |-
@@ -1294,6 +1341,15 @@ titleSyncGitPathPrefix:
   message: ''
 titleSyncGitToken:
   description: Hover title for the Git access token input, clarifying required permissions.
+  message: ''
+toggleIncognito:
+  description: Label of incognito mode icon.
+  message: ''
+toggleIncognitoNot:
+  description: Label of incognito mode icon.
+  message: ''
+toggleIncognitoOnly:
+  description: Label of incognito mode icon.
   message: ''
 toggleInjection:
   description: Label for a keyboard shortcut.
@@ -1346,3 +1402,6 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: Vizitează site-ul web
   touched: false
+vivaldiRuntimeBug:
+  description: NEW_LOCALE_ITEM
+  message: ''

@@ -62,6 +62,9 @@ buttonEdit:
 buttonEditClickHint:
   description: Tooltip for the Edit button in popup.
   message: 스크립트 이름을 마우스 오른쪽 버튼 클릭, Ctrl 클릭, 휠 클릭할 수도 있습니다.
+buttonEditClickHintTouch:
+  description: Tooltip for the Edit button in popup on a touch device.
+  message: ''
 buttonEmptyRecycleBin:
   description: Button to empty the recycle bin.
   message: 지금 휴지통 비우기!
@@ -97,6 +100,11 @@ buttonNewFromFile:
 buttonOK:
   description: OK button on dialog.
   message: 확인
+buttonOpenExtensionDetails:
+  description: >-
+    Button in the dashboard banner that opens the extension details page in
+    chrome://extensions.
+  message: ''
 buttonRecycleBin:
   description: Button to list scripts in recycle bin.
   message: 휴지통
@@ -121,6 +129,9 @@ buttonResetSettings:
 buttonRestore:
   description: Button to restore a removed script.
   message: 복구
+buttonRetry:
+  description: Button to try a failed action again.
+  message: ''
 buttonSave:
   description: Button to save modifications of a script.
   message: 저장
@@ -205,6 +216,9 @@ descEditorOptionsVM:
     시간(밀리초)을 설정할 수 있고 (<code>0</code> = 비활성화),
     <code>killTrailingSpaceOnSave</code>는 저장할 때 후행 공백을 자동으로 제거하고,
     <code>showTrailingSpace</code>는 후행 공백을 점으로 표시합니다.
+descFindUrls:
+  description: Description of the script search sources setting.
+  message: ''
 descScriptTemplate:
   description: Description of script template section.
   message: >-
@@ -377,6 +391,9 @@ hintRecycleBin:
 hintUseDownloadURL:
   description: Shown as a place holder for @updateURL when it is not assigned
   message: '@downloadURL 사용'
+hintUserScriptsBanner:
+  description: Title of the dashboard banner shown when the browser blocks userscripts.
+  message: ''
 hintVacuum:
   description: Hint for vacuuming data.
   message: 불필요한 중복 데이터를 버리고 캐시에 없는 리소스를 다시 불러오도록 시도합니다.
@@ -402,6 +419,9 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: 고급
+labelAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: 업데이트 허용
@@ -518,8 +538,8 @@ labelExportScriptData:
   description: Option to export script data along with scripts.
   message: 스크립트 데이터 내보내기
 labelExposeStatus:
-  description: Option in advanced settings.
-  message: '유저스크립트 카탈로그 사이트에 설치된 버전 표시: $1'
+  description: Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
+  message: '업데이트 버튼 표시를 위해 스크립트 버전 번호 확인이 허용된 사이트: $1'
 labelFastInject:
   description: (`$1` will be shown as `page`) Option in Advanced settings.
   message: 대체 $1 모드
@@ -646,6 +666,11 @@ labelMcpPending:
 labelMcpTabs:
   description: Column header of the tab title in the MCP tab list.
   message: 탭
+labelMcpUnreachable:
+  description: >-
+    Shown when Violentmonkey stopped retrying to reach the MCP server. $1 is the
+    port number.
+  message: ''
 labelName:
   description: Label of script name.
   message: '이름:'
@@ -714,6 +739,9 @@ labelSearchScript:
 labelSettings:
   description: Label shown on the top of settings page
   message: 설정
+labelShowAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelShowOrder:
   description: Label for option in dashboard -> script list
   message: 실행 순서 표시
@@ -810,6 +838,11 @@ labelTags:
 labelTheme:
   description: Label for the visual theme option.
   message: '테마: '
+labelTopLevelAwait:
+  description: >-
+    Label of a script setting in custom meta data editor, $1 is replaced with
+    <await>
+  message: ''
 labelTranslator:
   description: Label of translator.
   message: '번역자: '
@@ -893,6 +926,11 @@ menuFeedback:
 menuFindScripts:
   description: Menu item to find scripts for a site.
   message: 이 사이트의 스크립트 찾기
+menuFindScriptsShort:
+  description: >-
+    Short label in popup menu before script search site favicons. Don't forget
+    the space after ":" if the translated language separates words with spaces.
+  message: ''
 menuInjectionFailed:
   description: Injection error.
   message: 일부 스크립트를 삽입할 수 없습니다.
@@ -1135,6 +1173,9 @@ popupSettings:
 popupSettingsHint:
   description: Hint for the config button in the popup
   message: '마우스 우클릭: 팝업 설정'
+popupSettingsHintTouch:
+  description: Hint for the config button in the popup on a touch device
+  message: ''
 readonly:
   description: Text in the editor's header for non-editable scripts.
   message: 읽기 전용
@@ -1194,12 +1235,18 @@ sortOrder:
 stopTracking:
   description: Button in a script installation dialog when actually tracking local file.
   message: 추적 중단
+titleAllSites:
+  description: Tooltip of the "All sites" badge.
+  message: ''
 titleBadgeColor:
   description: Tooltip for option to set badge color.
   message: 일반 배지 색상
 titleBadgeColorBlocked:
   description: Tooltip for option to set badge color of non-injectable tabs.
   message: 주입할 수 없는 사이트의 배지 색상(블랙리스트 또는 지원되지 않음)
+titleLargeScript:
+  description: Tooltip of the size of a large script. $1 is the size, e.g. 3.5 MB.
+  message: ''
 titleSearchHint:
   description: Hover title for search icon in dashboard.
   message: |-
@@ -1240,6 +1287,15 @@ titleSyncGitPathPrefix:
 titleSyncGitToken:
   description: Hover title for the Git access token input, clarifying required permissions.
   message: 저장소 콘텐츠에 대한 읽기/쓰기 권한이 필요합니다(저장소가 이미 존재해야 함).
+toggleIncognito:
+  description: Label of incognito mode icon.
+  message: 시크릿 모드 + 일반 모드
+toggleIncognitoNot:
+  description: Label of incognito mode icon.
+  message: 일반 모드 전용
+toggleIncognitoOnly:
+  description: Label of incognito mode icon.
+  message: 시크릿 모드 전용
 toggleInjection:
   description: Label for a keyboard shortcut.
   message: 유저스크립트 인젝션 토글
@@ -1293,3 +1349,6 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: 웹 사이트 방문
   touched: false
+vivaldiRuntimeBug:
+  description: NEW_LOCALE_ITEM
+  message: 브라우저 버그로 인해 탭에 스크립트가 삽입되지 않았으므로 수동으로 탭을 닫거나 아래의 "탭 새로고침"을 클릭하세요.

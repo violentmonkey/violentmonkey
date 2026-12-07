@@ -64,6 +64,9 @@ buttonEditClickHint:
   message: >-
     يمكنك أيضًا النقر بزر الماوس الأيمن، أو Ctrl+نقر، أو نقر عجلة الماوس على اسم
     السكربت.
+buttonEditClickHintTouch:
+  description: Tooltip for the Edit button in popup on a touch device.
+  message: ''
 buttonEmptyRecycleBin:
   description: Button to empty the recycle bin.
   message: أفرغ سلة المحذوفات الآن!
@@ -99,6 +102,11 @@ buttonNewFromFile:
 buttonOK:
   description: OK button on dialog.
   message: موافق
+buttonOpenExtensionDetails:
+  description: >-
+    Button in the dashboard banner that opens the extension details page in
+    chrome://extensions.
+  message: ''
 buttonRecycleBin:
   description: Button to list scripts in recycle bin.
   message: سلة المحذوفات
@@ -123,6 +131,9 @@ buttonResetSettings:
 buttonRestore:
   description: Button to restore a removed script.
   message: استعادة
+buttonRetry:
+  description: Button to try a failed action again.
+  message: ''
 buttonSave:
   description: Button to save modifications of a script.
   message: حفظ
@@ -216,6 +227,9 @@ descEditorOptionsVM:
     <code>killTrailingSpaceOnSave</code> يزيل تلقائيًا المسافات الزائدة في نهاية
     كل سطر عند الحفظ، و<code>showTrailingSpace</code> يعرض المسافات الزائدة
     كنقاط.
+descFindUrls:
+  description: Description of the script search sources setting.
+  message: ''
 descScriptTemplate:
   description: Description of script template section.
   message: >-
@@ -402,6 +416,9 @@ hintRecycleBin:
 hintUseDownloadURL:
   description: Shown as a place holder for @updateURL when it is not assigned
   message: استخدم @downloadURL
+hintUserScriptsBanner:
+  description: Title of the dashboard banner shown when the browser blocks userscripts.
+  message: ''
 hintVacuum:
   description: Hint for vacuuming data.
   message: تجاهل الزوائد ومحاولة إعادة تحميل الموارد المفقودة من الذاكرة المؤقتة.
@@ -427,6 +444,9 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: متقدم
+labelAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: السماح بالتحديث
@@ -543,8 +563,8 @@ labelExportScriptData:
   description: Option to export script data along with scripts.
   message: تصدير بيانات السكربت
 labelExposeStatus:
-  description: Option in advanced settings.
-  message: 'إظهار الإصدار المثبت على مواقع كتالوج سكربتات المستخدم: $1'
+  description: Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
+  message: 'المواقع المسموح لها بالتحقق من رقم إصدار سكربتك لعرض زر التحديث: $1'
 labelFastInject:
   description: (`$1` will be shown as `page`) Option in Advanced settings.
   message: الوضع $1البديل
@@ -680,6 +700,11 @@ labelMcpPending:
 labelMcpTabs:
   description: Column header of the tab title in the MCP tab list.
   message: علامات التبويب
+labelMcpUnreachable:
+  description: >-
+    Shown when Violentmonkey stopped retrying to reach the MCP server. $1 is the
+    port number.
+  message: ''
 labelName:
   description: Label of script name.
   message: 'الاسم:'
@@ -748,6 +773,9 @@ labelSearchScript:
 labelSettings:
   description: Label shown on the top of settings page
   message: الإعدادات
+labelShowAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelShowOrder:
   description: Label for option in dashboard -> script list
   message: عرض مواضع ترتيب التنفيذ
@@ -844,6 +872,11 @@ labelTags:
 labelTheme:
   description: Label for the visual theme option.
   message: 'السمة: '
+labelTopLevelAwait:
+  description: >-
+    Label of a script setting in custom meta data editor, $1 is replaced with
+    <await>
+  message: 'المستوى الأعلى $1:'
 labelTranslator:
   description: Label of translator.
   message: ''
@@ -933,6 +966,11 @@ menuFeedback:
 menuFindScripts:
   description: Menu item to find scripts for a site.
   message: البحث عن سكربتات لهذا الموقع
+menuFindScriptsShort:
+  description: >-
+    Short label in popup menu before script search site favicons. Don't forget
+    the space after ":" if the translated language separates words with spaces.
+  message: ''
 menuInjectionFailed:
   description: Injection error.
   message: تعذّر حقن بعض السكربتات.
@@ -1187,6 +1225,9 @@ popupSettings:
 popupSettingsHint:
   description: Hint for the config button in the popup
   message: 'النقر بزر الماوس الأيمن: إعدادات النافذة المنبثقة'
+popupSettingsHintTouch:
+  description: Hint for the config button in the popup on a touch device
+  message: ''
 readonly:
   description: Text in the editor's header for non-editable scripts.
   message: للقراءة فقط
@@ -1252,12 +1293,18 @@ sortOrder:
 stopTracking:
   description: Button in a script installation dialog when actually tracking local file.
   message: إيقاف التتبع
+titleAllSites:
+  description: Tooltip of the "All sites" badge.
+  message: ''
 titleBadgeColor:
   description: Tooltip for option to set badge color.
   message: لون الشارة العادي
 titleBadgeColorBlocked:
   description: Tooltip for option to set badge color of non-injectable tabs.
   message: لون الشارة عندما يكون الموقع غير قابل للحقن (في قائمة الحظر أو غير مدعوم)
+titleLargeScript:
+  description: Tooltip of the size of a large script. $1 is the size, e.g. 3.5 MB.
+  message: ''
 titleSearchHint:
   description: Hover title for search icon in dashboard.
   message: ''
@@ -1291,6 +1338,15 @@ titleSyncGitToken:
   message: >-
     يحتاج إلى صلاحية قراءة/كتابة لمحتويات المستودع (يجب أن يكون المستودع موجودًا
     بالفعل).
+toggleIncognito:
+  description: Label of incognito mode icon.
+  message: الوضع المتخفي + الوضع العادي
+toggleIncognitoNot:
+  description: Label of incognito mode icon.
+  message: الوضع العادي فقط
+toggleIncognitoOnly:
+  description: Label of incognito mode icon.
+  message: وضع التخفي فقط
 toggleInjection:
   description: Label for a keyboard shortcut.
   message: تبديل حقن سكربتات المستخدم
@@ -1344,3 +1400,8 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: ''
   touched: false
+vivaldiRuntimeBug:
+  description: NEW_LOCALE_ITEM
+  message: >-
+    يرجى إغلاق علامة التبويب يدويًا أو النقر على "إعادة تحميل علامة التبويب"
+    أدناه لأن علامة التبويب لم يتم حقنها بسبب خلل في المتصفح.
