@@ -4,6 +4,7 @@ import { DEFAULT_UPDATE_CRON } from './cron';
 export const kAutocompleteOnTyping = 'autocompleteOnTyping';
 export const kEditAsString = 'editAsString';
 export const kFiltersPopup = 'filtersPopup';
+export const kFindUrls = 'findUrls';
 export const kGmCookieHttpOnly = 'gmCookieHttpOnly';
 export const kGmDownloadViaApi = 'gmDownloadViaApi';
 export const kKillTrailingSpaceOnSave = 'killTrailingSpaceOnSave';
@@ -93,6 +94,10 @@ export default {
     /** @type {'' | 'hide' | 'group' | boolean} '' = show, boolean = old VM backup */
     hideDisabled: '',
   },
+  [kFindUrls]: [
+    'https://greasyfork.org/scripts/by-site/%s',
+    'https://openuserjs.org/?q=%s',
+  ].join('\n'),
   editor: defaultsEditor,
   editorTheme: '',
   editorThemeName: null,

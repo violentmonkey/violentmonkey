@@ -101,7 +101,9 @@ buttonOK:
   description: OK button on dialog.
   message: OK
 buttonOpenExtensionDetails:
-  description: Button in the dashboard banner that opens the extension details page in chrome://extensions.
+  description: >-
+    Button in the dashboard banner that opens the extension details page in
+    chrome://extensions.
   message: Open extension details
 buttonRecycleBin:
   description: Button to list scripts in recycle bin.
@@ -223,6 +225,11 @@ descEditorOptionsVM:
     disable), <code>killTrailingSpaceOnSave</code> automatically removes
     trailing spaces in each line when saving, <code>showTrailingSpace</code>
     shows the trailing spaces as dots.
+descFindUrls:
+  description: Description of the script search sources setting.
+  message: >-
+    One URL template per line. <%s> is replaced with the site name like
+    <youtube.com>.
 descScriptTemplate:
   description: Description of script template section.
   message: >-
@@ -432,6 +439,9 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: Advanced
+labelAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Allow update
@@ -548,8 +558,7 @@ labelExportScriptData:
   description: Option to export script data along with scripts.
   message: Export script data
 labelExposeStatus:
-  description: >-
-    Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
+  description: Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
   message: >-
     Sites allowed to check the version number of your script to show an update
     button: $1
@@ -688,7 +697,9 @@ labelMcpTabs:
   description: Column header of the tab title in the MCP tab list.
   message: Tabs
 labelMcpUnreachable:
-  description: Shown when Violentmonkey stopped retrying to reach the MCP server. $1 is the port number.
+  description: >-
+    Shown when Violentmonkey stopped retrying to reach the MCP server. $1 is the
+    port number.
   message: 'MCP server on port $1: not reachable'
 labelName:
   description: Label of script name.
@@ -799,15 +810,12 @@ labelSyncGitCreateMethod:
     Label for the Git file-creation-method select, matching the createMethod
     option key.
   message: 'File creation method: '
-labelSyncGitOwner:
-  description: Label for the Git repository owner input.
-  message: 'Owner: '
 labelSyncGitPathPrefix:
   description: Label for the Git path-prefix input (folder within the repo).
   message: 'Path Prefix: '
-labelSyncGitRepo:
-  description: Label for the Git repository name input.
-  message: 'Repository: '
+labelSyncGitRepoUrl:
+  description: Label for the Git repository URL input.
+  message: 'Repository URL: '
 labelSyncGitToken:
   description: Label for the Git access token input.
   message: 'Access Token: '
@@ -857,13 +865,15 @@ labelTags:
 labelTheme:
   description: Label for the visual theme option.
   message: 'Theme: '
+labelTopLevelAwait:
+  description: >-
+    Label of a script setting in custom meta data editor, $1 is replaced with
+    <await>
+  message: 'Top-level $1: '
 labelTranslator:
   description: Label of translator.
   message: 'Translator: '
   touched: false
-labelTopLevelAwait:
-  description: Label of a script setting in custom meta data editor, $1 is replaced with <await>
-  message: 'Top-level $1: '
 labelUpdateCustom:
   description: Option to enter a custom five-field cron expression for script update checks
   message: Custom cron expression
@@ -948,6 +958,11 @@ menuFeedback:
 menuFindScripts:
   description: Menu item to find scripts for a site.
   message: Find scripts for this site
+menuFindScriptsShort:
+  description: >-
+    Short label in popup menu before script search site favicons. Don't forget
+    the space after ":" if the translated language separates words with spaces.
+  message: 'Find scripts: '
 menuInjectionFailed:
   description: Injection error.
   message: Could not inject some scripts.
@@ -1273,8 +1288,10 @@ stopTracking:
   description: Button in a script installation dialog when actually tracking local file.
   message: Stop tracking
 titleAllSites:
-  description: Tooltip of the built-in #all-sites tag.
-  message: Runs on every website. Limit its sites in the script settings if you do not need it everywhere.
+  description: Tooltip of the "All sites" badge.
+  message: >-
+    Runs on every website. Limit its sites in the script settings if you do not
+    need it everywhere.
 titleBadgeColor:
   description: Tooltip for option to set badge color.
   message: Normal badge color
@@ -1317,6 +1334,11 @@ titleSearchHintV2:
 
     * Regular expressions: <code>/\w+?/</code>, <code>/\w+?/gi</code>,
     <code>name:/\w+?/</code>, <code>name+re:"\w+? with space"</code>
+titleSyncGitApiBase:
+  description: Hover title for the Git API base URL input.
+  message: >-
+    API base URL of this server. It must be on the repository's host or a
+    subdomain of it.
 titleSyncGitCreateMethod:
   description: >-
     Hover title for the Git file-creation-method select, explaining when to
@@ -1393,6 +1415,7 @@ visitWebsite:
   message: Visit Website
   touched: false
 vivaldiRuntimeBug:
+  description: NEW_LOCALE_ITEM
   message: >-
     Please discard the tab manually or click "Reload tab" below because the tab
     wasn't injected due to a browser bug.

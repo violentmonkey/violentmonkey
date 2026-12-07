@@ -8,6 +8,7 @@
 
 export const PROTO = 'prototype';
 export const CALLBACK_ID = '__CBID';
+export const HANDSHAKE_ACK = '*';
 
 export const throwIfProtoPresent = __.DEBUG && (obj => {
   if (!obj || obj.__proto__) { // eslint-disable-line no-proto

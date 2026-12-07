@@ -1,6 +1,6 @@
 import { isEmpty } from '../util';
 import * as bridge from './bridge';
-import { reportLog } from './logs';
+import { logCapture, reportLog } from './logs';
 import { makeMcpApi } from './mcp';
 import { onTabCreate } from './tabs';
 import { onRequestCreate, onRequestInitError } from './requests';
@@ -167,7 +167,7 @@ export const GM_API_CTX = {
    */
   GM_log(...args) {
     safeApply(logging.log, logging, args);
-    reportLog(this, args);
+    if (logCapture) reportLog(this, args);
   },
 };
 

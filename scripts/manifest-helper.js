@@ -30,12 +30,16 @@ function readManifest() {
       'alarms',
       'declarativeNetRequestWithHostAccess',
       !isProd && 'declarativeNetRequestFeedback',
+      'favicon',
       'identity',
       'offscreen',
       'userScripts',
       'webNavigation',
     ].filter(Boolean)),
   });
+  else {
+    data.permissions.push('chrome://favicon/');
+  }
   return data;
 }
 

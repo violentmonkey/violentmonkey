@@ -62,6 +62,9 @@ buttonEdit:
 buttonEditClickHint:
   description: Tooltip for the Edit button in popup.
   message: 您也可以在腳本名稱上按右鍵、Ctrl + 按一下或按滑鼠中鍵
+buttonEditClickHintTouch:
+  description: Tooltip for the Edit button in popup on a touch device.
+  message: ''
 buttonEmptyRecycleBin:
   description: Button to empty the recycle bin.
   message: 立即清空資源回收桶！
@@ -97,6 +100,11 @@ buttonNewFromFile:
 buttonOK:
   description: OK button on dialog.
   message: 確定
+buttonOpenExtensionDetails:
+  description: >-
+    Button in the dashboard banner that opens the extension details page in
+    chrome://extensions.
+  message: ''
 buttonRecycleBin:
   description: Button to list scripts in recycle bin.
   message: 資源回收桶
@@ -121,6 +129,9 @@ buttonResetSettings:
 buttonRestore:
   description: Button to restore a removed script.
   message: 還原
+buttonRetry:
+  description: Button to try a failed action again.
+  message: ''
 buttonSave:
   description: Button to save modifications of a script.
   message: 儲存
@@ -204,6 +215,9 @@ descEditorOptionsVM:
     非標準選項：<code>autocompleteOnTyping</code> 是打字後顯示自動完成提示的延遲時間（毫秒，<code>0</code>
     表示停用），<code>killTrailingSpaceOnSave</code> 會
     在儲存時自動移除每一行的尾隨空白，<code>showTrailingSpace</code> 則會以點狀的方式顯示行尾空白。
+descFindUrls:
+  description: Description of the script search sources setting.
+  message: ''
 descScriptTemplate:
   description: Description of script template section.
   message: >-
@@ -376,6 +390,9 @@ hintRecycleBin:
 hintUseDownloadURL:
   description: Shown as a place holder for @updateURL when it is not assigned
   message: 使用 @downloadURL
+hintUserScriptsBanner:
+  description: Title of the dashboard banner shown when the browser blocks userscripts.
+  message: ''
 hintVacuum:
   description: Hint for vacuuming data.
   message: 捨棄冗餘資料，並嘗試重新載入快取中遺失的資源。
@@ -401,6 +418,9 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: 進階
+labelAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: 允許更新
@@ -517,7 +537,7 @@ labelExportScriptData:
   description: Option to export script data along with scripts.
   message: 匯出腳本資料
 labelExposeStatus:
-  description: Option in advanced settings.
+  description: Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
   message: 在使用者腳本目錄網站上顯示已安裝版本：$1
 labelFastInject:
   description: (`$1` will be shown as `page`) Option in Advanced settings.
@@ -643,6 +663,11 @@ labelMcpPending:
 labelMcpTabs:
   description: Column header of the tab title in the MCP tab list.
   message: ''
+labelMcpUnreachable:
+  description: >-
+    Shown when Violentmonkey stopped retrying to reach the MCP server. $1 is the
+    port number.
+  message: ''
 labelName:
   description: Label of script name.
   message: 名稱：
@@ -711,6 +736,9 @@ labelSearchScript:
 labelSettings:
   description: Label shown on the top of settings page
   message: 設定
+labelShowAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelShowOrder:
   description: Label for option in dashboard -> script list
   message: 顯示執行順序
@@ -807,6 +835,11 @@ labelTags:
 labelTheme:
   description: Label for the visual theme option.
   message: 佈景主題：
+labelTopLevelAwait:
+  description: >-
+    Label of a script setting in custom meta data editor, $1 is replaced with
+    <await>
+  message: ''
 labelTranslator:
   description: Label of translator.
   message: 翻譯者：
@@ -891,6 +924,11 @@ menuFeedback:
 menuFindScripts:
   description: Menu item to find scripts for a site.
   message: 尋找適用於此網站的腳本
+menuFindScriptsShort:
+  description: >-
+    Short label in popup menu before script search site favicons. Don't forget
+    the space after ":" if the translated language separates words with spaces.
+  message: ''
 menuInjectionFailed:
   description: Injection error.
   message: 無法插入部分腳本。
@@ -1136,6 +1174,9 @@ popupSettings:
 popupSettingsHint:
   description: Hint for the config button in the popup
   message: 右鍵點選：彈出式選單設定
+popupSettingsHintTouch:
+  description: Hint for the config button in the popup on a touch device
+  message: ''
 readonly:
   description: Text in the editor's header for non-editable scripts.
   message: 唯讀
@@ -1197,12 +1238,18 @@ sortOrder:
 stopTracking:
   description: Button in a script installation dialog when actually tracking local file.
   message: 停止追蹤
+titleAllSites:
+  description: Tooltip of the "All sites" badge.
+  message: ''
 titleBadgeColor:
   description: Tooltip for option to set badge color.
   message: 一般徽章顏色
 titleBadgeColorBlocked:
   description: Tooltip for option to set badge color of non-injectable tabs.
   message: 頁面無法插入腳本（已列入黑名單或不支援）時的徽章顏色
+titleLargeScript:
+  description: Tooltip of the size of a large script. $1 is the size, e.g. 3.5 MB.
+  message: ''
 titleSearchHint:
   description: Hover title for search icon in dashboard.
   message: |-
@@ -1242,6 +1289,15 @@ titleSyncGitPathPrefix:
   message: ''
 titleSyncGitToken:
   description: Hover title for the Git access token input, clarifying required permissions.
+  message: ''
+toggleIncognito:
+  description: Label of incognito mode icon.
+  message: ''
+toggleIncognitoNot:
+  description: Label of incognito mode icon.
+  message: ''
+toggleIncognitoOnly:
+  description: Label of incognito mode icon.
   message: ''
 toggleInjection:
   description: Label for a keyboard shortcut.
@@ -1294,3 +1350,6 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: 瀏覽網站
   touched: false
+vivaldiRuntimeBug:
+  description: NEW_LOCALE_ITEM
+  message: ''

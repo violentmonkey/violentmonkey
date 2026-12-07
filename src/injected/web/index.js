@@ -2,7 +2,7 @@ import * as bridge from './bridge';
 import { GM_API_CTX } from './gm-api';
 import { makeGmApiWrapper } from './gm-api-wrapper';
 import './gm-values';
-import { reportLog, setLogCapture } from './logs';
+import { logCapture, reportLog, setLogCapture } from './logs';
 import './notifications';
 import './requests';
 import './tabs';
@@ -18,9 +18,10 @@ const grantlessUsage = createNullObj();
 /** Exported via banner added in webpack */// eslint-disable-next-line no-undef
 VMInitInjection = (invokeHost, console) => {
   if (PAGE_MODE_HANDSHAKE) {
-    window::on(PAGE_MODE_HANDSHAKE + '*', e => {
+    window::on(PAGE_MODE_HANDSHAKE + HANDSHAKE_ACK, e => {
       e = e::getDetail();
       bridge.setPost(bindEvents(e[0], e[1], bridge.onHandle));
+      window::fire(new SafeCustomEvent(PAGE_MODE_HANDSHAKE));
     }, { __proto__: null, once: true, capture: true });
     window::fire(new SafeCustomEvent(PAGE_MODE_HANDSHAKE));
     bridge.setMode(PAGE);
@@ -38,7 +39,7 @@ VMInitInjection = (invokeHost, console) => {
       /** @this {GMContext} */
       GM_API_CTX.GM_log = function (...args) {
         bridge.post('Log', ['log', safeConcat([`[${this.displayName}]`], args)]);
-        reportLog(this, args);
+        if (logCapture) reportLog(this, args);
       };
     }
   } else {
@@ -91,11 +92,11 @@ bridge.addHandlers({
    * @param {VMInjection.Script[]} items
    * @param {boolean} logCapture - decided by the host at injection time
    */
-  ScriptData({ info, items, logCapture }) {
+  ScriptData({ info, items, logCapture: lc }) {
     if (info) {
       assign(bridge.info, info);
     }
-    setLogCapture(logCapture);
+    setLogCapture(lc);
     const toRunNow = [];
     for (const script of items) {
       const { id, key } = script;

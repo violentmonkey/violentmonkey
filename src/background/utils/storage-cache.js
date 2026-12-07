@@ -49,7 +49,7 @@ export const cachedStorageApi = storage.api = {
 
   async get(keys) {
     const res = {};
-    cache.batch(true);
+    const start = cache.batch(true);
     keys = keys?.filter(key => {
       const cached = cache.get(key);
       const ok = cached !== undefined;
@@ -59,7 +59,25 @@ export const cachedStorageApi = storage.api = {
     if (!keys || keys.length) {
       let lifetime, id;
       if (!keys) lifetime = TTL_SKIM; // DANGER! Must be `undefined` otherwise.
-      (await api.get(keys))::forEachEntry(([key, val]) => {
+      const data = await api.get(keys);
+      for (const key of keys || Object.keys(data)) {
+        // Using the newer data cached by set() and onChanged while we were reading.
+        // This also includes the keys that are not on the disk yet.
+        let val = cache._data.get(key);
+        if (val && val.time >= start) {
+          res[key] = deepCopy(val.value);
+          continue;
+        }
+        // Skipping the stale `val` of a key that was removed during the read
+        if (dbKeys.get(key) === 0) {
+          continue;
+        }
+        // Remembering a non-existent key to avoid reading it later
+        if (keys && !hasOwnProperty(data, key)) {
+          dbKeys.set(key, 0);
+          continue;
+        }
+        val = data[key];
         res[key] = val;
         dbKeys.set(key, 1);
         cache.put(key, deepCopy(val), lifetime);
@@ -68,8 +86,7 @@ export const cachedStorageApi = storage.api = {
         } else if (key.startsWith(S_MOD_PRE) && (id = +key.slice(S_MOD_PRE.length))) {
           scriptSiteVisited[id] = val;
         }
-      });
-      keys?.forEach(key => !hasOwnProperty(res, key) && dbKeys.set(key, 0));
+      }
     }
     cache.batch(false);
     return res;

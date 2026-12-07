@@ -166,11 +166,11 @@ async function doImportBackup(fileBlob) {
         props: {
           lastModified: more.lastModified
             || more.props?.lastModified // Import data from Tampermonkey
-            || (decodedTime = +zipTimeToDate(time) || now),
+            || (decodedTime = time || now),
           lastUpdated: more.lastUpdated
             || more.props?.lastUpdated // Import data from Tampermonkey
             || decodedTime
-            || +zipTimeToDate(time)
+            || time
             || now,
         },
       },
@@ -238,16 +238,6 @@ async function doImportBackup(fileBlob) {
   }
   function toStringArray(data) {
     return ensureArray(data).filter(item => typeof item === 'string');
-  }
-  function zipTimeToDate(time) {
-    return new Date(
-      /*Y*/((time >> 25) & 0x7f) + 1980,
-      /*M*/(time >> 21) & 0x0f - 1,
-      /*D*/(time >> 16) & 0x1f,
-      /*h*/(time >> 11) & 0x1f,
-      /*m*/(time >> 5) & 0x3f,
-      /*s*/(time & 0x1f) * 2,
-    );
   }
 }
 

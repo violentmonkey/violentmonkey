@@ -17,7 +17,7 @@ import { getSortCollator } from './util';
 
 /** @type {{ [key:string]: SortMode }} */
 let items;
-const popup = location.pathname.startsWith('/popup');
+export const popup = location.pathname.startsWith('/popup');
 
 export const getSortModes = (icons) => {
   const collator = getSortCollator();

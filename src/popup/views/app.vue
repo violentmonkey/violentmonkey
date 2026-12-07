@@ -23,8 +23,7 @@
       </span>
       <span
         class="menu-area"
-        :data-message="i18n('menuDashboard') + '\n' +
-          (isTouch ? i18n('popupSettingsHintTouch') : i18n('popupSettingsHint'))"
+        :data-message="i18n('menuDashboard') + '\n' + SETTINGS_HINT"
         :tabIndex
         @contextmenu.prevent="showSettings = !showSettings"
         @auxclick="$event.button !== 2 && onManage($event)"
@@ -46,15 +45,29 @@
         <icon name="more" />
       </span>
     </div>
-    <div class="menu" v-if="store.injectable" v-show="store.domain">
-      <div class="menu-item menu-area menu-find">
-        <template v-for="(url, text, i) in findUrls" :key="url">
-          <a target="_blank" :class="{ ellipsis: !i, 'mr-1': !i, 'ml-1': i }"
-             :href="url" :data-message="url.split('://')[1]" :tabIndex>
-            <icon name="search" v-if="!i"/>{{text}}
-          </a>
-          <template v-if="!i">/</template>
-        </template>
+    <div v-if="showSettings" class="mb-1c menu settings">
+      <settings-popup/>
+      <button v-text="i18n('buttonClose')" @click="showSettings = false"/>
+    </div>
+    <div v-if="store.injectable && findUrls"
+         class="menu menu-find flex flex-col"
+         :class="{ expand: findMenuExpanded }">
+      <div class="menu-area menu-item" :tabIndex
+           :data-message="(findUrls[1] ? '' : findUrls[0].text.join('') + '\n') + SETTINGS_HINT"
+           @contextmenu.prevent="showSettings = !showSettings"
+           @click="findUrls[1] ? findMenuExpanded = !findMenuExpanded : onOpenUrl(null, findUrls[0].url)">
+        <icon name="search"/>{{i18n('menuFindScripts') + (findUrls[1] ? '...' : '')}}
+      </div>
+      <div class="submenu" v-if="findUrls[1]">
+        <a v-for="{ url, icon, text: [host, tail] } in findUrls" :key="url"
+           class="menu-area menu-item"
+           target="_blank"
+           :href="url"
+           :tabIndex>
+          <img :src="icon">
+          <span v-text="host"/>
+          <span v-text="tail" class="dim"/>
+        </a>
       </div>
     </div>
     <div class="failure-reason" v-if="store.failureText">
@@ -63,29 +76,25 @@
       <span v-else v-text="store.failureText"/>
       <code v-text="store.blacklisted" v-if="store.blacklisted" class="ellipsis inline-block"/>
     </div>
-    <div v-if="showSettings" class="mb-1c menu settings">
-      <settings-popup/>
-      <button v-text="i18n('buttonClose')" @click="showSettings = false"/>
-    </div>
     <div
-      v-for="scope in injectionScopes"
+      v-for="{ name, list, title, totals } in injectionScopes"
       class="menu menu-scripts flex flex-col"
       :class="{
-        expand: activeMenu === scope.name,
+        expand: activeMenu === name,
         'block-scroll': extras,
       }"
-      :data-type="scope.name"
-      :key="scope.name">
+      :data-type="name"
+      :key="name">
       <div
         class="menu-item menu-area menu-group"
         :tabIndex
-        @click="toggleMenu(scope.name)">
+        @click="toggleMenu(name)">
         <icon name="arrow" class="icon-collapse"></icon>
-        <div class="flex-auto" v-text="scope.title" :data-totals="scope.totals" />
+        <div class="flex-auto" v-text="title" :data-totals="totals" />
       </div>
       <div class="submenu">
         <div
-          v-for="item in scope.list"
+          v-for="item in list"
           :key="item.id"
           :class="{
             disabled: !item.config.enabled,
@@ -229,7 +238,7 @@ import browser from '@/common/browser';
 import { kSortExec, kDiscard, VM_DOCS_INJECT_INTO, VM_DOCS_MATCHING } from '@/common/consts';
 import options from '@/common/options';
 import optionsDefaults, {
-  kFiltersPopup, kPopupWidth, kUpdateEnabledScriptsOnly,
+  kFiltersPopup, kFindUrls, kPopupWidth, kUpdateEnabledScriptsOnly,
 } from '@/common/options-defaults';
 import {
   getScriptHome, getScriptRunAt, getScriptSupportUrl, getScriptUpdateUrl, i18n, makePause,
@@ -243,7 +252,7 @@ import SettingsPopup from '@/common/ui/settings-popup.vue';
 import { getSortModes } from '@/common/ui/script-sort-modes.vue';
 import VmVersion from '@/common/ui/vm-version.vue';
 import { handleTabNavigation, isInput, kbdTypable, keyboardService } from '@/common/keyboard';
-import { store } from '../utils';
+import { parseFindUrls, store } from '../utils';
 
 let mousedownElement;
 const HOME = extensionManifest.homepage_url.split('/')[2];
@@ -252,6 +261,7 @@ const INJECT_LEARN = IS_FIREFOX
   ? i18n('labelFirefoxPatchCspPopup', ['<content>', i18n('labelFirefoxPatchCsp')])
   : '@inject-into content\n' + i18n('learnInjectionMode');
 const SCRIPT_CLS = '.script';
+const SETTINGS_HINT = isTouch ? i18n('popupSettingsHintTouch') : i18n('popupSettingsHint');
 const RUN_AT_ORDER = ['start', 'body', 'end', 'idle'];
 const kNoCmdNames = 'noCmdNames';
 const needsReload = reactive({});
@@ -261,10 +271,12 @@ const $topExtras = ref();
 const optionsData = reactive(objectPick(optionsDefaults, [
   IS_APPLIED,
   kFiltersPopup,
+  kFindUrls,
   kPopupWidth,
   kUpdateEnabledScriptsOnly,
 ]));
 const sortModes = getSortModes();
+const findMenuExpanded = ref();
 const activeMenu = ref(SCRIPTS);
 const showSettings = ref();
 const extras = ref();
@@ -275,7 +287,7 @@ const topExtras = ref();
 
 const activeLinks = computed(makeActiveLinks);
 const injectionScopes = computed(/**@type{()=>InjectionScope[]}*/makeInjectionScopes);
-const findUrls = computed(makeFindUrls);
+const findUrls = computed(() => parseFindUrls(optionsData[kFindUrls], store.domain));
 const reloadHint = computed(makeReloadHint);
 const tabIndex = computed(() => extras.value ? -1 : 0);
 
@@ -389,13 +401,6 @@ function makeInjectionScopes() {
   scopes.length = numScopes;
   return scopes;
 }
-function makeFindUrls() {
-  const query = encodeURIComponent(store.domain);
-  return {
-    [`${i18n('menuFindScripts')} (GF)`]: `https://greasyfork.org/scripts/by-site/${query}`,
-    OUJS: `https://openuserjs.org/?q=${query}`,
-  };
-}
 function makeReloadHint() {
   return (
       store.failure === kDiscard ||
@@ -446,11 +451,10 @@ function onManage(evt) {
     evt === 1 || evt.button === 1 || evt.ctrlKey ? TAB_SETTINGS : '')
   .then(close);
 }
-function onOpenUrl(e) {
-  const el = e.target.closest('a[href][target=_blank]');
-  if (!el) return;
-  e.preventDefault();
-  sendCmdDirectly('TabOpen', { url: el.href }).then(close);
+function onOpenUrl(e, url = e.target.closest('a[href][target=_blank]')?.href) {
+  if (!url) return;
+  e?.preventDefault();
+  sendCmdDirectly('TabOpen', { url }).then(close);
 }
 function onEditScript(item) {
   sendCmdDirectly('OpenEditor', item.props.id).then(close);
@@ -587,9 +591,9 @@ function delegateMouseLeave({ target }) {
 }
 function getEllipsizedMessage(el) {
   el = el.querySelector('[data-message]') || el;
-  return el
-    && (!el.textContent || el.scrollWidth > el.clientWidth)
-    && el.dataset.message;
+  const msg = el.dataset.message;
+  const text = el.textContent;
+  return (!text || text !== msg || el.scrollWidth > el.clientWidth) && msg;
 }
 function updateMessage({ target: el = getActiveElement() } = {}) {
   message.value = el && getEllipsizedMessage(el) || '';

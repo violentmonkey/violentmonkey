@@ -62,6 +62,9 @@ buttonEdit:
 buttonEditClickHint:
   description: Tooltip for the Edit button in popup.
   message: Вы также можете щёлкнуть ПКМ, Ctrl+ЛКМ или СКМ по имени скрипта.
+buttonEditClickHintTouch:
+  description: Tooltip for the Edit button in popup on a touch device.
+  message: Вы также можете долго нажимать на название скрипта.
 buttonEmptyRecycleBin:
   description: Button to empty the recycle bin.
   message: Очистить корзину!
@@ -97,6 +100,11 @@ buttonNewFromFile:
 buttonOK:
   description: OK button on dialog.
   message: ОК
+buttonOpenExtensionDetails:
+  description: >-
+    Button in the dashboard banner that opens the extension details page in
+    chrome://extensions.
+  message: Открыть сведения о расширении
 buttonRecycleBin:
   description: Button to list scripts in recycle bin.
   message: Корзина
@@ -121,6 +129,9 @@ buttonResetSettings:
 buttonRestore:
   description: Button to restore a removed script.
   message: Восстановить
+buttonRetry:
+  description: Button to try a failed action again.
+  message: Повторить
 buttonSave:
   description: Button to save modifications of a script.
   message: Сохранить
@@ -214,6 +225,9 @@ descEditorOptionsVM:
     (<code>0</code> = отключить), <code>killTrailingSpaceOnSave</code>
     автоматически удаляет пробелы в каждой строке при сохранении,
     <code>showTrailingSpace</code> показывает пробелы в виде точек.
+descFindUrls:
+  description: Description of the script search sources setting.
+  message: ''
 descScriptTemplate:
   description: Description of script template section.
   message: >-
@@ -403,6 +417,9 @@ hintRecycleBin:
 hintUseDownloadURL:
   description: Shown as a place holder for @updateURL when it is not assigned
   message: Использовать @downloadURL
+hintUserScriptsBanner:
+  description: Title of the dashboard banner shown when the browser blocks userscripts.
+  message: Ваши пользовательские скрипты не запущены
 hintVacuum:
   description: Hint for vacuuming data.
   message: Отбросить лишние данные и перезагрузить недостающие ресурсы в кеше.
@@ -428,6 +445,9 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: Расширенные
+labelAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Разрешить обновление
@@ -544,8 +564,10 @@ labelExportScriptData:
   description: Option to export script data along with scripts.
   message: Экспортировать данные скриптов
 labelExposeStatus:
-  description: Option in advanced settings.
-  message: 'Показывать версию установленного скрипта на сайтах каталогов скриптов: $1'
+  description: Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
+  message: >-
+    Сайтам разрешено проверять номер версии вашего скрипта, чтобы отобразить
+    кнопку обновления: $1
 labelFastInject:
   description: (`$1` will be shown as `page`) Option in Advanced settings.
   message: Альтернативный режим $1
@@ -685,6 +707,11 @@ labelMcpPending:
 labelMcpTabs:
   description: Column header of the tab title in the MCP tab list.
   message: Вкладки
+labelMcpUnreachable:
+  description: >-
+    Shown when Violentmonkey stopped retrying to reach the MCP server. $1 is the
+    port number.
+  message: 'Сервер MCP на порту $1: недоступен'
 labelName:
   description: Label of script name.
   message: 'Имя:'
@@ -753,6 +780,9 @@ labelSearchScript:
 labelSettings:
   description: Label shown on the top of settings page
   message: Настройки
+labelShowAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelShowOrder:
   description: Label for option in dashboard -> script list
   message: Показать номера порядка выполнения
@@ -849,6 +879,11 @@ labelTags:
 labelTheme:
   description: Label for the visual theme option.
   message: 'Тема: '
+labelTopLevelAwait:
+  description: >-
+    Label of a script setting in custom meta data editor, $1 is replaced with
+    <await>
+  message: 'Верхний уровень $1: '
 labelTranslator:
   description: Label of translator.
   message: 'Переводчики: '
@@ -937,6 +972,11 @@ menuFeedback:
 menuFindScripts:
   description: Menu item to find scripts for a site.
   message: Найти скрипты для этого сайта
+menuFindScriptsShort:
+  description: >-
+    Short label in popup menu before script search site favicons. Don't forget
+    the space after ":" if the translated language separates words with spaces.
+  message: ''
 menuInjectionFailed:
   description: Injection error.
   message: Не удалось внедрить некоторые скрипты.
@@ -1194,6 +1234,9 @@ popupSettings:
 popupSettingsHint:
   description: Hint for the config button in the popup
   message: 'Правый щелчок: настройки всплывающего окна'
+popupSettingsHintTouch:
+  description: Hint for the config button in the popup on a touch device
+  message: 'Длительное нажатие: настройки всплывающего окна'
 readonly:
   description: Text in the editor's header for non-editable scripts.
   message: Только для чтения
@@ -1263,6 +1306,11 @@ sortOrder:
 stopTracking:
   description: Button in a script installation dialog when actually tracking local file.
   message: Прекратить отслеживание
+titleAllSites:
+  description: Tooltip of the "All sites" badge.
+  message: >-
+    Запускается на всех сайтах. Ограничьте его сайты в настройках скрипта, если
+    он вам не нужен везде.
 titleBadgeColor:
   description: Tooltip for option to set badge color.
   message: Цвет обычного значка
@@ -1271,6 +1319,11 @@ titleBadgeColorBlocked:
   message: |-
     Цвет значка, если скрипты не внедрились
     (страница в чёрном списке или не поддерживается)
+titleLargeScript:
+  description: Tooltip of the size of a large script. $1 is the size, e.g. 3.5 MB.
+  message: >-
+    Большой скрипт ($1). Браузер загружает его на каждой странице, где он
+    выполняется.
 titleSearchHint:
   description: Hover title for search icon in dashboard.
   message: |-
@@ -1319,6 +1372,15 @@ titleSyncGitToken:
   message: >-
     Требуется доступ на чтение и запись к содержимому репозитория (репозиторий
     должен уже существовать).
+toggleIncognito:
+  description: Label of incognito mode icon.
+  message: Инкогнито + обычный режим
+toggleIncognitoNot:
+  description: Label of incognito mode icon.
+  message: Только без инкогнито
+toggleIncognitoOnly:
+  description: Label of incognito mode icon.
+  message: Только инкогнито
 toggleInjection:
   description: Label for a keyboard shortcut.
   message: Переключить внедрение пользовательского скрипта
@@ -1378,3 +1440,8 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: Сайт расширения
   touched: false
+vivaldiRuntimeBug:
+  description: NEW_LOCALE_ITEM
+  message: >-
+    Пожалуйста, закройте вкладку вручную или нажмите «Обновить вкладку» ниже,
+    поскольку вкладка не была внедрена из-за ошибки браузера.

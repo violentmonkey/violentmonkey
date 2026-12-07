@@ -62,6 +62,9 @@ buttonEdit:
 buttonEditClickHint:
   description: Tooltip for the Edit button in popup.
   message: ''
+buttonEditClickHintTouch:
+  description: Tooltip for the Edit button in popup on a touch device.
+  message: ''
 buttonEmptyRecycleBin:
   description: Button to empty the recycle bin.
   message: Esvaziar lixo agora!
@@ -97,6 +100,11 @@ buttonNewFromFile:
 buttonOK:
   description: OK button on dialog.
   message: OK
+buttonOpenExtensionDetails:
+  description: >-
+    Button in the dashboard banner that opens the extension details page in
+    chrome://extensions.
+  message: ''
 buttonRecycleBin:
   description: Button to list scripts in recycle bin.
   message: Reciclagem
@@ -121,6 +129,9 @@ buttonResetSettings:
 buttonRestore:
   description: Button to restore a removed script.
   message: Restaurar
+buttonRetry:
+  description: Button to try a failed action again.
+  message: ''
 buttonSave:
   description: Button to save modifications of a script.
   message: Guardar
@@ -197,6 +208,9 @@ descEditorOptionsGeneric:
   message: ''
 descEditorOptionsVM:
   description: Description of nonstandard editor options in VM settings.
+  message: ''
+descFindUrls:
+  description: Description of the script search sources setting.
   message: ''
 descScriptTemplate:
   description: Description of script template section.
@@ -358,6 +372,9 @@ hintRecycleBin:
 hintUseDownloadURL:
   description: Shown as a place holder for @updateURL when it is not assigned
   message: Utilizar @downloadURL
+hintUserScriptsBanner:
+  description: Title of the dashboard banner shown when the browser blocks userscripts.
+  message: ''
 hintVacuum:
   description: Hint for vacuuming data.
   message: Eliminar as redundâncias e tentar recarregar os recursos em falta na cache.
@@ -383,6 +400,9 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: Avançadas
+labelAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Permitir atualização
@@ -501,7 +521,7 @@ labelExportScriptData:
   description: Option to export script data along with scripts.
   message: Exportar dados dos scripts
 labelExposeStatus:
-  description: Option in advanced settings.
+  description: Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
   message: ''
 labelFastInject:
   description: (`$1` will be shown as `page`) Option in Advanced settings.
@@ -623,6 +643,11 @@ labelMcpPending:
 labelMcpTabs:
   description: Column header of the tab title in the MCP tab list.
   message: ''
+labelMcpUnreachable:
+  description: >-
+    Shown when Violentmonkey stopped retrying to reach the MCP server. $1 is the
+    port number.
+  message: ''
 labelName:
   description: Label of script name.
   message: 'Nome:'
@@ -691,6 +716,9 @@ labelSearchScript:
 labelSettings:
   description: Label shown on the top of settings page
   message: Definições
+labelShowAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelShowOrder:
   description: Label for option in dashboard -> script list
   message: Mostrar posições na ordem de execução
@@ -787,6 +815,11 @@ labelTags:
 labelTheme:
   description: Label for the visual theme option.
   message: 'Tema: '
+labelTopLevelAwait:
+  description: >-
+    Label of a script setting in custom meta data editor, $1 is replaced with
+    <await>
+  message: ''
 labelTranslator:
   description: Label of translator.
   message: 'Tradução: '
@@ -863,6 +896,11 @@ menuFeedback:
 menuFindScripts:
   description: Menu item to find scripts for a site.
   message: Procurar scripts para este site
+menuFindScriptsShort:
+  description: >-
+    Short label in popup menu before script search site favicons. Don't forget
+    the space after ":" if the translated language separates words with spaces.
+  message: ''
 menuInjectionFailed:
   description: Injection error.
   message: ''
@@ -1104,6 +1142,9 @@ popupSettings:
 popupSettingsHint:
   description: Hint for the config button in the popup
   message: ''
+popupSettingsHintTouch:
+  description: Hint for the config button in the popup on a touch device
+  message: ''
 readonly:
   description: Text in the editor's header for non-editable scripts.
   message: ''
@@ -1163,11 +1204,17 @@ sortOrder:
 stopTracking:
   description: Button in a script installation dialog when actually tracking local file.
   message: ''
+titleAllSites:
+  description: Tooltip of the "All sites" badge.
+  message: ''
 titleBadgeColor:
   description: Tooltip for option to set badge color.
   message: ''
 titleBadgeColorBlocked:
   description: Tooltip for option to set badge color of non-injectable tabs.
+  message: ''
+titleLargeScript:
+  description: Tooltip of the size of a large script. $1 is the size, e.g. 3.5 MB.
   message: ''
 titleSearchHint:
   description: Hover title for search icon in dashboard.
@@ -1188,6 +1235,15 @@ titleSyncGitPathPrefix:
   message: ''
 titleSyncGitToken:
   description: Hover title for the Git access token input, clarifying required permissions.
+  message: ''
+toggleIncognito:
+  description: Label of incognito mode icon.
+  message: ''
+toggleIncognitoNot:
+  description: Label of incognito mode icon.
+  message: ''
+toggleIncognitoOnly:
+  description: Label of incognito mode icon.
   message: ''
 toggleInjection:
   description: Label for a keyboard shortcut.
@@ -1240,3 +1296,6 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: Visitar website
   touched: false
+vivaldiRuntimeBug:
+  description: NEW_LOCALE_ITEM
+  message: ''

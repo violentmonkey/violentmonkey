@@ -99,16 +99,6 @@ const getBaseConfig = (page) => /** @type {import('webpack/types').Configuration
           experimentalInlineMatchResource: true,
         },
       },
-      // Patch fflate to expose file timestamp
-      {
-        test: /fflate/,
-        loader: 'string-replace-loader',
-        options: {
-          search: / size: sc,/g,
-          replace: '$& time: b4(data,o+12),',
-          strict: true,
-        }
-      },
     ],
   },
   optimization: {
@@ -138,7 +128,9 @@ const getBaseConfig = (page) => /** @type {import('webpack/types').Configuration
             '/@violentmonkey/shortcut',
             '/@?vue',
           ]),
-          chunks: 'all',
+          chunks: c => ![
+            'background/index', // uses only 7kB of 180k common-ui chunk
+          ].includes(c.name),
           enforce: true,
         },
       },

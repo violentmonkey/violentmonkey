@@ -1,4 +1,4 @@
-import { isDataUri, isValidHttpUrl, noop, sendCmdDirectly } from '@/common';
+import { isDataUri, isValidHttpUrl, sendCmdDirectly } from '@/common';
 
 // TODO: convert this into a component tag e.g. <safe-icon>
 const KEY = 'safeIcon';
@@ -32,7 +32,7 @@ export async function loadScriptIcon(script, store, showDefault, target = script
         || isDataUri(url) && url
         || isHiDPI && def // Using our big icon directly as its data URI is rendered slower
         || (def || isValidHttpUrl(url))
-          && (cache[url] = sendCmdDirectly('GetImageData', url).catch(noop));
+          && (cache[url] = sendCmdDirectly('GetImageData', url));
       if (res?.then) res = cache[url] = await res;
       target[KEY] = res;
     }
@@ -52,7 +52,7 @@ export async function loadCommandIcon(cmdOpts, store) {
     cmdOpts[KEY] = null; // creating an observable property
     let url = cache[icon] || isDataUri(icon) && icon;
     if (!url && isValidHttpUrl(icon)) {
-      url = cache[icon] = sendCmdDirectly('GetImageData', icon).catch(noop);
+      url = cache[icon] = sendCmdDirectly('GetImageData', icon);
     }
     if (isObject(url)) url = await url;
     cmdOpts[KEY] = cache[icon] = url || null;
