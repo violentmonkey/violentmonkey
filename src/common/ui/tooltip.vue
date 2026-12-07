@@ -1,5 +1,6 @@
 <template>
-  <span
+  <component
+    :is="is"
     ref="$el"
     :class="{ disabled }"
     @mouseenter="onEnter"
@@ -23,7 +24,7 @@
         </div>
       </div>
     </teleport>
-  </span>
+  </component>
 </template>
 
 <script>
@@ -70,6 +71,10 @@ const props = defineProps({
     default: 10,
   },
   disabled: Boolean,
+  is: {
+    type: String,
+    default: 'span',
+  },
 });
 
 const $el = ref();
