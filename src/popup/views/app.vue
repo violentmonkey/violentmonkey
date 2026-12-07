@@ -73,24 +73,24 @@
       <code v-text="store.blacklisted" v-if="store.blacklisted" class="ellipsis inline-block"/>
     </div>
     <div
-      v-for="scope in injectionScopes"
+      v-for="{ name, list, title, totals } in injectionScopes"
       class="menu menu-scripts flex flex-col"
       :class="{
-        expand: activeMenu === scope.name,
+        expand: activeMenu === name,
         'block-scroll': extras,
       }"
-      :data-type="scope.name"
-      :key="scope.name">
+      :data-type="name"
+      :key="name">
       <div
         class="menu-item menu-area menu-group"
         :tabIndex
-        @click="toggleMenu(scope.name)">
+        @click="toggleMenu(name)">
         <icon name="arrow" class="icon-collapse"></icon>
-        <div class="flex-auto" v-text="scope.title" :data-totals="scope.totals" />
+        <div class="flex-auto" v-text="title" :data-totals="totals" />
       </div>
       <div class="submenu">
         <div
-          v-for="item in scope.list"
+          v-for="item in list"
           :key="item.id"
           :class="{
             disabled: !item.config.enabled,
