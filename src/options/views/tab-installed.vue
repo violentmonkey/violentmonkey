@@ -118,9 +118,10 @@
               <div>
                 <SettingCheck name="filters.showVisit" :label="i18n('labelShowVisited')" />
               </div>
-              <div>
-                <SettingCheck name="filters.showAllSites" :label="i18n('labelShowAllSites')" />
-              </div>
+              <Tooltip :content="i18n('allSitesOptionHint', i18n('labelKeepOriginal'))">
+                <SettingCheck name="filters.showAllSites"
+                              :label="i18n('allSitesOption', '#' + ALL_SITES_TAG)" />
+              </Tooltip>
               <div class="mr-2c">
                 <SettingCheck name="filters.viewTable" :label="i18n('labelViewTable')" />
                 <SettingCheck name="filters.viewSingleColumn" :label="i18n('labelViewSingleColumn')" />

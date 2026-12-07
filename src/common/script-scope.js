@@ -1,3 +1,5 @@
+import { i18n } from '@/common/util';
+
 /**
  * Detects scripts that run on every website, so the UI can flag them.
  * A pattern counts when its host is `*` and it has no specific path.
@@ -6,7 +8,7 @@
  */
 
 /** Built-in tag of the scripts that run on all sites, shown when its option is on */
-export const ALL_SITES_TAG = 'all-sites';
+export const ALL_SITES_TAG = i18n('allSitesTag');
 const BROAD_GLOBS = ['*', 'http*', 'https*'];
 const BROAD_REGEXPS = ['.*', '^.*$', '^https?://.*', '^https?:\\/\\/.*', 'https?://.*'];
 
