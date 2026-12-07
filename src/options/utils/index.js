@@ -75,6 +75,9 @@ export const UIScriptCacheProxyHandler = {
    * @param {string} key
    */
   get(me, key) {
+    if (key === 'allSites') {
+      return me[key] = isAllSitesScript(me.script);
+    }
     if (key === 'desc') {
       const { custom, meta } = me.script;
       const res = me[key] = [
@@ -123,7 +126,7 @@ export function performSearch(scripts, allSites) {
       const res =
         scope === kTag ? (
           $cache[kTag].some(re.test, re) ||
-          allSites && re.test(ALL_SITES_TAG) && (isAllSites ??= isAllSitesScript(script))
+          allSites && re.test(ALL_SITES_TAG) && (isAllSites ??= $cache.allSites)
         ) && 3 :
         (!scope || scope === 'name') && (m = re.exec(name ||= $cache.name)) &&
           ((marks ||= {})[m.index + 1e9/* padding the key for native sort() */] = m, 4) ||
