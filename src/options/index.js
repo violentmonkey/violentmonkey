@@ -1,17 +1,16 @@
 import { makePause } from '@/common';
-import { getLocaleString, trueJoin } from '@/common/string';
+import { getLocaleString } from '@/common/string';
 import { FMT_SIZE_KB_MB, FMT_SIZE_TIGHT, kOrigTag, kTag } from '@/common/consts';
 import handlers from '@/common/handlers';
 import { loadScriptIcon } from '@/common/load-script-icon';
 import { sendCmdDirectly } from '@/common/messaging';
-import { getScriptUpdateUrl, isAllSitesScript } from '@/common/script';
+import { getScriptUpdateUrl } from '@/common/script';
 import { render } from '@/common/ui';
 import '@/common/ui/favicon';
 import '@/common/ui/style';
 import { formatByteLength } from '@/common/util';
 import {
-  filtersShowAllSites,
-  formatSizesStr, kComment, kDescription, kName, kStorageSize, SIZE_TITLES, store, updateTags,
+  formatSizesStr, kName, kStorageSize, SIZE_TITLES, store, UIScriptCacheProxyHandler, updateTags,
 } from './utils';
 import App from './views/app';
 
@@ -25,32 +24,26 @@ loadData();
  * @param {UIScript} script
  * @param {number[]} sizes
  * @param {string} [code]
- * @param {boolean} [showAllSites] cached value to skip value access tracking in Vue
  */
-function initScript(script, sizes, code, showAllSites = filtersShowAllSites.value) {
-  // Calculating everything eagerly now while the object is raw and not a multilayered Vue Proxy
-  const $cache = /**@type{UIScriptCache}*/script.$cache ||= {};
+function initScript(script, sizes, code) {
   const { custom, meta } = script;
   const localeName = getLocaleString(meta, kName);
-  const desc = [
-    meta[kName],
-    localeName,
-    meta[kDescription],
-    getLocaleString(meta, kDescription),
-    custom[kName],
-    custom[kDescription],
-    custom[kComment],
-  ]::trueJoin('\n');
-  const name = custom[kName] || localeName;
   let total = 0;
   let str = '';
+  let $cache = script.$cache;
+  if ($cache) {
+    delete $cache.desc;
+  } else {
+    $cache = script.$cache = Object.create(
+      new Proxy(/**@type{UIScriptCache}*/{ script }, UIScriptCacheProxyHandler)
+    );
+  }
   sizes.forEach((val, i) => {
     total += val;
     if (val) str += `${SIZE_TITLES[i]}: ${formatByteLength(val, FMT_SIZE_KB_MB)}\n`;
   });
-  $cache.allSites = showAllSites ? isAllSitesScript(script) : null;
-  $cache.desc = desc;
-  $cache.name = name;
+  $cache.localeName = localeName;
+  $cache.name = custom[kName] || localeName;
   $cache.size = formatByteLength(total, FMT_SIZE_TIGHT);
   $cache.sizes = formatSizesStr(str);
   $cache.sizeNum = total;
@@ -77,13 +70,12 @@ async function requestData(id) {
     allData || sendCmdDirectly('GetData', { id, sizes: true, sync: true }, { retry: true })
   );
   const { [SCRIPTS]: allScripts, sizes, ...auxData } = data;
+  Object.assign(store, auxData); // initScripts needs `cache` in store
   const scripts = [];
   const removedScripts = [];
-  const showAllSites = filtersShowAllSites.value;
-  Object.assign(store, auxData); // initScripts needs `cache` in store
   // modifying scripts without triggering reactivity
   allScripts.forEach((script, i) => {
-    initScript(script, sizes[i], '', showAllSites);
+    initScript(script, sizes[i]);
     (script.config.removed ? removedScripts : scripts).push(script);
   });
   // now we can render

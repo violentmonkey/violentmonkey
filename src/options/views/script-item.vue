@@ -29,27 +29,32 @@
             cache.marks.tail}}</template>
         <template v-else>{{cache.name}}</template>
       </a>
+      <tooltip v-if="canRender && allSites"
+               :content="i18n('titleAllSites')" align="start" class="script-all-sites">
+        <span v-text="i18n('labelAllSites')"/>
+      </tooltip>
       <div class="script-tags" v-if="canRender">
         <a
-          v-if="filtersShowAllSites && (cache.allSites ??= isAllSitesScript(script))"
+          v-if="allSites"
           v-text="`#${ALL_SITES_TAG}`"
+          :title="i18n('titleAllSites')"
           @click.prevent="onTagClick(ALL_SITES_TAG)"
           class="all-sites"
           :class="{ active: activeTags?.includes(ALL_SITES_TAG) }"
         ></a>
         <a
-          v-for="(item, i) in cache[kTag].slice(0, 2)"
+          v-for="(item, i) in tags.slice(0, 2)"
           :key="i"
           v-text="`#${item}`"
           @click.prevent="onTagClick(item)"
           :class="{ active: activeTags?.includes(item) }"
           :data-tag="item"
         ></a>
-        <Dropdown v-if="cache[kTag].length > 2">
+        <Dropdown v-if="tags.length > 2">
           <a>...</a>
           <template #content>
             <a
-              v-for="(item, i) in cache[kTag].slice(2)"
+              v-for="(item, i) in tags.slice(2)"
               :key="i"
               class="dropdown-menu-item"
               v-text="`#${item}`"
@@ -180,10 +185,11 @@
 <script>
 import { i18n } from '@/common';
 import { INCOGNITO, INFERRED, kTag } from '@/common/consts';
-import { isInput, keyboardService, toggleTip } from '@/common/keyboard';
-import { ALL_SITES_TAG, getScriptHome, getScriptSupportUrl, isAllSitesScript } from '@/common/script';
-import { getLocaleString } from '@/common/string';
+import { ALL_SITES_TAG, runsOnAllSites } from '@/common/script-scope';
 import { EXTERNAL_LINK_PROPS, getActiveElement, showConfirmation } from '@/common/ui';
+import { isInput, keyboardService, toggleTip } from '@/common/keyboard';
+import { getScriptHome, getScriptSupportUrl } from '@/common/script';
+import { getLocaleString } from '@/common/string';
 import { formatTime } from '@/common/util';
 import {
   CLICK_TAG, REMOVE, RESTORE, SCROLL_DELTA, TOGGLE, TOGGLE_OFF, TOGGLE_ON, UPDATE, kDescription,
@@ -208,7 +214,7 @@ import Tooltip from '@/common/ui/tooltip';
 import Icon from '@/common/ui/icon';
 import IconIncognito from '~icons/mdi/incognito';
 import IconIncognitoOff from '~icons/mdi/incognito-off';
-import { filtersShowAllSites, INCOGNITO_TITLES } from '@/options/utils';
+import { INCOGNITO_TITLES } from '@/options/utils';
 
 const props = defineProps([
   'script',
@@ -218,6 +224,7 @@ const props = defineProps([
   'hotkeys',
   'showHotkeys',
   'showVisit',
+  'showAllSites',
   'activeTags',
 ]);
 const emit = defineEmits([
@@ -248,6 +255,15 @@ const author = computed(() => {
 const cache = computed(() => /**@type{UIScriptCache}*/props.script.$cache);
 /** Total minus settings i.e. code + values + deps, see SIZE_TITLES */
 const isLarge = computed(() => cache.value.sizeNum - cache.value.sizesNum[1] >= LARGE_SCRIPT_BYTES);
+const allSites = computed(() => props.showAllSites && !isRemoved.value
+  && runsOnAllSites(props.script));
+/** Without the user's own `all-sites` tag when the built-in one is shown */
+const tags = computed(() => {
+  const res = cache.value[kTag];
+  return allSites.value && res.includes(ALL_SITES_TAG)
+    ? res.filter(t => t !== ALL_SITES_TAG)
+    : res;
+});
 const canUpdate = computed(() => props.script.$canUpdate);
 const notDataUrlRe = /^(?!data:)/;
 const canUpdateDeps = computed(() => {
@@ -462,15 +478,16 @@ $removedItemHeight: calc(
     a {
       margin-right: 4px;
       cursor: pointer;
-      color: var(--fill-6);
+      color: var(--fill-4);
       &:hover {
-        text-decoration: underline;
+        color: var(--fill-6);
       }
     }
     .active {
+      color: var(--fill-6);
       font-weight: bold;
     }
-    .all-sites { // after .active and a:hover to keep its color
+    a.all-sites { // after .active and a:hover to keep its color
       color: var(--all-sites-color, hsl(10, 55%, 40%));
     }
   }

@@ -42,7 +42,6 @@ import { deepEqual, objectGet } from '../object';
 import options from '../options';
 import defaults from '../options-defaults';
 import hookSetting from '../hook-setting';
-import { insertTextWithUndo } from './util';
 
 let savedValue;
 let savedValueText;
@@ -138,7 +137,9 @@ function onReset() {
   } else {
     // Save button exists = let the user undo the input
     el.select();
-    insertTextWithUndo(value, placeholder);
+    if (!document.execCommand('insertText', false, placeholder)) {
+      value.value = placeholder;
+    }
   }
 }
 function bgError({ message: m } = {}) {

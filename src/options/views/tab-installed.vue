@@ -1,6 +1,6 @@
 <template>
   <div class="tab-installed" ref="scroller">
-    <template v-if="canRenderScripts">
+    <template v-if="store.canRenderScripts">
       <header class="flex">
         <div v-if="!showRecycle">
           <div class="btn-group">
@@ -82,12 +82,6 @@
               <Icon name="search" />
             </label>
           </form>
-          <select class="tags"
-                  @focus="store.tags ||= getScriptsTags(store.scripts)"
-                  @input="onTagSelected">
-            <option class="tag" value="" v-text="`#${filtersShowAllSites ? ALL_SITES_TAG : ''}`"/>
-            <option v-for="tag in store.tags" :key="tag" class="tag" v-text="'#' + tag"/>
-          </select>
           <Dropdown align="right">
             <a class="btn-ghost" tabindex="0" :class="{'has-error': state.search.error}">
               <Icon name="question"></Icon>
@@ -124,10 +118,9 @@
               <div>
                 <SettingCheck name="filters.showVisit" :label="i18n('labelShowVisited')" />
               </div>
-              <Tooltip is="div" :content="i18n('allSitesOptionHint', i18n('labelKeepOriginal'))">
-                <SettingCheck name="filters.showAllSites"
-                              :label="i18n('allSitesOption', '#' + ALL_SITES_TAG)" />
-              </Tooltip>
+              <div>
+                <SettingCheck name="filters.showAllSites" :label="i18n('labelShowAllSites')" />
+              </div>
               <div class="mr-2c">
                 <SettingCheck name="filters.viewTable" :label="i18n('labelViewTable')" />
                 <SettingCheck name="filters.viewSingleColumn" :label="i18n('labelViewSingleColumn')" />
@@ -159,6 +152,7 @@
           :focused="selectedScript === script"
           :showHotkeys="state.showHotkeys"
           :showVisit="filters.showVisit || filters.sort.startsWith(kSortVisit)"
+          :showAllSites="filters.showAllSites"
           :script
           :draggable
           :visible="index < state.batchRender.limit"
@@ -209,7 +203,6 @@ import { keyboardService, handleTabNavigation, kbdTypable, kbdNavigatable } from
 import { sendCmdDirectly } from '@/common/messaging';
 import { loadData } from '@/options';
 import { defaultsFilters } from '@/common/options-defaults';
-import { ALL_SITES_TAG, getScriptsTags } from '@/common/script';
 import { trueJoin } from '@/common/string';
 import { EXTERNAL_LINK_PROPS, getActiveElement, isTouch, showConfirmation, showMessage, vFocus } from '@/common/ui';
 import Icon from '@/common/ui/icon';
@@ -228,10 +221,8 @@ import IconUserDown from '~icons/tdesign/user-arrow-down';
 import SettingCheck from '@/common/ui/setting-check';
 import { customCssElem, onMediaWidth, NARROW_WIDTH } from '@/common/ui/style';
 import ScriptSortModes, { getSortModes } from '@/common/ui/script-sort-modes.vue';
-import { insertTextWithUndo } from '@/common/ui/util';
 import { ensureArray, formatByteLength, readBlob } from '@/common/util';
 import {
-  canRenderScripts, filtersShowAllSites,
   createSearchRules, filteredScripts, formatSizesStr, markRemove, performSearch, runInBatch, setLocationHash,
   SIZE_TITLES, sortedScripts, store, TOGGLE_OFF, TOGGLE_ON,
   CLICK_TAG, EDIT, REMOVE, RESTORE, SCROLL_DELTA, TOGGLE, UNDO, UPDATE,
@@ -429,7 +420,7 @@ function sortScripts(scripts) {
 /** @param onlyReorder - only set when invoked from watch() for options that reorder the list */
 function onUpdate(onlyReorder) {
   const scripts = [...getCurrentList()];
-  if (!onlyReorder) performSearch(scripts);
+  if (!onlyReorder) performSearch(scripts, filters.showAllSites && !showRecycle.value);
   sortScripts(scripts);
   filteredScripts.value = !onlyReorder && state.search.rules.length
     ? scripts.filter(s => s.$cache.show)
@@ -530,8 +521,8 @@ async function onHashChange() {
   // which was hidden to avoid flicker on initial page load directly into the editor.
   if (id) setRoute(tab, true);
   // First time showing the list we need to tell v-if to keep it forever
-  if (!canRenderScripts.value) {
-    canRenderScripts.value = true;
+  if (!store.canRenderScripts) {
+    store.canRenderScripts = true;
     await loadData();
   }
   if (state.script) {
@@ -544,7 +535,7 @@ async function onHashChange() {
   renderScripts();
 }
 async function renderScripts() {
-  if (!canRenderScripts.value
+  if (!store.canRenderScripts
   || state.batchRender.limit === RENDER_ALL
   /* Skip rendering as the editor is being closed right now and we only have 1 script,
      we'll render in the next call after all scripts data is requested. */
@@ -831,12 +822,6 @@ function bindKeys() {
   );
 }
 
-function onTagSelected({ target }) {
-  if (target.value) {
-    insertTextWithUndo(refSearch.value, target.value, true);
-    target.value = '';
-  }
-}
 function handleCancelBatchAction(e) {
   if (!getDataBatchAction(e)) {
     state.batchAction.action = null;
@@ -845,11 +830,11 @@ function handleCancelBatchAction(e) {
 
 resetList();
 watch(showRecycle, resetList);
-watch(() => canRenderScripts.value && refList.value && draggableRaw.value,
+watch(() => store.canRenderScripts && refList.value && draggableRaw.value,
   dr => toggleDragging(refList.value, moveScript, dr));
 watch(() => state.search.value, debouncedSearch);
 watch(() => [filters.sort, filters.showEnabledFirst], lazyOrderUpdate);
-watch(filtersShowAllSites, () => state.search.rules.length && onUpdate());
+watch(() => filters.showAllSites, () => state.search.rules.length && onUpdate());
 disposables.push(
   watch(() => filters.viewSingleColumn, adjustScriptWidth),
   watch(() => filters.viewTable, adjustNarrowWidth, { immediate: true }),
@@ -906,7 +891,6 @@ Object.assign(handlers, {
 
 onMounted(() => {
   for (const key in filters) {
-    if (key === 'showAllSites') continue;
     disposables.push(hookSetting(`filters.${key}`, (val) => {
       filters[key] = key === 'sort' && !sortModes[val]
         ? Object.keys(sortModes)[0]
@@ -1156,11 +1140,6 @@ $minSearchWidth: 5em;
 }
 .rotate {
   animation: 4s linear infinite rotate;
-}
-
-select.tags {
-  flex: 1 1;
-  min-width: 0;
 }
 
 @keyframes rotate {

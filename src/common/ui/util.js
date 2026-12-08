@@ -43,27 +43,3 @@ export function hookSettingsForUI(items, settings, watch, delay) {
   }
   return revokers;
 }
-
-/**
- * @param {HTMLInputElement | HTMLTextAreaElement} el
- * @param {string} text
- * @param {boolean} [smart]
- */
-export function insertTextWithUndo(el, text, smart) {
-  let start, end, value;
-  if (smart || IS_FIREFOX) {
-    ({ selectionStart: start, selectionEnd: end, value } = el);
-  }
-  if (smart) {
-    el.focus();
-    if (start && /\S/.test(value[start - 1])) text = ' ' + text;
-    if (end < value.length && /\S/.test(value[end])) text += ' ';
-  }
-  // FF can't run execCommand on textarea, https://bugzil.la/1220696#c24
-  if (!document.execCommand('insertText', false, text) && IS_FIREFOX) {
-    el.value = value.slice(0, start) + text + value.slice(end);
-    el.setSelectionRange(start + text.length, start + text.length);
-    el.dispatchEvent(new Event('input'));
-    el.onblur = () => el.dispatchEvent(new Event('change'));
-  }
-}
