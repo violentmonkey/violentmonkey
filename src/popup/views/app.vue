@@ -7,7 +7,6 @@
     @mouseleave.capture="delegateMouseLeave"
     @focus.capture="updateMessage"
     :data-is-applied="optionsData.isApplied"
-    :style="{'max-height': store.maxHeight}"
     :class="store.failure">
     <div class="flex menu-buttons">
       <div class="logo">
@@ -245,11 +244,12 @@ import handlers from '@/common/handlers';
 import { sendCmdDirectly, sendTabCmd } from '@/common/messaging';
 import { objectPick } from '@/common/object';
 import { getScriptHome, getScriptRunAt, getScriptSupportUrl, getScriptUpdateUrl } from '@/common/script';
-import { EXTERNAL_LINK_PROPS, getActiveElement, isTouch } from '@/common/ui';
+import { EXTERNAL_LINK_PROPS, getActiveElement } from '@/common/ui';
 import Icon from '@/common/ui/icon';
 import SettingsPopup from '@/common/ui/settings-popup.vue';
 import { getSortModes } from '@/common/ui/script-sort-modes.vue';
 import VmVersion from '@/common/ui/vm-version.vue';
+import { isTouch } from '@/common/ui/util';
 import { handleTabNavigation, isInput, kbdTypable, keyboardService } from '@/common/keyboard';
 import { parseFindUrls, store } from '../utils';
 

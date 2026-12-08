@@ -208,7 +208,7 @@ import { loadData } from '@/options';
 import { defaultsFilters } from '@/common/options-defaults';
 import { ALL_SITES_TAG, getScriptsTags } from '@/common/script';
 import { trueJoin } from '@/common/string';
-import { EXTERNAL_LINK_PROPS, getActiveElement, isTouch, showConfirmation, showMessage, vFocus } from '@/common/ui';
+import { EXTERNAL_LINK_PROPS, getActiveElement, showConfirmation, showMessage, vFocus } from '@/common/ui';
 import Icon from '@/common/ui/icon';
 import IconAlpha from '~icons/mdi/sort-alphabetical-ascending';
 import IconAlphaDown from '~icons/mdi/sort-alphabetical-descending';
@@ -225,7 +225,7 @@ import IconUserDown from '~icons/tdesign/user-arrow-down';
 import SettingCheck from '@/common/ui/setting-check';
 import { customCssElem, onMediaWidth, NARROW_WIDTH } from '@/common/ui/style';
 import ScriptSortModes, { getSortModes } from '@/common/ui/script-sort-modes.vue';
-import { insertTextWithUndo } from '@/common/ui/util';
+import { insertTextWithUndo, isTouch } from '@/common/ui/util';
 import { ensureArray, formatByteLength, readBlob } from '@/common/util';
 import {
   canRenderScripts, filtersShowAllSites, showHotkeys, scriptHotkeys, viewTable,

@@ -1,5 +1,6 @@
 import { reactive } from 'vue';
 import { isValidHttpUrl } from '@/common';
+import { isTouch } from '@/common/ui/util';
 
 export const emptyStore = () => ({
   /** [top, frames] */
@@ -11,11 +12,11 @@ export const emptyStore = () => ({
 
 export const store = reactive(emptyStore());
 
-window.onresize = () => {
+if (!isTouch) window.onresize = () => {
   /* The event fires if the popup is auto-sizable i.e. not a smartphone,
    * 600px is the hardcoded limit in API. */
   window.onresize = null;
-  store.maxHeight = 600 / devicePixelRatio + 'px';
+  document.body.style.setProperty('--h', 600 / devicePixelRatio + 'px');
 };
 
 /**

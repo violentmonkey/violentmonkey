@@ -1,4 +1,4 @@
-import { isTouch } from '@/common/ui';
+import { isTouch } from '@/common/ui/util';
 
 const SCRIPT = '.script';
 const SCROLL_GAP = 50;

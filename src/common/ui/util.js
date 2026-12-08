@@ -9,6 +9,7 @@ export const getSortCollator = () => new Intl.Collator(['en', chrome.i18n.getUIL
   numeric: true, // 100 > 2
   sensitivity: 'accent', // ignore case
 });
+export const isTouch = 'ontouchstart' in document;
 
 /** @this {object} enum */
 export function normalizeEnum(val) {

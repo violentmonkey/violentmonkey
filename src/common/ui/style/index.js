@@ -1,5 +1,5 @@
-import { isTouch } from '..';
-import options from '../../options';
+import options from '@/common/options';
+import { isTouch } from '../util';
 import './style.css';
 
 export let customCssElem;
