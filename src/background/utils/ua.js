@@ -26,7 +26,7 @@ addOwnCommands({
   UA: () => ua,
 });
 
-initDependency(
+if (!__.TEST) initDependency(
   Promise.all([
     browser.runtime.getPlatformInfo(),
     browser.runtime.getBrowserInfo?.(),

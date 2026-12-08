@@ -89,6 +89,7 @@ const buildConfig = (page, entry, globalsScope, wrap, init) => {
     '__.BG': SW || !page && '__IS_BG__',
     '__.EXT': SW || !page,
     '__.INJECTED': [pgInjected, pgInjectedWeb, pgZipWorker].includes(page),
+    '__.OFFSCREEN': page === pgOffscreen,
     '__.SW': SW,
     '__.SW_CLIENT': MV3 && (!page || page === pgOffscreen),
     '__.WEB': [pgInjectedWeb, pgZipWorker].includes(page),

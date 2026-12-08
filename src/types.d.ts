@@ -515,6 +515,7 @@ declare var __: {
   MV3: boolean;
   INIT_FUNC_NAME: string;
   INJECTED: boolean;
+  OFFSCREEN: boolean;
   /** e.g. /public/lib/ */
   PUBLIC_LIB: string,
   SW: boolean;
