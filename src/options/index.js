@@ -35,7 +35,7 @@ function initScript(script, sizes, code) {
     delete $cache.desc;
   } else {
     $cache = script.$cache = Object.create(
-      new Proxy(/**@type{UIScriptCache}*/{ script }, UIScriptCacheProxyHandler)
+      new Proxy(/**@type{UIScriptCache}*/script, UIScriptCacheProxyHandler)
     );
   }
   sizes.forEach((val, i) => {

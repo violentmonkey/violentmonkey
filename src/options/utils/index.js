@@ -71,16 +71,17 @@ export const INCOGNITO_TITLES = [
 export const formatSizesStr = str => str.trim().replace(/\x20/g, '\xA0');
 export const UIScriptCacheProxyHandler = {
   /**
-   * @param {UIScriptCache} me
+   * @param {VMScript} script
    * @param {string} key
+   * @param {UIScriptCache} me
    */
-  get(me, key) {
+  get(script, key, me) {
+    let res;
     if (key === 'allSites') {
-      return me[key] = isAllSitesScript(me.script);
-    }
-    if (key === 'desc') {
-      const { custom, meta } = me.script;
-      const res = me[key] = [
+      res = isAllSitesScript(script);
+    } else if (key === 'desc') {
+      const { custom, meta } = script;
+      res = [
         meta[kName],
         me.localeName,
         meta[kDescription],
@@ -89,8 +90,9 @@ export const UIScriptCacheProxyHandler = {
         custom[kDescription],
         custom[kComment],
       ]::trueJoin('\n');
-      return res;
     }
+    if (res != null) setOwnProp(me, key, res);
+    return res;
   },
 };
 

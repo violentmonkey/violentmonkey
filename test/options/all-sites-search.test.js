@@ -11,7 +11,7 @@ const makeScript = (match, tags = []) => {
     meta: { match, include: [], tag: tags },
     custom: {},
   };
-  const cache = script.$cache = Object.create(new Proxy({ script }, UIScriptCacheProxyHandler));
+  const cache = script.$cache = Object.create(new Proxy(script, UIScriptCacheProxyHandler));
   Object.assign(cache, { tag: tags, name: 'name', desc: '', code: '' });
   return script;
 };
