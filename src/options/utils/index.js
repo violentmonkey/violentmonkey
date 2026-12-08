@@ -5,6 +5,7 @@ import hookSetting from '@/common/hook-setting';
 import { sendCmdDirectly } from '@/common/messaging';
 import { route } from '@/common/router';
 import { ALL_SITES_TAG, getScriptsTags, isAllSitesScript } from '@/common/script';
+import { insertTextWithUndo } from '@/common/ui/util';
 
 export * from './search';
 
@@ -155,16 +156,11 @@ export function setShowAllSites(val) {
 
 export function toggleBoolean(event) {
   const el = /** @type {HTMLTextAreaElement} */ event.target;
-  const { selectionStart: start, selectionEnd: end, value } = el;
+  const end = el.selectionEnd;
   // Ignoring double-clicks outside of <textarea>
-  const toggled = end && { false: 'true', true: 'false' }[value.slice(start, end)];
-  // FF can't run execCommand on textarea, https://bugzil.la/1220696#c24
-  if (toggled && !document.execCommand('insertText', false, toggled)) {
-    el.value = value.slice(0, start) + toggled + value.slice(end);
-    el.setSelectionRange(start + toggled.length, start + toggled.length);
-    el.dispatchEvent(new Event('input'));
-    el.onblur = () => el.dispatchEvent(new Event('change'));
-  }
+  const value = end && el.value.slice(el.selectionStart, end);
+  const toggled = value === 'false' ? 'true' : value === 'true' ? 'false' : '';
+  if (toggled) insertTextWithUndo(el, toggled);
 }
 
 export async function updateTags() {
