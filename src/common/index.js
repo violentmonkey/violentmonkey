@@ -11,8 +11,8 @@ export const i18n = /*@__PURE__*/memoize(
   (name, args) => chrome.i18n.getMessage(name, args) || name
 );
 export const ignoreChromeErrors = () => chrome.runtime.lastError;
-export const browserWindows = !__.INJECTED && browser.windows;
-export const defaultImage = !__.INJECTED && `${ICON_PREFIX}128.png`;
+export const browserWindows = __.EXT && browser.windows;
+export const defaultImage = __.EXT && `${ICON_PREFIX}128.png`;
 export const noop = () => {};
 export const promiseResolvers = __.MV3
   ? /*@__PURE__*/Promise.withResolvers.bind(Promise)
