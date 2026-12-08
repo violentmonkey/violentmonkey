@@ -118,8 +118,7 @@ export function markRemove(script, removed) {
 export function performSearch(scripts, allSites) {
   const rules = store.search.rules;
   if (!rules?.length) return;
-  for (const script of scripts) {
-    const { $cache } = script;
+  for (const { $cache } of scripts) {
     let show = 0;
     let marks, m, name, isAllSites;
     for (const { re, negative, scope } of rules) {

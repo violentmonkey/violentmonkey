@@ -3,7 +3,6 @@
     ref="$root"
     class="script"
     :class="{
-      'all-sites': cache.allSites,
       disabled: !isEnabled,
       removed: isRemoved,
       error: script.error,
