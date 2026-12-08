@@ -69,7 +69,7 @@
               id="+close" :data-verb="_verb" :data-hotkey="hotkey.close"
               v-text="i18n('buttonClose')" v-bind="_bind"/>
             <setting-check
-              name="closeAfterInstall" ref="$close" class="btn-ghost"
+              name="closeAfterInstall" v-model="$close" class="btn-ghost"
               :class="{dim: hotkey.track || hotkey.edit}"
               :title="labelDefault"/>
           </div>
@@ -78,7 +78,7 @@
               id="+edit" :data-verb="_verb" :data-hotkey="hotkey.edit"
               v-text="i18n('buttonEdit')" v-bind="_bind"/>
             <setting-check
-              name="editAfterInstall" ref="$edit" class="btn-ghost"
+              name="editAfterInstall" v-model="$edit" class="btn-ghost"
               :title="labelDefault" :class="{dim: hotkey.track}"/>
           </div>
           <template v-if="isLocal">
@@ -88,14 +88,11 @@
                     :disabled="!tracking && !installable && !installed"
                     v-text="tracking ? i18n('stopTracking') : `✚ ${i18n('trackEdits')}`"/>
               <setting-check
-                name="trackLocalFile" ref="$track" class="btn-ghost" v-show="!tracking"
-                @change="trackLocalFile" :title="labelDefault"/>
+                name="trackLocalFile" v-model="$track" class="btn-ghost" v-show="!tracking"
+                :title="labelDefault"/>
             </div>
             <tooltip :content="i18n('reloadTabTrackHint')" v-show="tracking">
-              <label class="setting-check">
-                <input type="checkbox" v-model="reloadTab">
-                <span v-text="i18n('reloadTab')" />
-              </label>
+              <setting-check v-model="reloadTab" :label="i18n('reloadTab')" />
             </tooltip>
           </template>
           <button v-text="i18n('buttonClose')" @click="closeTab"/>
@@ -121,7 +118,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import Tooltip from '@/common/ui/tooltip';
 import { debounce, i18n, isRemote, makePause } from '@/common';
 import browser from '@/common/browser';
@@ -194,9 +191,9 @@ const formattedSize = computed(() => {
   return i18n('labelSize', formatByteLength(size, FMT_SIZE_KB_MB) + depsStr);
 });
 const hotkey = computed(() => ({
-  [isLocal.value && $track.value?.value ? 'track'
-    : $edit.value?.value ? 'edit'
-    : $close.value?.value ? 'close'
+  [isLocal.value && $track.value ? 'track'
+    : $edit.value ? 'edit'
+    : $close.value ? 'close'
     : 0
   ]: CONFIRM_HOTKEY
 }));
@@ -259,6 +256,7 @@ onMounted(async () => {
     cachedCodePromise = sendCmdDirectly('CachePop', infoVal.url);
     guard = setInterval(sendCmdDirectly, KEEP_INFO_DELAY, 'CacheHit', { key });
   }
+  watch($track, trackLocalFile);
   await initScript();
   initKeys();
 });

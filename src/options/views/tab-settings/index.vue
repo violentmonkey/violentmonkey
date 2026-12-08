@@ -4,10 +4,13 @@
     <section>
       <tooltip :content="i18n('labelGmDownloadViaApiHint')">
         <setting-check
-          :name="kGmDownloadViaApi" :label="i18n('labelGmDownloadViaApi')" ref="$dlApi"
-          :data-needs-grant="!store[kDownloads] && $dlApi?.value && !granting ? 1 : 0" />
+          v-model="dlApi"
+          :name="kGmDownloadViaApi" :label="i18n('labelGmDownloadViaApi')"
+          :data-needs-grant="!store[kDownloads] && dlApi && !granting ? 1 : 0"
+          @click="requestDownloadsPermission"
+        />
         <button class="ml-1" v-text="i18n('labelGrantPermission')"
-                @click="requestDownloadsPermission" />
+                @click="requestDownloadsPermission()" />
       </tooltip>
       <div>
         <setting-check name="pageMenuCommands" :label="i18n('labelPageMenuCommands')"/>
@@ -177,13 +180,12 @@ import hookSetting from '@/common/hook-setting';
 import { sendCmdDirectly } from '@/common/messaging';
 
 const $el = ref();
-const $dlApi = ref();
+const dlApi = ref();
 const granting = ref();
 const settings = reactive({});
 const expose = ref();
 const updateMode = ref('disabled');
 let revokers;
-let dlApiInput;
 
 onActivated(() => {
   focusMe($el.value);
@@ -198,8 +200,6 @@ onActivated(() => {
   ];
   expose.value = Object.keys(options.get(EXPOSE)).map(k => [k, decodeURIComponent(k)]);
   // TODO: find out why using @click on <setting-check> fires twice
-  dlApiInput = $dlApi.value.$input;
-  dlApiInput.onclick = requestDownloadsPermission;
 });
 onDeactivated(() => {
   revokers.forEach(r => r());
@@ -210,8 +210,8 @@ function onUpdateModeChange({ target: { value } }) {
   if (value === 'disabled') options.set(kUpdateCron, '');
   else if (value === 'daily') options.set(kUpdateCron, DEFAULT_UPDATE_CRON);
 }
-async function requestDownloadsPermission() {
-  if (dlApiInput.checked) {
+async function requestDownloadsPermission(evt) {
+  if (evt ? evt.target.checked : dlApi.value) {
     granting.value = true;
     store[kDownloads] ||= await browser.permissions.request({
       permissions: [kDownloads]
