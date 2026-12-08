@@ -66,7 +66,7 @@ const canReset = ref();
 const error = ref();
 const isDirty = ref();
 const saved = ref('');
-const text = ref('');
+const text = defineModel({ default: '' });
 const value = ref();
 
 const handle = props.json ? handleJSON : handleArray;
@@ -84,11 +84,6 @@ const revoke = hookSetting(props.name, val => {
   text.value = savedValueText = handle(val);
 });
 
-defineExpose({
-  defaultValue,
-  text,
-  value,
-});
 watch(isDirty, toggleUnloadSentry);
 watch(text, str => {
   let _isDirty, _canSave, isSavedValueText;
