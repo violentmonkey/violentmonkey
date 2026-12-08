@@ -31,7 +31,7 @@
       </a>
       <div class="script-tags" v-if="canRender">
         <a
-          v-if="props.showAllSites && cache.allSites"
+          v-if="filtersShowAllSites && (cache.allSites ??= isAllSitesScript(script))"
           v-text="`#${ALL_SITES_TAG}`"
           @click.prevent="onTagClick(ALL_SITES_TAG)"
           class="all-sites"
@@ -181,7 +181,7 @@
 import { i18n } from '@/common';
 import { INCOGNITO, INFERRED, kTag } from '@/common/consts';
 import { isInput, keyboardService, toggleTip } from '@/common/keyboard';
-import { ALL_SITES_TAG, getScriptHome, getScriptSupportUrl } from '@/common/script';
+import { ALL_SITES_TAG, getScriptHome, getScriptSupportUrl, isAllSitesScript } from '@/common/script';
 import { getLocaleString } from '@/common/string';
 import { EXTERNAL_LINK_PROPS, getActiveElement, showConfirmation } from '@/common/ui';
 import { formatTime } from '@/common/util';
@@ -208,7 +208,7 @@ import Tooltip from '@/common/ui/tooltip';
 import Icon from '@/common/ui/icon';
 import IconIncognito from '~icons/mdi/incognito';
 import IconIncognitoOff from '~icons/mdi/incognito-off';
-import { INCOGNITO_TITLES } from '@/options/utils';
+import { filtersShowAllSites, INCOGNITO_TITLES } from '@/options/utils';
 
 const props = defineProps([
   'script',
@@ -218,7 +218,6 @@ const props = defineProps([
   'hotkeys',
   'showHotkeys',
   'showVisit',
-  'showAllSites',
   'activeTags',
 ]);
 const emit = defineEmits([

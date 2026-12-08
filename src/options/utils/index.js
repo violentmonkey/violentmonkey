@@ -1,19 +1,21 @@
 import { reactive, ref } from 'vue';
 import { i18n, noop } from '@/common';
 import { kTag } from '@/common/consts';
+import hookSetting from '@/common/hook-setting';
 import { sendCmdDirectly } from '@/common/messaging';
 import { route } from '@/common/router';
-import { ALL_SITES_TAG, getScriptsTags } from '@/common/script';
+import { ALL_SITES_TAG, getScriptsTags, isAllSitesScript } from '@/common/script';
 
 export * from './search';
 
+/** Speedup and deflicker initial page load by not rendering an invisible script list */
+export const canRenderScripts = ref([SCRIPTS, TAB_RECYCLE, ''].includes(route.hash));
+export const filtersShowAllSites = ref();
 export const filteredScripts = ref([]);
 export const sortedScripts = ref([]);
 export const store = reactive({
   route,
   batch: null,
-  /** Speedup and deflicker initial page load by not rendering an invisible script list */
-  canRenderScripts: [SCRIPTS, TAB_RECYCLE, ''].includes(route.hash),
   scripts: [],
   removedScripts: [],
   /** @type {'all' | boolean} */
@@ -87,11 +89,11 @@ export function markRemove(script, removed) {
 
 /**
  * @param {UIScript[]} scripts
- * @param {boolean} [showAllSites] - match the built-in ALL_SITES_TAG too
  */
-export function performSearch(scripts, showAllSites) {
+export function performSearch(scripts) {
   const rules = store.search.rules;
   if (!rules?.length) return;
+  let showAllSites;
   for (const script of scripts) {
     const { $cache } = script;
     let show = 0;
@@ -100,7 +102,8 @@ export function performSearch(scripts, showAllSites) {
       const res =
         scope === kTag ? (
           (tags ||= $cache[kTag]).some(re.test, re) ||
-          showAllSites && re.test(ALL_SITES_TAG) && (allSites ??= $cache.allSites)
+          (showAllSites ??= filtersShowAllSites.value) && re.test(ALL_SITES_TAG)
+            && (allSites ??= $cache.allSites ??= isAllSitesScript(script))
         ) && 3 :
         (!scope || scope === 'name') && (m = re.exec(name ||= $cache.name)) &&
           ((marks ||= {})[m.index + 1e9/* padding the key for native sort() */] = m, 4) ||
@@ -146,6 +149,10 @@ export function setLocationHash(hash) {
   location.hash = hash || '';
 }
 
+export function setShowAllSites(val) {
+  filtersShowAllSites.value = val;
+}
+
 export function toggleBoolean(event) {
   const el = /** @type {HTMLTextAreaElement} */ event.target;
   const { selectionStart: start, selectionEnd: end, value } = el;
@@ -165,3 +172,6 @@ export async function updateTags() {
     ? await sendCmdDirectly('GetTags')
     : getScriptsTags(store.scripts);
 }
+
+if (!__.TEST) hookSetting('filters.showAllSites', setShowAllSites);
+else setShowAllSites(true);

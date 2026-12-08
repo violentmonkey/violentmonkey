@@ -10,6 +10,7 @@ let onReady = { __proto__: null };
 const get = key => options[key] ?? objectGet(options, key) ?? objectGet(defaults, key);
 const { hook, fire } = initHooks();
 const ready = (async () => {
+  if (__.TEST) return;
   let res, ver, vBG;
   if (__.MV3 && (
     res = BGDATA.opts

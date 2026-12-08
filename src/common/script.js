@@ -3,7 +3,7 @@ import { HOMEPAGE_URL, INFERRED, kTag, RUN_AT_RE, SUPPORT_URL } from './consts';
 import { getLocaleString } from './string';
 
 /** Built-in tag of the scripts that run on all sites, shown when its option is on */
-export const ALL_SITES_TAG = i18n('allSitesTag');
+export const ALL_SITES_TAG = /*@__PURE__*/i18n('allSitesTag');
 /** Will be encoded to avoid splitting the URL in devtools UI */
 const BAD_URL_CHAR = /[#/?]/g;
 /** Fullwidth range starts at 0xFF00, normal range starts at space char code 0x20 */

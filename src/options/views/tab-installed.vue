@@ -1,6 +1,6 @@
 <template>
   <div class="tab-installed" ref="scroller">
-    <template v-if="store.canRenderScripts">
+    <template v-if="canRenderScripts">
       <header class="flex">
         <div v-if="!showRecycle">
           <div class="btn-group">
@@ -153,7 +153,6 @@
           :focused="selectedScript === script"
           :showHotkeys="state.showHotkeys"
           :showVisit="filters.showVisit || filters.sort.startsWith(kSortVisit)"
-          :showAllSites="filters.showAllSites"
           :script
           :draggable
           :visible="index < state.batchRender.limit"
@@ -225,6 +224,7 @@ import { customCssElem, onMediaWidth, NARROW_WIDTH } from '@/common/ui/style';
 import ScriptSortModes, { getSortModes } from '@/common/ui/script-sort-modes.vue';
 import { ensureArray, formatByteLength, readBlob } from '@/common/util';
 import {
+  canRenderScripts, filtersShowAllSites,
   createSearchRules, filteredScripts, formatSizesStr, markRemove, performSearch, runInBatch, setLocationHash,
   SIZE_TITLES, sortedScripts, store, TOGGLE_OFF, TOGGLE_ON,
   CLICK_TAG, EDIT, REMOVE, RESTORE, SCROLL_DELTA, TOGGLE, UNDO, UPDATE,
@@ -422,7 +422,7 @@ function sortScripts(scripts) {
 /** @param onlyReorder - only set when invoked from watch() for options that reorder the list */
 function onUpdate(onlyReorder) {
   const scripts = [...getCurrentList()];
-  if (!onlyReorder) performSearch(scripts, filters.showAllSites);
+  if (!onlyReorder) performSearch(scripts);
   sortScripts(scripts);
   filteredScripts.value = !onlyReorder && state.search.rules.length
     ? scripts.filter(s => s.$cache.show)
@@ -523,8 +523,8 @@ async function onHashChange() {
   // which was hidden to avoid flicker on initial page load directly into the editor.
   if (id) setRoute(tab, true);
   // First time showing the list we need to tell v-if to keep it forever
-  if (!store.canRenderScripts) {
-    store.canRenderScripts = true;
+  if (!canRenderScripts.value) {
+    canRenderScripts.value = true;
     await loadData();
   }
   if (state.script) {
@@ -537,7 +537,7 @@ async function onHashChange() {
   renderScripts();
 }
 async function renderScripts() {
-  if (!store.canRenderScripts
+  if (!canRenderScripts.value
   || state.batchRender.limit === RENDER_ALL
   /* Skip rendering as the editor is being closed right now and we only have 1 script,
      we'll render in the next call after all scripts data is requested. */
@@ -832,11 +832,11 @@ function handleCancelBatchAction(e) {
 
 resetList();
 watch(showRecycle, resetList);
-watch(() => store.canRenderScripts && refList.value && draggableRaw.value,
+watch(() => canRenderScripts.value && refList.value && draggableRaw.value,
   dr => toggleDragging(refList.value, moveScript, dr));
 watch(() => state.search.value, debouncedSearch);
 watch(() => [filters.sort, filters.showEnabledFirst], lazyOrderUpdate);
-watch(() => filters.showAllSites, () => state.search.rules.length && onUpdate());
+watch(filtersShowAllSites, () => state.search.rules.length && onUpdate());
 disposables.push(
   watch(() => filters.viewSingleColumn, adjustScriptWidth),
   watch(() => filters.viewTable, adjustNarrowWidth, { immediate: true }),
@@ -893,6 +893,7 @@ Object.assign(handlers, {
 
 onMounted(() => {
   for (const key in filters) {
+    if (key === 'showAllSites') continue;
     disposables.push(hookSetting(`filters.${key}`, (val) => {
       filters[key] = key === 'sort' && !sortModes[val]
         ? Object.keys(sortModes)[0]
