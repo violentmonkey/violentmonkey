@@ -1,5 +1,12 @@
 import { isAllSitesPattern, isAllSitesScript } from '@/common/script';
 
+function checkAllSites(p) {
+  const res = Array.isArray(p)
+    ? isAllSitesPattern.call(true, p = p[0])
+    : isAllSitesPattern(p);
+  expect([p, res]).toEqual([p, this]);
+}
+
 test('isAllSitesPattern: broad patterns', () => {
   [
     '*',
@@ -11,9 +18,9 @@ test('isAllSitesPattern: broad patterns', () => {
     'http*://*',
     'http*://*/*',
     'http*',
-    '/.*/',
-    '/^https?://.*/',
-  ].forEach(p => expect([p, isAllSitesPattern(p)]).toEqual([p, true]));
+    ['/.*/'],
+    ['/^https?://.*/'],
+  ].forEach(checkAllSites, true);
 });
 
 test('isAllSitesPattern: narrow patterns', () => {
@@ -26,10 +33,10 @@ test('isAllSitesPattern: narrow patterns', () => {
     'https://bunkr.*/f/*',
     'file:///*',
     'foo/*',
-    '/^https://example\\.com/',
+    ['/^https://example\\.com/'],
     'example',
     '',
-  ].forEach(p => expect([p, isAllSitesPattern(p)]).toEqual([p, false]));
+  ].forEach(checkAllSites, false);
 });
 
 test('runsOnAllSites: meta and custom rules', () => {
