@@ -183,6 +183,7 @@ const reHASH = /#/;
 <script setup>
 import { computed, nextTick, onActivated, onDeactivated, onMounted, ref, watch } from 'vue';
 import { FMT_SIZE_KB_MB } from '@/common/consts';
+import { trueJoin } from '@/common/string';
 import VmCode from '@/common/ui/code';
 import VmExternals from '@/common/ui/externals';
 import LocaleGroup from '@/common/ui/locale-group';
