@@ -1,6 +1,7 @@
-import { getActiveTab, sendTabCmd } from '@/common';
+import { getActiveTab } from '@/common';
 import browser from '@/common/browser';
 import { AREA_INCOGNITO, AREA_TOP, CACHE_KEYS, kDownloadMode, PROMISE } from '@/common/consts';
+import { sendTabCmd } from '@/common/messaging';
 import { deepCopy } from '@/common/object';
 import { getScriptsByURL } from './db';
 import { setBadge } from './icon';

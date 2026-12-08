@@ -1,5 +1,5 @@
-import { readBlob } from '.';
 import { onClientMessage } from './messaging-sw';
+import { readBlob } from './util';
 import { kOptionsJson, kStorageJson, kUserJs, vmZipEntryName } from './zip';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate/browser';
 

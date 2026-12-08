@@ -1,6 +1,7 @@
-import { buffer2string, isEmpty, noop } from '@/common';
+import { isEmpty, noop } from '@/common';
 import browser from '@/common/browser';
 import { forEachEntry } from '@/common/object';
+import { buffer2string } from '@/common/util';
 import { CHROME } from './ua';
 
 let encoder;

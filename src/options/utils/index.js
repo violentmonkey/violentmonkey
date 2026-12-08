@@ -1,8 +1,11 @@
 import { reactive, ref } from 'vue';
-import { getScriptsTags, i18n, noop, sendCmdDirectly } from '@/common';
+import { i18n, noop } from '@/common';
 import { kTag } from '@/common/consts';
+import { sendCmdDirectly } from '@/common/messaging';
 import { route } from '@/common/router';
+import { getScriptsTags } from '@/common/script';
 import { ALL_SITES_TAG, runsOnAllSites } from '@/common/script-scope';
+import { getLocaleString, trueJoin } from '@/common/string';
 
 export * from './search';
 
@@ -67,6 +70,27 @@ export const INCOGNITO_TITLES = [
 ];
 /** Prevent wrapping for big space-separated numbers */
 export const formatSizesStr = str => str.trim().replace(/\x20/g, '\xA0');
+export const UIScriptCacheProxyHandler = {
+  /**
+   * @param {UIScriptCache} me
+   * @param {string} key
+   */
+  get(me, key) {
+    if (key === 'desc') {
+      const { custom, meta } = me.script;
+      const res = me[key] = [
+        meta[kName],
+        me.localeName,
+        meta[kDescription],
+        getLocaleString(meta, kDescription),
+        custom[kName],
+        custom[kDescription],
+        custom[kComment],
+      ]::trueJoin('\n');
+      return res;
+    }
+  },
+};
 
 export let K_SAVE; // deduced from the current CodeMirror keymap
 

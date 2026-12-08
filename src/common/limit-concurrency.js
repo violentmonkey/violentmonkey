@@ -1,4 +1,4 @@
-import { makePause } from '@/common/index';
+import { makePause } from '.';
 
 /**
  * @param {function} fn

@@ -16,7 +16,7 @@
         <setting-check :name="kGmCookieHttpOnly">
           <span>{{
             i18n('labelHttpOnlyCookie')
-          }} <ruby v-text="i18n('labelScriptOptionRequired')"/></span>
+          }} <ruby v-text="i18n('labelScriptOptionRequired')" class="inline-block"/></span>
         </setting-check>
       </tooltip>
     </section>
@@ -79,7 +79,7 @@
           <tooltip :content="i18n('labelXhrInjectHint')" align="start">
             <setting-check name="xhrInject">
               <span v-text="i18n('labelXhrInject', '<page>')"/>
-              <ruby v-text="i18n('labelXhrInjectNote')" class="ml-1"/>
+              <ruby v-text="i18n('labelXhrInjectNote')" class="ml-1 inline-block"/>
             </setting-check>
           </tooltip>
           <tooltip :content="i18n('labelFastInjectHint')" align="start">
@@ -155,7 +155,7 @@ const CAN_FAST_INJECT = __.MV3 || browser.contentScripts;
 </script>
 
 <script setup>
-import { noop, sendCmdDirectly } from '@/common';
+import { noop } from '@/common';
 import { DEFAULT_UPDATE_CRON } from '@/common/cron';
 import { onActivated, onDeactivated, reactive, ref, watch } from 'vue';
 import Tooltip from '@/common/ui/tooltip';
@@ -174,6 +174,7 @@ import VmBlacklist from './vm-blacklist';
 import VmDateInfo from './vm-date-info';
 import { kbdTypable } from '@/common/keyboard';
 import hookSetting from '@/common/hook-setting';
+import { sendCmdDirectly } from '@/common/messaging';
 
 const $el = ref();
 const $dlApi = ref();

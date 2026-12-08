@@ -271,11 +271,13 @@ declare interface VMScript {
 declare interface UIScriptCache {
   code?: string;
   desc: string;
+  localeName: string;
   /** Name search result for highlighting the match */
   marks?: RegExpExecArray[] & { tail: string };
   name: string;
   /** Search result grouping priority, 0: hide, 1: code, 2: desc, 3: tag, 4: name */
   show?: number;
+  script: VMScript;
   size: string;
   sizeNum: number;
   sizes: string;

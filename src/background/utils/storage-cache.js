@@ -1,8 +1,9 @@
-import { ensureArray, ignoreChromeErrors, isEmpty, keepAlive } from '@/common';
+import { ignoreChromeErrors, isEmpty, keepAlive } from '@/common';
 import browser from '@/common/browser';
 import initCache from '@/common/cache';
 import { INFERRED, WATCH_STORAGE } from '@/common/consts';
 import { deepCopy, deepCopyDiff, deepSize, forEachEntry } from '@/common/object';
+import { ensureArray } from '@/common/util';
 import { S_MSG_IN, S_MSG_OUT } from './broadcast';
 import { dbKeys, initializeDatabase, sizesPrefixRe } from './db';
 import { incognitoAllowed, init } from './init';

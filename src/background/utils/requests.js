@@ -1,8 +1,10 @@
-import { keepAlive, leaseBlobUrl, noop, sendTabCmd, string2uint8array } from '@/common';
+import { keepAlive, noop } from '@/common';
 import browser from '@/common/browser';
 import { CHARSET_UTF8, FORM_URLENCODED, UA_PROPS, UPLOAD } from '@/common/consts';
+import { sendTabCmd } from '@/common/messaging';
 import { deepEqual, forEachEntry, forEachValue } from '@/common/object';
 import { kGmDownloadViaApi } from '@/common/options-defaults';
+import { leaseBlobUrl, string2uint8array } from '@/common/util';
 import { initXHR } from '@/offscreen/xhr';
 import { DNR, DNR_ID_XHR, updateSessionRules, xhrRules } from './dnr';
 import downloadViaApi from './download-via-api';

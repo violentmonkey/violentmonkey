@@ -436,7 +436,7 @@ footer {
 }
 
 .dim {
-  color: var(--fill-5);
+  opacity: .5;
 }
 
 .upd[title] {

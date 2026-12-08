@@ -1,7 +1,8 @@
-import { browserWindows, getTab, getUniqId, i18n, isRemote, noop, sendTabCmd } from '@/common';
+import { browserWindows, getTab, getUniqId, i18n, isRemote, noop } from '@/common';
 import browser from '@/common/browser';
 import { executeScript } from '@/common/browser-scripts-api';
 import { FILE_GLOB_ALL, kMainFrame, NO_CACHE } from '@/common/consts';
+import { sendTabCmd } from '@/common/messaging';
 import cache from './cache';
 import { addPublicCommands } from './init';
 import { getOption } from './options';

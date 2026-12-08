@@ -1,7 +1,7 @@
 import { reactive } from 'vue';
-import { loadQuery } from '@/common';
+import { i18n } from '.';
 import { showConfirmation } from '@/common/ui';
-import { i18n } from './util';
+import { loadQuery } from './string';
 
 const stack = [];
 export const route = reactive(/** @type {VMRoute} */{});

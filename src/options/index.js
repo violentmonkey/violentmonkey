@@ -1,14 +1,16 @@
-import {
-  formatByteLength, getLocaleString, getScriptUpdateUrl, makePause, sendCmdDirectly, trueJoin,
-} from '@/common';
+import { makePause } from '@/common';
+import { getLocaleString } from '@/common/string';
 import { FMT_SIZE_KB_MB, FMT_SIZE_TIGHT, kOrigTag, kTag } from '@/common/consts';
 import handlers from '@/common/handlers';
 import { loadScriptIcon } from '@/common/load-script-icon';
+import { sendCmdDirectly } from '@/common/messaging';
+import { getScriptUpdateUrl } from '@/common/script';
 import { render } from '@/common/ui';
 import '@/common/ui/favicon';
 import '@/common/ui/style';
+import { formatByteLength } from '@/common/util';
 import {
-  formatSizesStr, kComment, kDescription, kName, kStorageSize, SIZE_TITLES, store, updateTags,
+  formatSizesStr, kName, kStorageSize, SIZE_TITLES, store, UIScriptCacheProxyHandler, updateTags,
 } from './utils';
 import App from './views/app';
 
@@ -24,27 +26,24 @@ loadData();
  * @param {string} [code]
  */
 function initScript(script, sizes, code) {
-  const $cache = script.$cache ??= {};
   const { custom, meta } = script;
   const localeName = getLocaleString(meta, kName);
-  const desc = [
-    meta[kName],
-    localeName,
-    meta[kDescription],
-    getLocaleString(meta, kDescription),
-    custom[kName],
-    custom[kDescription],
-    custom[kComment],
-  ]::trueJoin('\n');
-  const name = custom[kName] || localeName;
   let total = 0;
   let str = '';
+  let $cache = script.$cache;
+  if ($cache) {
+    delete $cache.desc;
+  } else {
+    $cache = script.$cache = Object.create(
+      new Proxy(/**@type{UIScriptCache}*/{ script }, UIScriptCacheProxyHandler)
+    );
+  }
   sizes.forEach((val, i) => {
     total += val;
     if (val) str += `${SIZE_TITLES[i]}: ${formatByteLength(val, FMT_SIZE_KB_MB)}\n`;
   });
-  $cache.desc = desc;
-  $cache.name = name;
+  $cache.localeName = localeName;
+  $cache.name = custom[kName] || localeName;
   $cache.size = formatByteLength(total, FMT_SIZE_TIGHT);
   $cache.sizes = formatSizesStr(str);
   $cache.sizeNum = total;

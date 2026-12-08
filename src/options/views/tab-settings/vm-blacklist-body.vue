@@ -6,8 +6,8 @@
 </template>
 
 <script>
-import { sendCmdDirectly } from '@/common';
 import { ERRORS } from '@/common/consts';
+import { sendCmdDirectly } from '@/common/messaging';
 </script>
 
 <script setup>

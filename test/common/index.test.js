@@ -1,6 +1,6 @@
-import {
-  compareVersion, debounce, dumpQuery, getLocaleString, isRemote, loadQuery, throttle,
-} from '@/common';
+import { debounce, getUniqId, isRemote } from '@/common';
+import { dumpQuery, getLocaleString, loadQuery } from '@/common/string';
+import { compareVersion, throttle } from '@/common/util';
 
 jest.useFakeTimers();
 
@@ -177,11 +177,11 @@ test('getUniqId polyfill matches Uint8Array.fromBase64', async () => {
   const bytes = new Uint8Array([42, 185, 206, 101, 79, 234, 50, 4, 248, 103, 121, 126]);
   crypto.getRandomValues = () => bytes;
   // use Uint8Array.fromBase64
-  expect((await import('@/common/util.js')).getUniqId('')).toBe(ID);
+  expect(getUniqId('')).toBe(ID);
   // force the polyfill
   Uint8Array.fromBase64 = null;
   jest.resetModules();
-  expect((await import('@/common/util.js')).getUniqId('')).toBe(ID);
+  expect(getUniqId('')).toBe(ID);
   // cleanup
   Uint8Array.fromBase64 = fromBase64;
   crypto.getRandomValues = getRandomValues;

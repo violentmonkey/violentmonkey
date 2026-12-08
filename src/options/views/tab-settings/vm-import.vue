@@ -20,9 +20,10 @@
 </template>
 
 <script setup>
-import { ensureArray, getUniqId, i18n, sendCmdDirectly } from '@/common';
+import { getUniqId, i18n } from '@/common';
 import { listenOnce } from '@/common/browser';
 import { kOrigTag, kTag, RUN_AT_RE } from '@/common/consts';
+import { sendCmdDirectly } from '@/common/messaging';
 import options from '@/common/options';
 import { showConfirmation } from '@/common/ui';
 import { kOptionsJson, kStorageJson, kUserJs, zipOrUnzip } from '@/common/zip';
@@ -31,6 +32,7 @@ import {
 } from '../../utils';
 import { onActivated, onMounted, reactive, ref } from 'vue';
 import SettingCheck from '@/common/ui/setting-check';
+import { ensureArray } from '@/common/util';
 
 const reports = reactive([]);
 const buttonImport = ref();

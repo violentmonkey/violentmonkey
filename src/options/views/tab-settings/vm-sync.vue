@@ -243,7 +243,7 @@
 import IconCloudUpload from '~icons/mdi/cloud-upload';
 import IconCloudDownload from '~icons/mdi/cloud-download';
 import IconSync from '~icons/mdi/sync';
-import { i18n, sendCmdDirectly } from '@/common';
+import { i18n } from '@/common';
 import {
   ACCESS_KEY_ID,
   ANONYMOUS,
@@ -269,6 +269,7 @@ import {
 } from '@/common/consts-sync';
 import { resolveGitServer } from '@/common/git-sync';
 import hookSetting from '@/common/hook-setting';
+import { sendCmdDirectly } from '@/common/messaging';
 import options from '@/common/options';
 import { computed, ref, watchEffect } from 'vue';
 import Tooltip from '@/common/ui/tooltip';

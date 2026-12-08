@@ -183,11 +183,14 @@
 </template>
 
 <script>
-import { formatTime, getLocaleString, getScriptHome, getScriptSupportUrl, i18n } from '@/common';
+import { i18n } from '@/common';
 import { INCOGNITO, INFERRED, kTag } from '@/common/consts';
 import { ALL_SITES_TAG, runsOnAllSites } from '@/common/script-scope';
 import { EXTERNAL_LINK_PROPS, getActiveElement, showConfirmation } from '@/common/ui';
 import { isInput, keyboardService, toggleTip } from '@/common/keyboard';
+import { getScriptHome, getScriptSupportUrl } from '@/common/script';
+import { getLocaleString } from '@/common/string';
+import { formatTime } from '@/common/util';
 import {
   CLICK_TAG, REMOVE, RESTORE, SCROLL_DELTA, TOGGLE, TOGGLE_OFF, TOGGLE_ON, UPDATE, kDescription,
   store,

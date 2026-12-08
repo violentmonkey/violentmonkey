@@ -1,4 +1,5 @@
-import { leaseBlobUrl, makePause } from '@/common/util';
+import { makePause } from '.';
+import { leaseBlobUrl } from './util';
 
 let chain = Promise.resolve();
 
