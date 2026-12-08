@@ -420,7 +420,7 @@ function sortScripts(scripts) {
 /** @param onlyReorder - only set when invoked from watch() for options that reorder the list */
 function onUpdate(onlyReorder) {
   const scripts = [...getCurrentList()];
-  if (!onlyReorder) performSearch(scripts);
+  if (!onlyReorder) performSearch(scripts, filters.showAllSites && !showRecycle.value);
   sortScripts(scripts);
   filteredScripts.value = !onlyReorder && state.search.rules.length
     ? scripts.filter(s => s.$cache.show)
@@ -834,6 +834,7 @@ watch(() => store.canRenderScripts && refList.value && draggableRaw.value,
   dr => toggleDragging(refList.value, moveScript, dr));
 watch(() => state.search.value, debouncedSearch);
 watch(() => [filters.sort, filters.showEnabledFirst], lazyOrderUpdate);
+watch(() => filters.showAllSites, () => state.search.rules.length && onUpdate());
 disposables.push(
   watch(() => filters.viewSingleColumn, adjustScriptWidth),
   watch(() => filters.viewTable, adjustNarrowWidth, { immediate: true }),
@@ -942,6 +943,7 @@ $minSearchWidth: 5em;
   /* Dark theme colors; the light ones are the fallbacks in var() */
   @media (prefers-color-scheme: dark) {
     --warn-color: hsl(35, 90%, 62%);
+    --all-sites-color: hsl(10, 60%, 65%);
   }
   header {
     position: sticky;

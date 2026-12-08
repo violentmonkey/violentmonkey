@@ -35,18 +35,26 @@
       </tooltip>
       <div class="script-tags" v-if="canRender">
         <a
-          v-for="(item, i) in cache[kTag].slice(0, 2)"
+          v-if="allSites"
+          v-text="`#${ALL_SITES_TAG}`"
+          :title="i18n('titleAllSites')"
+          @click.prevent="onTagClick(ALL_SITES_TAG)"
+          class="all-sites"
+          :class="{ active: activeTags?.includes(ALL_SITES_TAG) }"
+        ></a>
+        <a
+          v-for="(item, i) in tags.slice(0, 2)"
           :key="i"
           v-text="`#${item}`"
           @click.prevent="onTagClick(item)"
           :class="{ active: activeTags?.includes(item) }"
           :data-tag="item"
         ></a>
-        <Dropdown v-if="cache[kTag].length > 2">
+        <Dropdown v-if="tags.length > 2">
           <a>...</a>
           <template #content>
             <a
-              v-for="(item, i) in cache[kTag].slice(2)"
+              v-for="(item, i) in tags.slice(2)"
               :key="i"
               class="dropdown-menu-item"
               v-text="`#${item}`"
@@ -177,7 +185,7 @@
 <script>
 import { i18n } from '@/common';
 import { INCOGNITO, INFERRED, kTag } from '@/common/consts';
-import { runsOnAllSites } from '@/common/script-scope';
+import { ALL_SITES_TAG, runsOnAllSites } from '@/common/script-scope';
 import { EXTERNAL_LINK_PROPS, getActiveElement, showConfirmation } from '@/common/ui';
 import { isInput, keyboardService, toggleTip } from '@/common/keyboard';
 import { getScriptHome, getScriptSupportUrl } from '@/common/script';
@@ -249,6 +257,13 @@ const cache = computed(() => /**@type{UIScriptCache}*/props.script.$cache);
 const isLarge = computed(() => cache.value.sizeNum - cache.value.sizesNum[1] >= LARGE_SCRIPT_BYTES);
 const allSites = computed(() => props.showAllSites && !isRemoved.value
   && runsOnAllSites(props.script));
+/** Without the user's own `all-sites` tag when the built-in one is shown */
+const tags = computed(() => {
+  const res = cache.value[kTag];
+  return allSites.value && res.includes(ALL_SITES_TAG)
+    ? res.filter(t => t !== ALL_SITES_TAG)
+    : res;
+});
 const canUpdate = computed(() => props.script.$canUpdate);
 const notDataUrlRe = /^(?!data:)/;
 const canUpdateDeps = computed(() => {
@@ -472,6 +487,9 @@ $removedItemHeight: calc(
       color: var(--fill-6);
       font-weight: bold;
     }
+    a.all-sites { // after .active and a:hover to keep its color
+      color: var(--all-sites-color, hsl(10, 55%, 40%));
+    }
   }
   &-buttons {
     display: flex;
@@ -551,16 +569,6 @@ $removedItemHeight: calc(
   }
   .visit {
     color: var(--fill-8);
-  }
-  &-all-sites {
-    flex: none;
-    padding: 0 .5em;
-    border: 1px solid currentColor;
-    border-radius: 1em;
-    font-size: .8em;
-    line-height: 1.6;
-    white-space: nowrap;
-    color: var(--warn-color, hsl(30, 90%, 38%));
   }
   .size.large {
     color: var(--warn-color, hsl(30, 90%, 38%));

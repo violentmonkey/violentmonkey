@@ -770,8 +770,8 @@ labelSettings:
   description: Label shown on the top of settings page
   message: Settings
 labelShowAllSites:
-  description: NEW_LOCALE_ITEM
-  message: ''
+  description: Option in the dashboard to show the built-in #all-sites tag on scripts that run on every website.
+  message: 'Show #all-sites tag for global scripts'
 labelShowOrder:
   description: Label for option in dashboard -> script list
   message: Show execution order positions
