@@ -2,7 +2,6 @@ import { makePause } from '@/common';
 import { getLocaleString, trueJoin } from '@/common/string';
 import { FMT_SIZE_KB_MB, FMT_SIZE_TIGHT, kOrigTag, kTag } from '@/common/consts';
 import handlers from '@/common/handlers';
-import hookSetting from '@/common/hook-setting';
 import { loadScriptIcon } from '@/common/load-script-icon';
 import { sendCmdDirectly } from '@/common/messaging';
 import { getScriptUpdateUrl, isAllSitesScript } from '@/common/script';
@@ -11,15 +10,14 @@ import '@/common/ui/favicon';
 import '@/common/ui/style';
 import { formatByteLength } from '@/common/util';
 import {
+  filtersShowAllSites,
   formatSizesStr, kComment, kDescription, kName, kStorageSize, SIZE_TITLES, store, updateTags,
 } from './utils';
 import App from './views/app';
 
 const NON_WS_RE = /\S/;
-let showAllSites;
 let updateThrottle;
 
-if (!__.TEST) hookSetting('filters.showAllSites', updateShowAllSites); else showAllSites = true;
 render(App);
 loadData();
 
@@ -27,10 +25,11 @@ loadData();
  * @param {UIScript} script
  * @param {number[]} sizes
  * @param {string} [code]
+ * @param {boolean} [showAllSites] cached value to skip value access tracking in Vue
  */
-function initScript(script, sizes, code) {
+function initScript(script, sizes, code, showAllSites = filtersShowAllSites.value) {
   // Calculating everything eagerly now while the object is raw and not a multilayered Vue Proxy
-  const $cache = script.$cache ||= {};
+  const $cache = /**@type{UIScriptCache}*/script.$cache ||= {};
   const { custom, meta } = script;
   const localeName = getLocaleString(meta, kName);
   const desc = [
@@ -78,12 +77,13 @@ async function requestData(id) {
     allData || sendCmdDirectly('GetData', { id, sizes: true, sync: true }, { retry: true })
   );
   const { [SCRIPTS]: allScripts, sizes, ...auxData } = data;
-  Object.assign(store, auxData); // initScripts needs `cache` in store
   const scripts = [];
   const removedScripts = [];
+  const showAllSites = filtersShowAllSites.value;
+  Object.assign(store, auxData); // initScripts needs `cache` in store
   // modifying scripts without triggering reactivity
   allScripts.forEach((script, i) => {
-    initScript(script, sizes[i]);
+    initScript(script, sizes[i], '', showAllSites);
     (script.config.removed ? removedScripts : scripts).push(script);
   });
   // now we can render
@@ -107,17 +107,6 @@ function getUniqTags(script, custom = script.custom, meta) {
       : [...authorTags, ...userTags];
   const uniqTags = tags.length ? [...new Set(tags.filter(NON_WS_RE.test, NON_WS_RE))] : tags;
   return meta ? uniqTags : uniqTags.join('\n');
-}
-
-function updateShowAllSites(val) {
-  if (val && showAllSites === false) {
-    showAllSites = val;
-    for (const /**@type{UIScript[]}*/list of [store.scripts, store.removedScripts]) {
-      for (const script of list) script.$cache.allSites = isAllSitesScript(script);
-    }
-  } else {
-    showAllSites = val;
-  }
 }
 
 Object.assign(handlers, {

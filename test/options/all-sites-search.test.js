@@ -1,3 +1,4 @@
+import { filtersShowAllSites } from '@/options/utils';
 import { createSearchRules } from '@/options/utils/search';
 import { ALL_SITES_TAG, isAllSitesScript } from '@/common/script';
 
@@ -22,7 +23,8 @@ const ownTag = makeScript(['https://example.com/*'], [ALL_SITES_TAG]);
 
 function search(text, allSites = true) {
   store.search = createSearchRules(text);
-  performSearch([broad, narrow, ownTag], allSites);
+  filtersShowAllSites.value = allSites;
+  performSearch([broad, narrow, ownTag]);
   return [broad.$cache.show, narrow.$cache.show, ownTag.$cache.show];
 }
 
