@@ -1,5 +1,5 @@
+import { tryUrl } from '.';
 import { API_BASE, CREATE_METHOD, OWNER, REPO, REPO_URL } from './consts-sync';
-import { tryUrl } from './util';
 
 const KNOWN_HOSTS = {
   __proto__: null,

@@ -1,4 +1,4 @@
-import { promiseResolvers } from './util';
+import { promiseResolvers } from '.';
 
 export const handlersSW = { __proto__: null };
 

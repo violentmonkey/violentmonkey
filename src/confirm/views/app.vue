@@ -123,7 +123,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import Tooltip from '@/common/ui/tooltip';
-import { debounce, formatByteLength, i18n, isRemote, makePause } from '@/common';
+import { debounce, i18n, isRemote, makePause } from '@/common';
 import browser from '@/common/browser';
 import { FMT_SIZE_KB_MB } from '@/common/consts';
 import { keyboardService, isMacintosh } from '@/common/keyboard';
@@ -138,6 +138,7 @@ import { externalEditorInfoUrl } from '@/common/ui';
 import Icon from '@/common/ui/icon';
 import SettingCheck from '@/common/ui/setting-check';
 import VmExternals from '@/common/ui/externals';
+import { formatByteLength } from '@/common/util';
 
 const KEEP_INFO_DELAY = 5000;
 const RETRY_DELAY = 3000;

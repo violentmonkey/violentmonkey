@@ -1,4 +1,4 @@
-import { debounce, keepAlive, noop, normalizeKeys } from '@/common';
+import { debounce, keepAlive, noop } from '@/common';
 import browser from '@/common/browser';
 import { kMainFrame, TIMEOUT_HOUR } from '@/common/consts';
 import {
@@ -7,7 +7,7 @@ import {
   SYNC_PUSH,
   USER_CONFIG,
 } from '@/common/consts-sync';
-import { forEachEntry, objectSet } from '@/common/object';
+import { forEachEntry, normalizeKeys, objectSet } from '@/common/object';
 import { getScriptData, parseScriptData, serializeScriptData } from './script-format';
 import { getItemFilename, getURI } from './remote-name';
 import { getOption, setOption } from '../utils';

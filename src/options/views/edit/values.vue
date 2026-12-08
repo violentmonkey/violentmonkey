@@ -132,7 +132,7 @@
 
 <script setup>
 import { computed, nextTick, onActivated, onDeactivated, ref, watch } from 'vue';
-import { dumpScriptValue, formatByteLength, i18n, isEmpty } from '@/common';
+import { i18n, isEmpty } from '@/common';
 import { handleTabNavigation, keyboardService } from '@/common/keyboard';
 import { deepCopy, deepEqual, forEachEntry, mapEntry } from '@/common/object';
 import options from '@/common/options';
@@ -148,6 +148,7 @@ import LocaleGroup from '@/common/ui/locale-group';
 import { getActiveElement, showMessage } from '@/common/ui';
 import { CTRL_META } from '@/common/ui/util';
 import SettingText from '@/common/ui/setting-text';
+import { dumpScriptValue, formatByteLength } from '@/common/util';
 import { K_SAVE, kStorageSize, toggleBoolean } from '../../utils';
 
 const props = defineProps({

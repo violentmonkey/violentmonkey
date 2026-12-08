@@ -1,5 +1,6 @@
-import { kContentType } from '@/common/consts';
-import { blob2base64, isDataUri } from './util';
+import { isDataUri } from '.';
+import { kContentType } from './consts';
+import { blob2base64 } from './util';
 
 export const nullBool2string = v => v ? '1' : v == null ? '' : '0';
 

@@ -1,7 +1,7 @@
 import { createApp, h, reactive } from 'vue';
 import Modal from './modal';
-import { i18n } from '@/common/util';
 import Message from './message';
+import { i18n } from '@/common';
 import { VM_HOME } from '@/common/consts';
 import { trueJoin } from '@/common/string';
 

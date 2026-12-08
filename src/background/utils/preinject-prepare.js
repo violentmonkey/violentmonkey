@@ -1,10 +1,11 @@
-import { getUniqId, leaseBlobUrl } from '@/common';
+import { getUniqId } from '@/common';
 import {
   __CODE, AREA_TOP, CACHE_KEYS, HOMEPAGE_URL, kDownloadMode, KNOWN_INJECT_INTO, kOrigTag, kTag,
   META_STR, METABLOCK_RE, NEWLINE_END_RE, PROMISE, UNWRAP,
 } from '@/common/consts';
 import { deepSize, forEachValue, mapEntry, objectPick } from '@/common/object';
 import { getScriptName, getScriptPrettyUrl } from '@/common/script';
+import { leaseBlobUrl } from '@/common/util';
 import { getScriptsByURL, kTryVacuuming } from './db';
 import { registerDnrBlob } from './dnr';
 import { inIncognitoContext } from './init';

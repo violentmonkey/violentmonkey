@@ -1,4 +1,4 @@
-import { compareVersion, i18n } from '@/common';
+import { i18n } from '@/common';
 import {
   __CODE, FETCH_OPTS, METABLOCK_RE, NO_CACHE, TIMEOUT_MAX,
 } from '@/common/consts';
@@ -8,6 +8,7 @@ import {
 import { kUpdateCron, kUpdateEnabledScriptsOnly } from '@/common/options-defaults';
 import { getScriptName, getScriptUpdateUrl } from '@/common/script';
 import { trueJoin } from '@/common/string';
+import { compareVersion } from '@/common/util';
 import broadcast from './broadcast';
 import { fetchResources, getScriptById, getScripts, notifyToOpenScripts, parseScript } from './db';
 import { addOwnCommands, init } from './init';

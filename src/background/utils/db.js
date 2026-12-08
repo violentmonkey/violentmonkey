@@ -1,6 +1,4 @@
-import {
-  dataUri2text, i18n, ignoreChromeErrors, isDataUri, isRemote, isValidHttpUrl, makePause,
-} from '@/common';
+import { i18n, ignoreChromeErrors, isDataUri, isRemote, isValidHttpUrl, makePause } from '@/common';
 import {
   AREA_INCOGNITO, AREA_TOP, CACHE_KEYS, FETCH_OPTS, INCOGNITO, INFERRED, kDownloads, kTag, PROMISE,
   REQ_KEYS, TIMEOUT_24HOURS, TIMEOUT_WEEK, TL_AWAIT, VALUE_IDS,
@@ -11,6 +9,7 @@ import {
   getScriptUpdateUrl, isGmStorageGranted,
 } from '@/common/script';
 import { trueJoin } from '@/common/string';
+import { dataUri2text } from '@/common/util';
 import pluginEvents from '../plugin/events';
 import broadcast from './broadcast';
 import {

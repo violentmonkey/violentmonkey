@@ -1,4 +1,4 @@
-import { buffer2string, readBlob } from '@/common';
+import { buffer2string, readBlob } from '@/common/util';
 import { decodeResource } from '@/injected/content/util';
 
 const stringAsBase64 = str => btoa(buffer2string(new TextEncoder().encode(str).buffer));

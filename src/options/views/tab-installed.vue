@@ -191,7 +191,7 @@
 import { computed, reactive, nextTick, onMounted, watch, ref, onBeforeUnmount } from 'vue';
 import Dropdown from '@/common/ui/dropdown';
 import Tooltip from '@/common/ui/tooltip';
-import { i18n, debounce, ensureArray, formatByteLength, readBlob } from '@/common';
+import { i18n, debounce } from '@/common';
 import {
   INCOGNITO, INFERRED, kSortAlpha, kSortAuthor, kSortExec, kSortSize, kSortUpdate, kSortVisit,
 } from '@/common/consts';
@@ -221,6 +221,7 @@ import IconUserDown from '~icons/tdesign/user-arrow-down';
 import SettingCheck from '@/common/ui/setting-check';
 import { customCssElem, onMediaWidth, NARROW_WIDTH } from '@/common/ui/style';
 import ScriptSortModes, { getSortModes } from '@/common/ui/script-sort-modes.vue';
+import { ensureArray, formatByteLength, readBlob } from '@/common/util';
 import {
   createSearchRules, filteredScripts, formatSizesStr, markRemove, performSearch, runInBatch, setLocationHash,
   SIZE_TITLES, sortedScripts, store, TOGGLE_OFF, TOGGLE_ON,

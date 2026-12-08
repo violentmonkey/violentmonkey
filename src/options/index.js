@@ -1,4 +1,4 @@
-import { formatByteLength, makePause } from '@/common';
+import { makePause } from '@/common';
 import { getLocaleString } from '@/common/string';
 import { FMT_SIZE_KB_MB, FMT_SIZE_TIGHT, kOrigTag, kTag } from '@/common/consts';
 import handlers from '@/common/handlers';
@@ -8,6 +8,7 @@ import { getScriptUpdateUrl } from '@/common/script';
 import { render } from '@/common/ui';
 import '@/common/ui/favicon';
 import '@/common/ui/style';
+import { formatByteLength } from '@/common/util';
 import {
   formatSizesStr, kName, kStorageSize, SIZE_TITLES, store, UIScriptCacheProxyHandler, updateTags,
 } from './utils';

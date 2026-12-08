@@ -5,10 +5,8 @@
  * use only ::safe() globals that are initialized in a corresponding safe-globals* file,
  * use __proto__:null or get/set own props explicitly. */
 
-export {
-  dumpScriptValue,
-  isEmpty,
-} from '@/common';
+export { isEmpty } from '@/common';
+export { dumpScriptValue } from '@/common/util';
 export * from '@/common/consts';
 
 export const CONSOLE_METHODS = ['log', 'info', 'warn', ERROR, 'debug'];

@@ -20,7 +20,7 @@
 </template>
 
 <script setup>
-import { ensureArray, getUniqId, i18n } from '@/common';
+import { getUniqId, i18n } from '@/common';
 import { listenOnce } from '@/common/browser';
 import { kOrigTag, kTag, RUN_AT_RE } from '@/common/consts';
 import { sendCmdDirectly } from '@/common/messaging';
@@ -32,6 +32,7 @@ import {
 } from '../../utils';
 import { onActivated, onMounted, reactive, ref } from 'vue';
 import SettingCheck from '@/common/ui/setting-check';
+import { ensureArray } from '@/common/util';
 
 const reports = reactive([]);
 const buttonImport = ref();

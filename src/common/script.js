@@ -1,6 +1,6 @@
+import { i18n, tryUrl } from '.';
 import { HOMEPAGE_URL, INFERRED, kTag, RUN_AT_RE, SUPPORT_URL } from './consts';
 import { getLocaleString } from './string';
-import { i18n, tryUrl } from './util';
 
 /** Will be encoded to avoid splitting the URL in devtools UI */
 const BAD_URL_CHAR = /[#/?]/g;
