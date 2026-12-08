@@ -462,16 +462,15 @@ $removedItemHeight: calc(
     a {
       margin-right: 4px;
       cursor: pointer;
-      color: var(--fill-4);
+      color: var(--fill-6);
       &:hover {
-        color: var(--fill-6);
+        text-decoration: underline;
       }
     }
     .active {
-      color: var(--fill-6);
       font-weight: bold;
     }
-    a.all-sites { // after .active and a:hover to keep its color
+    .all-sites { // after .active and a:hover to keep its color
       color: var(--all-sites-color, hsl(10, 55%, 40%));
     }
   }
