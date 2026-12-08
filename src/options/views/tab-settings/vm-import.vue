@@ -53,10 +53,8 @@ onMounted(() => {
 onActivated(() => {
   if (++store.isEmpty === 2) {
     const btn = buttonImport.value;
-    if (btn.getBoundingClientRect().y > innerHeight / 2) {
-      btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-    setTimeout(() => btn.focus());
+    btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    btn.click();
   }
 });
 
