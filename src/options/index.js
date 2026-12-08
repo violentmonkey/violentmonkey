@@ -1,22 +1,25 @@
 import { makePause } from '@/common';
-import { getLocaleString } from '@/common/string';
+import { getLocaleString, trueJoin } from '@/common/string';
 import { FMT_SIZE_KB_MB, FMT_SIZE_TIGHT, kOrigTag, kTag } from '@/common/consts';
 import handlers from '@/common/handlers';
+import hookSetting from '@/common/hook-setting';
 import { loadScriptIcon } from '@/common/load-script-icon';
 import { sendCmdDirectly } from '@/common/messaging';
-import { getScriptUpdateUrl } from '@/common/script';
+import { getScriptUpdateUrl, isAllSitesScript } from '@/common/script';
 import { render } from '@/common/ui';
 import '@/common/ui/favicon';
 import '@/common/ui/style';
 import { formatByteLength } from '@/common/util';
 import {
-  formatSizesStr, kName, kStorageSize, SIZE_TITLES, store, UIScriptCacheProxyHandler, updateTags,
+  formatSizesStr, kComment, kDescription, kName, kStorageSize, SIZE_TITLES, store, updateTags,
 } from './utils';
 import App from './views/app';
 
 const NON_WS_RE = /\S/;
+let showAllSites;
 let updateThrottle;
 
+if (!__.TEST) hookSetting('filters.showAllSites', updateShowAllSites); else showAllSites = true;
 render(App);
 loadData();
 
@@ -26,24 +29,29 @@ loadData();
  * @param {string} [code]
  */
 function initScript(script, sizes, code) {
+  // Calculating everything eagerly now while the object is raw and not a multilayered Vue Proxy
+  const $cache = script.$cache ||= {};
   const { custom, meta } = script;
   const localeName = getLocaleString(meta, kName);
+  const desc = [
+    meta[kName],
+    localeName,
+    meta[kDescription],
+    getLocaleString(meta, kDescription),
+    custom[kName],
+    custom[kDescription],
+    custom[kComment],
+  ]::trueJoin('\n');
+  const name = custom[kName] || localeName;
   let total = 0;
   let str = '';
-  let $cache = script.$cache;
-  if ($cache) {
-    delete $cache.desc;
-  } else {
-    $cache = script.$cache = Object.create(
-      new Proxy(/**@type{UIScriptCache}*/script, UIScriptCacheProxyHandler)
-    );
-  }
   sizes.forEach((val, i) => {
     total += val;
     if (val) str += `${SIZE_TITLES[i]}: ${formatByteLength(val, FMT_SIZE_KB_MB)}\n`;
   });
-  $cache.localeName = localeName;
-  $cache.name = custom[kName] || localeName;
+  $cache.allSites = showAllSites ? isAllSitesScript(script) : null;
+  $cache.desc = desc;
+  $cache.name = name;
   $cache.size = formatByteLength(total, FMT_SIZE_TIGHT);
   $cache.sizes = formatSizesStr(str);
   $cache.sizeNum = total;
@@ -99,6 +107,17 @@ function getUniqTags(script, custom = script.custom, meta) {
       : [...authorTags, ...userTags];
   const uniqTags = tags.length ? [...new Set(tags.filter(NON_WS_RE.test, NON_WS_RE))] : tags;
   return meta ? uniqTags : uniqTags.join('\n');
+}
+
+function updateShowAllSites(val) {
+  if (val && showAllSites === false) {
+    showAllSites = val;
+    for (const /**@type{UIScript[]}*/list of [store.scripts, store.removedScripts]) {
+      for (const script of list) script.$cache.allSites = isAllSitesScript(script);
+    }
+  } else {
+    showAllSites = val;
+  }
 }
 
 Object.assign(handlers, {

@@ -1,6 +1,5 @@
 import { createSearchRules } from '@/options/utils/search';
-import { UIScriptCacheProxyHandler } from '@/options/utils';
-import { ALL_SITES_TAG } from '@/common/script';
+import { ALL_SITES_TAG, isAllSitesScript } from '@/common/script';
 
 jest.mock('@/common/router', () => ({ route: {} }));
 
@@ -11,8 +10,10 @@ const makeScript = (match, tags = []) => {
     meta: { match, include: [], tag: tags },
     custom: {},
   };
-  const cache = script.$cache = Object.create(new Proxy(script, UIScriptCacheProxyHandler));
-  Object.assign(cache, { tag: tags, name: 'name', desc: '', code: '' });
+  script.$cache = {
+    allSites: isAllSitesScript(script),
+    tag: tags, name: 'name', desc: '', code: '',
+  };
   return script;
 };
 const broad = makeScript(['*://*/*'], ['foo']);
