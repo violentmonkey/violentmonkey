@@ -65,7 +65,7 @@
            :tabIndex>
           <img :src="icon">
           <span v-text="host"/>
-          <span v-text="tail" class="dim"/>
+          <span v-text="tail" class="dim ellipsis"/>
         </a>
       </div>
     </div>

@@ -207,6 +207,7 @@ footer {
     }
     a {
       text-decoration: none;
+      flex-wrap: nowrap;
     }
     .icon, img {
       flex-basis: $findIconSize;
