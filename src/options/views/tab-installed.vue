@@ -82,6 +82,12 @@
               <Icon name="search" />
             </label>
           </form>
+          <select class="tags"
+                  @focus="store.tags ||= getScriptsTags(store.scripts)"
+                  @input="onTagSelected">
+            <option class="tag" value="" v-text="`#${filtersShowAllSites ? ALL_SITES_TAG : ''}`"/>
+            <option v-for="tag in store.tags" :key="tag" class="tag" v-text="'#' + tag"/>
+          </select>
           <Dropdown align="right">
             <a class="btn-ghost" tabindex="0" :class="{'has-error': state.search.error}">
               <Icon name="question"></Icon>
@@ -203,7 +209,7 @@ import { keyboardService, handleTabNavigation, kbdTypable, kbdNavigatable } from
 import { sendCmdDirectly } from '@/common/messaging';
 import { loadData } from '@/options';
 import { defaultsFilters } from '@/common/options-defaults';
-import { ALL_SITES_TAG } from '@/common/script';
+import { ALL_SITES_TAG, getScriptsTags } from '@/common/script';
 import { trueJoin } from '@/common/string';
 import { EXTERNAL_LINK_PROPS, getActiveElement, isTouch, showConfirmation, showMessage, vFocus } from '@/common/ui';
 import Icon from '@/common/ui/icon';
@@ -222,6 +228,7 @@ import IconUserDown from '~icons/tdesign/user-arrow-down';
 import SettingCheck from '@/common/ui/setting-check';
 import { customCssElem, onMediaWidth, NARROW_WIDTH } from '@/common/ui/style';
 import ScriptSortModes, { getSortModes } from '@/common/ui/script-sort-modes.vue';
+import { insertTextWithUndo } from '@/common/ui/util';
 import { ensureArray, formatByteLength, readBlob } from '@/common/util';
 import {
   canRenderScripts, filtersShowAllSites,
@@ -824,6 +831,12 @@ function bindKeys() {
   );
 }
 
+function onTagSelected({ target }) {
+  if (target.value) {
+    insertTextWithUndo(refSearch.value, target.value, true);
+    target.value = '';
+  }
+}
 function handleCancelBatchAction(e) {
   if (!getDataBatchAction(e)) {
     state.batchAction.action = null;
@@ -1143,6 +1156,11 @@ $minSearchWidth: 5em;
 }
 .rotate {
   animation: 4s linear infinite rotate;
+}
+
+select.tags {
+  flex: 1 1;
+  min-width: 0;
 }
 
 @keyframes rotate {
