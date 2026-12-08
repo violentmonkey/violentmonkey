@@ -208,15 +208,14 @@ import Tooltip from '@/common/ui/tooltip';
 import Icon from '@/common/ui/icon';
 import IconIncognito from '~icons/mdi/incognito';
 import IconIncognitoOff from '~icons/mdi/incognito-off';
-import { filtersShowAllSites, INCOGNITO_TITLES } from '@/options/utils';
+import {
+  filtersShowAllSites, INCOGNITO_TITLES, scriptHotkeys as hotkeys, showHotkeys, viewTable,
+} from '../utils';
 
 const props = defineProps([
   'script',
   'visible',
-  'viewTable',
   'focused',
-  'hotkeys',
-  'showHotkeys',
   'showVisit',
   'activeTags',
 ]);

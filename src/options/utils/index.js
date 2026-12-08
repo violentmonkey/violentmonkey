@@ -1,6 +1,6 @@
 import { reactive, ref } from 'vue';
 import { i18n, noop } from '@/common';
-import { kTag } from '@/common/consts';
+import { INCOGNITO, kTag } from '@/common/consts';
 import hookSetting from '@/common/hook-setting';
 import { sendCmdDirectly } from '@/common/messaging';
 import { route } from '@/common/router';
@@ -13,6 +13,8 @@ export * from './search';
 export const canRenderScripts = ref([SCRIPTS, TAB_RECYCLE, ''].includes(route.hash));
 export const filtersShowAllSites = ref();
 export const filteredScripts = ref([]);
+export const showHotkeys = ref();
+export const viewTable = ref();
 export const sortedScripts = ref([]);
 export const store = reactive({
   route,
@@ -55,6 +57,14 @@ export const SCROLL_DELTA = 'scrollDelta';
 export const TOGGLE = 'toggle';
 export const UNDO = 'undo';
 export const UPDATE = 'update';
+export const scriptHotkeys = {
+  [EDIT]: 'e',
+  [INCOGNITO]: 'i',
+  [TOGGLE]: 'space',
+  [UPDATE]: 'r',
+  [RESTORE]: 'r',
+  [REMOVE]: 'x',
+};
 
 // Same order as getSizes and sizesPrefixRe
 export const SIZE_TITLES = [

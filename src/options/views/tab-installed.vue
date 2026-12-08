@@ -147,23 +147,20 @@
         ref="refList"
         :style="{
           '--num-columns': state.numColumns,
-          '--num-icons': 6.5 + store[INCOGNITO] - filters.viewTable,
+          '--num-icons': 6.5 + store[INCOGNITO] - viewTable,
         }"
         :data-columns="state.numColumns"
         :data-show-order="filters.showOrder || null"
-        :data-table="filters.viewTable || null">
+        :data-table="viewTable || null">
         <ScriptItem
           v-for="(script, index) in sortedScripts"
           v-show="script.$cache.show !== 0"
           :key="script.props.id"
           :focused="selectedScript === script"
-          :showHotkeys="state.showHotkeys"
-          :showVisit="filters.showVisit || filters.sort.startsWith(kSortVisit)"
+          :showVisit
           :script
           :draggable
           :visible="index < state.batchRender.limit"
-          :viewTable="filters.viewTable"
-          :hotkeys="scriptHotkeys"
           :activeTags
           v-on="{
             [REMOVE]: handleActionRemove,
@@ -231,7 +228,7 @@ import ScriptSortModes, { getSortModes } from '@/common/ui/script-sort-modes.vue
 import { insertTextWithUndo } from '@/common/ui/util';
 import { ensureArray, formatByteLength, readBlob } from '@/common/util';
 import {
-  canRenderScripts, filtersShowAllSites,
+  canRenderScripts, filtersShowAllSites, showHotkeys, scriptHotkeys, viewTable,
   createSearchRules, filteredScripts, formatSizesStr, markRemove, performSearch, runInBatch, setLocationHash,
   SIZE_TITLES, sortedScripts, store, TOGGLE_OFF, TOGGLE_ON,
   CLICK_TAG, EDIT, REMOVE, RESTORE, SCROLL_DELTA, TOGGLE, UNDO, UPDATE,
@@ -271,14 +268,6 @@ const conditionScriptFocused = `${conditionNotSearch} && selectedScript && !show
 const conditionScriptFocusedRecycle = `${conditionNotSearch} && selectedScript && showRecycle`;
 const conditionScriptFocusedWithoutButton = `${conditionNotSearch} && !buttonFocus`;
 const conditionHotkeys = `${conditionNotSearch} && selectedScript && showHotkeys`;
-const scriptHotkeys = {
-  [EDIT]: 'e',
-  [INCOGNITO]: 'i',
-  [TOGGLE]: 'space',
-  [UPDATE]: 'r',
-  [RESTORE]: 'r',
-  [REMOVE]: 'x',
-};
 const registerHotkey = (callback, items) => items.map(([key, condition, caseSensitive]) => (
   keyboardService.register(key, callback, { condition, caseSensitive })
 ));
@@ -304,7 +293,6 @@ const kScrollTop = 'scrollTop';
 const state = reactive({
   focusedIndex: -1,
   menuNew: false,
-  showHotkeys: false,
   search: store.search = {
     value: '',
     error: null,
@@ -325,6 +313,7 @@ const state = reactive({
 });
 
 const showRecycle = computed(() => store.route.paths[0] === TAB_RECYCLE);
+const showVisit = computed(() => filters.showVisit || filters.sort.startsWith(kSortVisit));
 const draggableRaw = computed(() => !showRecycle.value && filters.sort.startsWith(kSortExec));
 const draggable = computed(() => isTouch && draggableRaw.value);
 const currentSort = computed(() => sortModes[filters.sort] || false/* to avoid ?. for invalid mode */);
@@ -612,7 +601,7 @@ function adjustNarrowWidth(isTable) {
   onMediaWidth(NARROW_WIDTH + (isTable ? 90 / devicePixelRatio : 0), true);
 }
 function adjustScriptWidth() {
-  const widths = filters.viewTable ? columnsForTableMode : columnsForCardsMode;
+  const widths = viewTable.value ? columnsForTableMode : columnsForCardsMode;
   state.numColumns = filters.viewSingleColumn ? 1
     : widths.findIndex(w => window.innerWidth < w) + 1 || widths.length + 1;
 }
@@ -742,7 +731,7 @@ function bindKeys() {
         ['enter', `${conditionSearch} && !${kbdNavigatable}`],
       ]),
     ...registerHotkey(() => {
-      state.showHotkeys = false;
+      showHotkeys.value = false;
     }, [
         ['escape', conditionHotkeys],
         ['q', conditionHotkeys, true],
@@ -824,7 +813,7 @@ function bindKeys() {
         [scriptHotkeys[RESTORE], conditionScriptFocusedRecycle, true],
       ]),
     ...registerHotkey(() => {
-      state.showHotkeys = !state.showHotkeys;
+      showHotkeys.value = !showHotkeys.value;
     }, [
         ['?', conditionNotSearch, true],
       ]),
@@ -852,7 +841,7 @@ watch(() => [filters.sort, filters.showEnabledFirst], lazyOrderUpdate);
 watch(filtersShowAllSites, () => state.search.rules.length && onUpdate());
 disposables.push(
   watch(() => filters.viewSingleColumn, adjustScriptWidth),
-  watch(() => filters.viewTable, adjustNarrowWidth, { immediate: true }),
+  watch(viewTable, adjustNarrowWidth, { immediate: true }),
 );
 onMediaWidth(700, false, val => {
   collapseSorter.value = val;
@@ -868,7 +857,7 @@ watch(() => store.scripts, val => {
 watch(selectedScript, script => {
   keyboardService.setContext('selectedScript', script);
 });
-watch(() => state.showHotkeys, value => {
+watch(showHotkeys, value => {
   keyboardService.setContext('showHotkeys', value);
 });
 watch(filteredScripts, value => {
@@ -908,7 +897,8 @@ onMounted(() => {
   for (const key in filters) {
     if (key === 'showAllSites') continue;
     disposables.push(hookSetting(`filters.${key}`, (val) => {
-      filters[key] = key === 'sort' && !sortModes[val]
+      if (key === 'viewTable') viewTable.value = val;
+      else filters[key] = key === 'sort' && !sortModes[val]
         ? Object.keys(sortModes)[0]
         : val;
     }));
