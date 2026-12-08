@@ -1,5 +1,5 @@
 import { readFile, writeFile, mkdir } from 'fs/promises';
-import { spawn } from 'cross-spawn';
+import { spawnSync } from 'cross-spawn';
 import * as yaml from 'js-yaml';
 
 const PROJECT_ID = 'o:violentmonkey:p:violentmonkey-nex';
@@ -217,7 +217,7 @@ const loadData = memoize(async function loadData(lang) {
 async function loadUpdatedLocales() {
   const base = process.env.DIFF_BASE;
   if (!base || /^0+$/.test(base)) return;
-  const { status, stdout, stderr } = spawn.sync('git', ['diff', '--name-only', base, 'HEAD', '--', '_locales'], { encoding: 'utf8' });
+  const { status, stdout, stderr } = spawnSync('git', ['diff', '--name-only', base, 'HEAD', '--', '_locales'], { encoding: 'utf8' });
   if (status) throw new Error(`git diff failed: ${stderr}`);
   // Example: _locales/ko/messages.yml
   const langs = stdout.split('\n')
@@ -272,7 +272,7 @@ async function batchHandle(handle, allowedLangs) {
   for (const lang of langs) {
     await mkdir(`_locales/${lang}`, { recursive: true });
   }
-  spawn.sync('pnpm', ['i18n'], { stdio: 'inherit' });
+  spawnSync('pnpm', ['i18n'], { stdio: 'inherit' });
   if (allowedLangs) langs = langs.filter(lang => allowedLangs.includes(lang));
   let finished = 0;
   const showProgress = () => {

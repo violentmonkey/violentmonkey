@@ -14,7 +14,7 @@
     "i18n": "gulp i18n",
     "copyI18n": "gulp copyI18n",
     "lint": "run-s lint:js lint:yml",
-    "lint:js": "eslint --ext .js,.vue . --cache",
+    "lint:js": "eslint --ext .js,.mjs,.vue . --cache",
     "lint:yml": "gulp check",
     "test": "cross-env BABEL_ENV=test TEST=test jest test --maxWorkers=50%",
     "ci": "run-p lint test",
