@@ -22,7 +22,6 @@ import {
   addOwnCommands, addPublicCommands, commands, incognitoAllowed, init, resolveInit,
 } from './init';
 import { installedOver, NEW_INSTALL } from './on-installed';
-import patchDB from './patch-db';
 import { permissionDownloads } from './permissions';
 import { initOptions, kVersion, setOption } from './options';
 import sessionData, {
@@ -156,7 +155,6 @@ export async function initializeDatabase(reset) {
     keys = keys.split(/\n+/);
     data = await storage.api.get(keys);
   }
-  if (installedOver === NEW_INSTALL) await patchDB();
   if (installedOver) storage.api.set({ [kVersion]: __.VM_VER });
   const uriMap = {};
   const defaultCustom = getDefaultCustom();
