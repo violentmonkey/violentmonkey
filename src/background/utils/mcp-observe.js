@@ -40,17 +40,13 @@ const ENTRY_OVERHEAD = 64;
 const ERR_BAD_REALM = 'Page realm is not injectable on this document, '
   + 'the script needs @inject-into page';
 
+const sessionId = Date.now().toString(36);
 /** @type {Map<number, Object>} */
 const states = new Map();
-let active = false;
-let loadSeq = 0;
-const sessionId = Date.now().toString(36);
-
+export const setActive = (val) => (active = !!val);
 /** Whether code hashes and logs are collected, i.e. an agent may be watching */
-export const isActive = () => active;
-export const setActive = (val) => {
-  active = !!val;
-};
+export let active = false;
+let loadSeq = 0;
 
 function newLoadId() {
   loadSeq += 1;
@@ -79,7 +75,7 @@ function getState(tabId) {
 
 /** The load the tab is known to be on, assigned lazily if it predates the connection */
 function ensureLoadId(st) {
-  return st.loadId || (st.loadId = newLoadId());
+  return st.loadId ||= newLoadId();
 }
 
 /**
@@ -88,11 +84,10 @@ function ensureLoadId(st) {
  */
 export function reserveLoad(tabId) {
   const st = getState(tabId);
-  if (!st.pendingLoadId) {
-    st.pendingLoadId = newLoadId();
-    st.pendingLoadAt = Date.now();
-  }
-  return st.pendingLoadId;
+  return st.pendingLoadId ||= (
+    st.pendingLoadAt = Date.now(),
+    newLoadId()
+  );
 }
 
 /**

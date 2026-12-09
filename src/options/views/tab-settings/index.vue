@@ -4,10 +4,13 @@
     <section>
       <tooltip :content="i18n('labelGmDownloadViaApiHint')">
         <setting-check
-          :name="kGmDownloadViaApi" :label="i18n('labelGmDownloadViaApi')" ref="$dlApi"
-          :data-needs-grant="!store[kDownloads] && $dlApi?.value && !granting ? 1 : 0" />
+          v-model="dlApi"
+          :name="kGmDownloadViaApi" :label="i18n('labelGmDownloadViaApi')"
+          :data-needs-grant="!store[kDownloads] && dlApi && !granting ? 1 : 0"
+          @click="requestDownloadsPermission"
+        />
         <button class="ml-1" v-text="i18n('labelGrantPermission')"
-                @click="requestDownloadsPermission" />
+                @click="requestDownloadsPermission()" />
       </tooltip>
       <div>
         <setting-check name="pageMenuCommands" :label="i18n('labelPageMenuCommands')"/>
@@ -16,7 +19,7 @@
         <setting-check :name="kGmCookieHttpOnly">
           <span>{{
             i18n('labelHttpOnlyCookie')
-          }} <ruby v-text="i18n('labelScriptOptionRequired')"/></span>
+          }} <ruby v-text="i18n('labelScriptOptionRequired')" class="inline-block"/></span>
         </setting-check>
       </tooltip>
     </section>
@@ -79,7 +82,7 @@
           <tooltip :content="i18n('labelXhrInjectHint')" align="start">
             <setting-check name="xhrInject">
               <span v-text="i18n('labelXhrInject', '<page>')"/>
-              <ruby v-text="i18n('labelXhrInjectNote')" class="ml-1"/>
+              <ruby v-text="i18n('labelXhrInjectNote')" class="ml-1 inline-block"/>
             </setting-check>
           </tooltip>
           <tooltip :content="i18n('labelFastInjectHint')" align="start">
@@ -155,15 +158,15 @@ const CAN_FAST_INJECT = __.MV3 || browser.contentScripts;
 </script>
 
 <script setup>
-import { noop, sendCmdDirectly } from '@/common';
+import { noop } from '@/common';
 import { DEFAULT_UPDATE_CRON } from '@/common/cron';
 import { onActivated, onDeactivated, reactive, ref, watch } from 'vue';
 import Tooltip from '@/common/ui/tooltip';
 import LocaleGroup from '@/common/ui/locale-group';
 import SettingCheck from '@/common/ui/setting-check';
 import SettingCron from '@/common/ui/setting-cron.vue';
-import SettingText from '@/common/ui/setting-text';
 import SettingsPopup from '@/common/ui/settings-popup.vue';
+import SettingText from '@/common/ui/setting-text';
 import VmImport from './vm-import';
 import VmExport from './vm-export';
 import VmMaintenance from './vm-maintenance';
@@ -174,15 +177,15 @@ import VmBlacklist from './vm-blacklist';
 import VmDateInfo from './vm-date-info';
 import { kbdTypable } from '@/common/keyboard';
 import hookSetting from '@/common/hook-setting';
+import { sendCmdDirectly } from '@/common/messaging';
 
 const $el = ref();
-const $dlApi = ref();
+const dlApi = ref();
 const granting = ref();
 const settings = reactive({});
 const expose = ref();
 const updateMode = ref('disabled');
 let revokers;
-let dlApiInput;
 
 onActivated(() => {
   focusMe($el.value);
@@ -197,8 +200,6 @@ onActivated(() => {
   ];
   expose.value = Object.keys(options.get(EXPOSE)).map(k => [k, decodeURIComponent(k)]);
   // TODO: find out why using @click on <setting-check> fires twice
-  dlApiInput = $dlApi.value.$input;
-  dlApiInput.onclick = requestDownloadsPermission;
 });
 onDeactivated(() => {
   revokers.forEach(r => r());
@@ -209,8 +210,8 @@ function onUpdateModeChange({ target: { value } }) {
   if (value === 'disabled') options.set(kUpdateCron, '');
   else if (value === 'daily') options.set(kUpdateCron, DEFAULT_UPDATE_CRON);
 }
-async function requestDownloadsPermission() {
-  if (dlApiInput.checked) {
+async function requestDownloadsPermission(evt) {
+  if (evt ? evt.target.checked : dlApi.value) {
     granting.value = true;
     store[kDownloads] ||= await browser.permissions.request({
       permissions: [kDownloads]

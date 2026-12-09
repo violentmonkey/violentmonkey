@@ -13,16 +13,15 @@ import * as bridge from './bridge';
 const MAX_LEN = 8192;
 
 /** Set by the host: serializing is pointless unless a granted tab is being observed */
-let capture;
+export let logCapture;
 
 /** @param {boolean} val */
 export function setLogCapture(val) {
-  capture = !!val;
+  logCapture = !!val;
 }
 
 /** @param {GMContext} ctx */
 export function reportLog(ctx, args) {
-  if (!capture || !bridge.post || !ctx || ctx.id == null) return;
   bridge.post('ScriptLog', { id: ctx.id, text: serialize(args) });
 }
 

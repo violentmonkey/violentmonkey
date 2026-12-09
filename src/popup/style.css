@@ -11,9 +11,11 @@ $logoSize: 32px;
 $logoMLR: calc(($leftPaneWidth - $logoSize) / 2);
 $topIconSize: 20px;
 $findIconSize: 16px;
-$findIconML: calc($leftPaneWidth - $findIconSize - $iconMR);
+$groupIconML: calc($leftPaneWidth - $findIconSize - $iconMR);
+$findIconML: calc($groupIconML - $itemPaddingX);
 $issueIconSize: 16px;
 $itemWidth: 2rem;
+$itemHeight: 2rem;
 $submenuButtonPad: calc(($itemWidth - $iconSize) / 2);
 
 $hoverColor: var(--bg);
@@ -50,8 +52,8 @@ a {
 
 .page-popup {
   overflow: hidden;
-  max-height: 100vh; /* overriden via `style` attribute in app.vue */
-  max-height: 100dvh; /* ignored if not supported in older browsers */
+  max-height: var(--h, 100vh); /* overriden via `style` attribute in app.vue */
+  max-height: var(--h, 100dvh); /* ignored if not supported in older browsers */
   .incognito {
     padding: $padding $padding 0 $leftPaneWidth;
   }
@@ -154,12 +156,16 @@ footer {
   &, &:not(.expand) + footer {
     border-top: 1px solid var(--fill-4);
   }
+  > :first-child {
+    user-select: none;
+  }
   &-item {
     position: relative;
     display: flex;
     flex-wrap: wrap; /* the update notice must go to the next row */
     align-items: center;
-    min-height: 2rem;
+    flex-shrink: 0;
+    min-height: $itemHeight;
     padding-left: $itemPaddingX;
     padding-right: $itemPaddingX;
     text-align: left;
@@ -196,14 +202,14 @@ footer {
     }
   }
   &-find {
-    padding-left: 0;
-    cursor: default;
-    a {
-      display: flex;
-      align-items: center;
-      align-self: stretch;
+    &.expand {
+      min-height: calc(3 * (1px + $itemHeight));
     }
-    .icon {
+    a {
+      text-decoration: none;
+      flex-wrap: nowrap;
+    }
+    .icon, img {
       flex-basis: $findIconSize;
       width: $findIconSize;
       height: $findIconSize;
@@ -211,22 +217,23 @@ footer {
     }
   }
   &-group {
-    padding-left: $findIconML;
+    padding-left: $groupIconML;
     color: var(--menu-group-color, #4a7792);
     & [data-totals]::after {
       content: ": " attr(data-totals);
     }
   }
   &.expand {
-    overflow-y: auto;
+    overflow: hidden;
     > .submenu {
+      overflow-y: auto;
       display: block;
       border-color: var(--fill-4);
     }
     .icon-collapse {
       transform: rotate(90deg);
     }
-    > .menu-group {
+    > :first-child {
       font-weight: bold;
     }
   }
@@ -234,7 +241,7 @@ footer {
 
 .submenu {
   display: none;
-  min-height: 2rem;
+  min-height: $itemHeight;
   overflow-y: auto;
   background: var(--bg);
   border-top: 1px dashed var(--fill-3);
@@ -427,6 +434,10 @@ footer {
 .block-scroll {
   pointer-events: none;
   user-select: none;
+}
+
+.dim {
+  opacity: .5;
 }
 
 .upd[title] {

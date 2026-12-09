@@ -1,7 +1,8 @@
-import { browserWindows, getTab, getUniqId, i18n, isRemote, noop, sendTabCmd } from '@/common';
+import { browserWindows, getTab, getUniqId, i18n, isRemote, noop } from '@/common';
 import browser from '@/common/browser';
 import { executeScript } from '@/common/browser-scripts-api';
 import { FILE_GLOB_ALL, kMainFrame, NO_CACHE } from '@/common/consts';
+import { sendTabCmd } from '@/common/messaging';
 import cache from './cache';
 import { addPublicCommands } from './init';
 import { getOption } from './options';
@@ -158,7 +159,7 @@ browser.webRequest.onBeforeRequest.addListener((req) => {
 browser.webRequest.onBeforeRequest.addListener(({ tabId, url }) => {
   if (tabId >= 0 && requestMcpConnection(url)) {
     openMcpAuthorization(tabId);
-    return IS_FIREFOX ? { cancel: true } : { redirectUrl: 'javascript:void 0' }; // eslint-disable-line no-script-url
+    if (!__.MV3) return IS_FIREFOX ? { cancel: true } : { redirectUrl: 'javascript:void 0' };
   }
 }, {
   // `/mcp_connect/` and the legacy `/mcp_connect.html`, with any query string

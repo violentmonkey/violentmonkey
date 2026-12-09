@@ -1,13 +1,18 @@
-import {
-  formatByteLength, getLocaleString, getScriptUpdateUrl, makePause, sendCmdDirectly, trueJoin,
-} from '@/common';
+import { makePause } from '@/common';
+import { getLocaleString, trueJoin } from '@/common/string';
 import { FMT_SIZE_KB_MB, FMT_SIZE_TIGHT, kOrigTag, kTag } from '@/common/consts';
 import handlers from '@/common/handlers';
 import { loadScriptIcon } from '@/common/load-script-icon';
+import { sendCmdDirectly } from '@/common/messaging';
+import {
+  getScriptsTags, getScriptTags, getScriptUpdateUrl, isAllSitesScript,
+} from '@/common/script';
 import { render } from '@/common/ui';
 import '@/common/ui/favicon';
 import '@/common/ui/style';
+import { formatByteLength } from '@/common/util';
 import {
+  filtersShowAllSites,
   formatSizesStr, kComment, kDescription, kName, kStorageSize, SIZE_TITLES, store, updateTags,
 } from './utils';
 import App from './views/app';
@@ -22,9 +27,11 @@ loadData();
  * @param {UIScript} script
  * @param {number[]} sizes
  * @param {string} [code]
+ * @param {boolean} [showAllSites] cached value to skip value access tracking in Vue
  */
-function initScript(script, sizes, code) {
-  const $cache = script.$cache ??= {};
+function initScript(script, sizes, code, showAllSites = filtersShowAllSites.value) {
+  // Calculating everything eagerly now while the object is raw and not a multilayered Vue Proxy
+  const $cache = /**@type{UIScriptCache}*/script.$cache ||= {};
   const { custom, meta } = script;
   const localeName = getLocaleString(meta, kName);
   const desc = [
@@ -43,6 +50,7 @@ function initScript(script, sizes, code) {
     total += val;
     if (val) str += `${SIZE_TITLES[i]}: ${formatByteLength(val, FMT_SIZE_KB_MB)}\n`;
   });
+  $cache.allSites = showAllSites ? isAllSitesScript(script) : null;
   $cache.desc = desc;
   $cache.name = name;
   $cache.size = formatByteLength(total, FMT_SIZE_TIGHT);
@@ -58,7 +66,6 @@ function initScript(script, sizes, code) {
 }
 
 export function loadData() {
-  if (__.MV3) sendCmdDirectly('GetInjectorError').then(err => { store.error = err; });
   const id = (!__.MV3 || !store.busyId) && +store.route.paths[1];
   return (id || store.loaded !== 'all') && requestData(id).catch(id && (() => requestData()));
   /* Catching in order to retry without an id if the id is invalid.
@@ -72,14 +79,19 @@ async function requestData(id) {
     allData || sendCmdDirectly('GetData', { id, sizes: true, sync: true }, { retry: true })
   );
   const { [SCRIPTS]: allScripts, sizes, ...auxData } = data;
-  Object.assign(store, auxData); // initScripts needs `cache` in store
+  const tags = [];
   const scripts = [];
   const removedScripts = [];
+  const showAllSites = filtersShowAllSites.value;
+  Object.assign(store, auxData); // initScripts needs `cache` in store
   // modifying scripts without triggering reactivity
-  allScripts.forEach((script, i) => {
-    initScript(script, sizes[i]);
+  for (let i = 0; i < allScripts.length; i++) {
+    const script = allScripts[i];
+    initScript(script, sizes[i], '', showAllSites);
+    if (!id) getScriptTags(script, tags);
     (script.config.removed ? removedScripts : scripts).push(script);
-  });
+  }
+  if (!id) store.tags = getScriptsTags([], tags);
   // now we can render
   if (store.loaded !== 'all') store.loaded = allData || !id ? 'all' : true;
   store.scripts = scripts;

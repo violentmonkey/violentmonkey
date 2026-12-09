@@ -2,7 +2,7 @@
   <div class="export flex-1">
     <div class="flex flex-wrap center-items mr-1c">
       <button v-text="i18n('buttonExportData')" @click="handleExport" :disabled="exporting"/>
-      <setting-text name="exportNameTemplate" ref="tpl" has-reset :has-save="false" :rows="1"
+      <setting-text name="exportNameTemplate" v-model="tpl" has-reset :has-save="false" :rows="1"
                     class="tpl flex flex-1 center-items ml-1c"/>
       <vm-date-info/>
       <span hidden v-text="fileName"/>
@@ -15,10 +15,12 @@
 
 <script setup>
 import { computed, ref } from 'vue';
-import { getScriptName, sendCmdDirectly } from '@/common';
 import { formatDate } from '@/common/date';
-import options from '@/common/options';
 import { downloadBlob } from '@/common/download';
+import { sendCmdDirectly } from '@/common/messaging';
+import options from '@/common/options';
+import optionsDefaults from '@/common/options-defaults';
+import { getScriptName } from '@/common/script';
 import SettingCheck from '@/common/ui/setting-check';
 import SettingText from '@/common/ui/setting-text';
 import { vmZipEntryName, zipOrUnzip } from '@/common/zip';
@@ -26,10 +28,9 @@ import VmDateInfo from './vm-date-info';
 
 const tpl = ref();
 const exporting = ref(false);
-const fileName = computed(() => {
-  const tplComp = tpl.value;
-  return tplComp && `${formatDate(tplComp.text.trim() || tplComp.defaultValue)}.zip`;
-});
+const fileName = computed(() => tpl.value && `${
+  formatDate(tpl.value.trim() || optionsDefaults.exportNameTemplate)
+}.zip`);
 
 async function handleExport() {
   try {

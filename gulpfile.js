@@ -4,7 +4,7 @@ const del = require('del').deleteAsync;
 const log = require('fancy-log');
 const plumber = require('gulp-plumber');
 const Sharp = require('sharp');
-const spawn = require('cross-spawn');
+const { spawn, spawnSync } = require('cross-spawn');
 const i18n = require('./scripts/i18n');
 const { getVersion, isBeta } = require('./scripts/version-helper');
 const { buildManifest } = require('./scripts/manifest-helper');
@@ -115,8 +115,8 @@ async function bump() {
   await fs.writeFile('package.json', JSON.stringify(pkg, null, 2) + '\n', 'utf8');
   if (process.argv.includes('--commit')) {
     const version = `v${getVersion()}`;
-    spawn.sync('git', ['commit', '-am', version]);
-    spawn.sync('git', ['tag', '-m', version, version]);
+    spawnSync('git', ['commit', '-am', version]);
+    spawnSync('git', ['tag', '-m', version, version]);
   }
 }
 

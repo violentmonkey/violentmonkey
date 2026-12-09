@@ -64,6 +64,9 @@ buttonEditClickHint:
   message: >-
     Możesz także kliknąć prawym przyciskiem myszy, z Ctrl, kółkiem myszy na
     nazwie skryptu.
+buttonEditClickHintTouch:
+  description: Tooltip for the Edit button in popup on a touch device.
+  message: Możesz również przytrzymać nazwę skryptu.
 buttonEmptyRecycleBin:
   description: Button to empty the recycle bin.
   message: Opróżnij kosz teraz!
@@ -99,6 +102,11 @@ buttonNewFromFile:
 buttonOK:
   description: OK button on dialog.
   message: OK
+buttonOpenExtensionDetails:
+  description: >-
+    Button in the dashboard banner that opens the extension details page in
+    chrome://extensions.
+  message: Otwórz szczegóły rozszerzenia
 buttonRecycleBin:
   description: Button to list scripts in recycle bin.
   message: Kosz
@@ -123,6 +131,9 @@ buttonResetSettings:
 buttonRestore:
   description: Button to restore a removed script.
   message: Przywróć
+buttonRetry:
+  description: Button to try a failed action again.
+  message: Ponów
 buttonSave:
   description: Button to save modifications of a script.
   message: Zapisz
@@ -212,6 +223,9 @@ descEditorOptionsVM:
     (<code>0</code> = wyłączone), <code>killTrailingSpaceOnSave</code>
     automatycznie usuwa końcowe spacje w każdym wierszu podczas zapisywania,
     <code>showTrailingSpace</code> pokazuje końcowe spacje jako kropki.
+descFindUrls:
+  description: Description of the script search sources setting.
+  message: ''
 descScriptTemplate:
   description: Description of script template section.
   message: >-
@@ -296,7 +310,7 @@ failureReasonNoninjectable:
   description: >-
     Shown for URLs that cannot be processed (same places as
     failureBlacklistedUrl)
-  message: "Violentmonkey nie może uruchamiać skryptów użytkownika na tej stronie\n(typowe przykłady: interfejs przeglądarki, rozszerzenia, zablokowane przez zasady, strona wyszukiwarki w\_Operze)"
+  message: "Violentmonkey nie może uruchamiać skryptów użytkownika na tej stronie\n(typowe przykłady: interfejs przeglądarki, rozszerzenia, zablokowane przez zasady, witryna wyszukiwarki w\_Operze)"
 failureReasonRestarted:
   description: Shown in the popup.
   message: >-
@@ -333,7 +347,7 @@ filterLastVisitOrder:
   message: według data ostatniej wizyty
 filterLastVisitOrderTooltip:
   description: Tooltip for option to sort scripts.
-  message: Data ostatniej wizyty na dowolnej stronie objętej działaniem tego skryptu.
+  message: "Data ostatniej wizyty w\_dowolnej witrynie objętej działaniem tego skryptu."
 filterScopeAll:
   description: Option in dashboard's search scope filter.
   message: Wszędzie
@@ -401,6 +415,9 @@ hintRecycleBin:
 hintUseDownloadURL:
   description: Shown as a place holder for @updateURL when it is not assigned
   message: Użyj @downloadURL
+hintUserScriptsBanner:
+  description: Title of the dashboard banner shown when the browser blocks userscripts.
+  message: Twoje skrypty użytkownika nie są uruchomione
 hintVacuum:
   description: Hint for vacuuming data.
   message: >-
@@ -430,6 +447,9 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: Zaawansowane
+labelAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Zezwalaj na aktualizację
@@ -546,10 +566,8 @@ labelExportScriptData:
   description: Option to export script data along with scripts.
   message: Eksportuj dane skryptów
 labelExposeStatus:
-  description: Option in advanced settings.
-  message: >-
-    Pokazuj informację o obecnie zainstalowanej wersji skryptu na jego stronie
-    listingu w katalogach: $1
+  description: Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
+  message: "Witryny, którym zezwolono na sprawdzanie numeru wersji Twojego skryptu w\_celu wyświetlenia przycisku aktualizacji: $1"
 labelFastInject:
   description: (`$1` will be shown as `page`) Option in Advanced settings.
   message: Alternatywny tryb $1
@@ -686,6 +704,11 @@ labelMcpPending:
 labelMcpTabs:
   description: Column header of the tab title in the MCP tab list.
   message: Karty
+labelMcpUnreachable:
+  description: >-
+    Shown when Violentmonkey stopped retrying to reach the MCP server. $1 is the
+    port number.
+  message: 'Serwer MCP na porcie $1: niedostępny'
 labelName:
   description: Label of script name.
   message: 'Nazwa skryptu:'
@@ -754,6 +777,9 @@ labelSearchScript:
 labelSettings:
   description: Label shown on the top of settings page
   message: Ustawienia
+labelShowAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelShowOrder:
   description: Label for option in dashboard -> script list
   message: Pokaż kolejność wykonywania
@@ -850,6 +876,11 @@ labelTags:
 labelTheme:
   description: Label for the visual theme option.
   message: 'Motyw: '
+labelTopLevelAwait:
+  description: >-
+    Label of a script setting in custom meta data editor, $1 is replaced with
+    <await>
+  message: 'Najwyższy poziom $1: '
 labelTranslator:
   description: Label of translator.
   message: 'Tłumacze: '
@@ -897,7 +928,7 @@ labelXhrInjectHint:
     ukryć na dobre, klikając je prawym przyciskiem myszy.
 labelXhrInjectNote:
   description: Shown to the right of "synchronous page mode" in options.
-  message: (z wyjątkiem okna prywatnego i witryn z wyłączonymi ciasteczkami)
+  message: "(z wyjątkiem okna prywatnego i\_witryn z\_wyłączonymi ciasteczkami)"
 lastSync:
   description: Label for last sync timestamp.
   message: Ostatnia synchronizacja o $1
@@ -932,7 +963,12 @@ menuFeedback:
   message: Opinie
 menuFindScripts:
   description: Menu item to find scripts for a site.
-  message: Znajdź skrypty dla tej strony
+  message: Znajdź skrypty dla tej witryny
+menuFindScriptsShort:
+  description: >-
+    Short label in popup menu before script search site favicons. Don't forget
+    the space after ":" if the translated language separates words with spaces.
+  message: ''
 menuInjectionFailed:
   description: Injection error.
   message: Nie można wstrzyknąć niektórych skryptów.
@@ -1110,7 +1146,7 @@ msgSyntaxError:
   message: Błąd składni?
 msgTardyMatch:
   description: Shown in popup for scripts that missed their chance to run.
-  message: "Skrypt nie istniał lub nie pasował do bieżącego adresu URL w\_momencie ładowania strony. Dzieje się tak na stronach typu Single-Page Application (SPA), takich jak Facebook lub Instagram, gdzie nawigacja odbywa się bez przeładowania strony. Odśwież kartę, aby uruchomić skrypt albo zastosuj @match dla całej strony i\_wykrywaj zmiany za pomocą API MutationObserver lub window.navigation."
+  message: "Skrypt nie istniał lub nie pasował do bieżącego adresu URL w\_momencie ładowania strony. Dzieje się tak w\_witrynach typu Single-Page Application (SPA), takich jak Facebook lub Instagram, które wykorzystują mechanizm pozorowanej nawigacji. Odśwież kartę, aby uruchomić skrypt albo zastosuj @match dla całej witryny i\_wykrywaj zmiany za pomocą API MutationObserver lub window.navigation."
 msgUpdated:
   description: Message shown when a script is updated/reinstalled.
   message: Skrypt zaktualizowany.
@@ -1180,6 +1216,9 @@ popupSettings:
 popupSettingsHint:
   description: Hint for the config button in the popup
   message: 'Prawy przycisk myszy: ustawienia wyskakującego okienka'
+popupSettingsHintTouch:
+  description: Hint for the config button in the popup on a touch device
+  message: 'Przytrzymanie: ustawienia wyskakującego okienka'
 readonly:
   description: Text in the editor's header for non-editable scripts.
   message: Tylko odczyt
@@ -1245,6 +1284,9 @@ sortOrder:
 stopTracking:
   description: Button in a script installation dialog when actually tracking local file.
   message: Przestań śledzić
+titleAllSites:
+  description: Tooltip of the "All sites" badge.
+  message: "Działa w\_każdej witrynie internetowej. Ogranicz swoje witryny w\_ustawieniach skryptu, jeśli nie potrzebujesz ich wszędzie."
 titleBadgeColor:
   description: Tooltip for option to set badge color.
   message: Kolor normalnej plakietki
@@ -1253,6 +1295,11 @@ titleBadgeColorBlocked:
   message: >-
     Kolor plakietki, kiedy witryna nie nadaje się do wstrzykiwania (jest na
     czarnej liście lub nie jest obsługiwana)
+titleLargeScript:
+  description: Tooltip of the size of a large script. $1 is the size, e.g. 3.5 MB.
+  message: >-
+    Duży skrypt ($1). Przeglądarka wczytuje go na każdej stronie, na której jest
+    on uruchamiany.
 titleSearchHint:
   description: Hover title for search icon in dashboard.
   message: |-
@@ -1277,6 +1324,15 @@ titleSyncGitPathPrefix:
 titleSyncGitToken:
   description: Hover title for the Git access token input, clarifying required permissions.
   message: "Wymaga uprawnień do odczytu i\_zapisu zawartości repozytorium (repozytorium musi już istnieć)."
+toggleIncognito:
+  description: Label of incognito mode icon.
+  message: Tryb incognito + tryb normalny
+toggleIncognitoNot:
+  description: Label of incognito mode icon.
+  message: "Tylko w\_trybie normalnym"
+toggleIncognitoOnly:
+  description: Label of incognito mode icon.
+  message: "Tylko w\_trybie incognito"
 toggleInjection:
   description: Label for a keyboard shortcut.
   message: Przełącz tryb wstrzykiwania skryptu użytkownika
@@ -1330,3 +1386,6 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: Odwiedź stronę internetową rozszerzenia
   touched: false
+vivaldiRuntimeBug:
+  description: NEW_LOCALE_ITEM
+  message: "Zamknij kartę ręcznie lub kliknik poniżej przycisk „Odśwież kartę”, ponieważ z\_powodu błędu przeglądarki karta nie została poprawnie zainicjowana."

@@ -26,12 +26,12 @@ addOwnCommands({
   UA: () => ua,
 });
 
-initDependency(
+if (!__.TEST) initDependency(
   Promise.all([
     browser.runtime.getPlatformInfo(),
     browser.runtime.getBrowserInfo?.(),
     navUAD?.getHighEntropyValues([kFullVersionList]),
-    IS_FIREFOX ? [] : browserWindows.getAll(),
+    !IS_FIREFOX && browserWindows?.getAll() || [],
   ]).then(([
     { os, arch },
     { name, version } = {},
@@ -52,7 +52,10 @@ initDependency(
     ua[kFullVersionList] = list;
     if (FIREFOX) FIREFOX = parseFloat(version);
     else if (wnd) checkVivaldi(wnd);
-    else browserWindows.onCreated::listenOnce(checkVivaldi);
+    else if (browserWindows) browserWindows.onCreated::listenOnce(checkVivaldi);
+  }).catch(e => {
+    ua.error = e.message;
+    console.error(e);
   })
 );
 

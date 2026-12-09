@@ -14,22 +14,17 @@ const FLUSH_MS = 250;
 const BATCH_MAX = 100;
 const BATCH_BYTES_MAX = 32e3;
 
-let enabled;
+export let enabled;
 let entries = [];
 let bytes;
 let dropped;
 let pending;
 
-/** @param {boolean} [val] */
-export function setLogCapture(val) {
-  val = !!val;
-  if (enabled === val) return; // don't throw away what's already buffered
-  enabled = val;
+export function enableLogCapture() {
+  enabled = true;
   entries = [];
   bytes = dropped = 0;
 }
-
-export const isLogCapture = () => !!enabled;
 
 function flush() {
   pending = false;

@@ -62,6 +62,9 @@ buttonEdit:
 buttonEditClickHint:
   description: Tooltip for the Edit button in popup.
   message: Bạn có thể bấm chuột phải, giữ Ctrl và click, bấm chuột giữa vào tên script.
+buttonEditClickHintTouch:
+  description: Tooltip for the Edit button in popup on a touch device.
+  message: ''
 buttonEmptyRecycleBin:
   description: Button to empty the recycle bin.
   message: Thùng rác trống!
@@ -97,6 +100,11 @@ buttonNewFromFile:
 buttonOK:
   description: OK button on dialog.
   message: Đồng ý
+buttonOpenExtensionDetails:
+  description: >-
+    Button in the dashboard banner that opens the extension details page in
+    chrome://extensions.
+  message: ''
 buttonRecycleBin:
   description: Button to list scripts in recycle bin.
   message: Thùng rác
@@ -121,6 +129,9 @@ buttonResetSettings:
 buttonRestore:
   description: Button to restore a removed script.
   message: Khôi phục
+buttonRetry:
+  description: Button to try a failed action again.
+  message: ''
 buttonSave:
   description: Button to save modifications of a script.
   message: Lưu
@@ -214,6 +225,9 @@ descEditorOptionsVM:
     (<code>0</code> = tắt), <code>killTrailingSpaceOnSave</code> tự động xóa
     khoảng trắng ở cuối mỗi dòng khi lưu, <code>showTrailingSpace</code> hiển
     thị khoảng trắng ở cuối dòng dưới dạng dấu chấm.
+descFindUrls:
+  description: Description of the script search sources setting.
+  message: ''
 descScriptTemplate:
   description: Description of script template section.
   message: >-
@@ -392,6 +406,9 @@ hintRecycleBin:
 hintUseDownloadURL:
   description: Shown as a place holder for @updateURL when it is not assigned
   message: Dùng @downloadURL
+hintUserScriptsBanner:
+  description: Title of the dashboard banner shown when the browser blocks userscripts.
+  message: ''
 hintVacuum:
   description: Hint for vacuuming data.
   message: Bỏ qua dữ liệu thừa và cố gắng tải lại nguồn dữ liệu thiếu từ bộ nhớ đệm.
@@ -417,6 +434,9 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: Nâng cao
+labelAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Cho phép cập nhật
@@ -533,7 +553,7 @@ labelExportScriptData:
   description: Option to export script data along with scripts.
   message: Xuất dữ liệu script
 labelExposeStatus:
-  description: Option in advanced settings.
+  description: Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
   message: >-
     Hiển thị phiên bản đã cài đặt trên các trang web danh mục phiên bản người
     dùng: $1
@@ -664,6 +684,11 @@ labelMcpPending:
 labelMcpTabs:
   description: Column header of the tab title in the MCP tab list.
   message: ''
+labelMcpUnreachable:
+  description: >-
+    Shown when Violentmonkey stopped retrying to reach the MCP server. $1 is the
+    port number.
+  message: ''
 labelName:
   description: Label of script name.
   message: 'Tên:'
@@ -734,6 +759,9 @@ labelSearchScript:
 labelSettings:
   description: Label shown on the top of settings page
   message: Cài đặt
+labelShowAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelShowOrder:
   description: Label for option in dashboard -> script list
   message: Hiển thị thứ tự sắp xếp thực thi
@@ -830,6 +858,11 @@ labelTags:
 labelTheme:
   description: Label for the visual theme option.
   message: 'Giao diện: '
+labelTopLevelAwait:
+  description: >-
+    Label of a script setting in custom meta data editor, $1 is replaced with
+    <await>
+  message: ''
 labelTranslator:
   description: Label of translator.
   message: 'Dịch bởi: '
@@ -920,6 +953,11 @@ menuFeedback:
 menuFindScripts:
   description: Menu item to find scripts for a site.
   message: Tìm script cho trang này
+menuFindScriptsShort:
+  description: >-
+    Short label in popup menu before script search site favicons. Don't forget
+    the space after ":" if the translated language separates words with spaces.
+  message: ''
 menuInjectionFailed:
   description: Injection error.
   message: Không thể tiêm một số script
@@ -1170,6 +1208,9 @@ popupSettings:
 popupSettingsHint:
   description: Hint for the config button in the popup
   message: 'Nhấp chuột phải: cài đặt menu ngữ cảnh (popup)'
+popupSettingsHintTouch:
+  description: Hint for the config button in the popup on a touch device
+  message: ''
 readonly:
   description: Text in the editor's header for non-editable scripts.
   message: Chỉ đọc
@@ -1235,6 +1276,9 @@ sortOrder:
 stopTracking:
   description: Button in a script installation dialog when actually tracking local file.
   message: Dừng theo dõi
+titleAllSites:
+  description: Tooltip of the "All sites" badge.
+  message: ''
 titleBadgeColor:
   description: Tooltip for option to set badge color.
   message: Màu huy hiệu bình thường
@@ -1243,6 +1287,9 @@ titleBadgeColorBlocked:
   message: >-
     Màu huy hiệu khi trang web không thể đưa vào (danh sách đen hoặc không được
     hỗ trợ)
+titleLargeScript:
+  description: Tooltip of the size of a large script. $1 is the size, e.g. 3.5 MB.
+  message: ''
 titleSearchHint:
   description: Hover title for search icon in dashboard.
   message: Nhập chính xác hoặc gần giống nội dung cần tìm
@@ -1288,6 +1335,15 @@ titleSyncGitPathPrefix:
   message: ''
 titleSyncGitToken:
   description: Hover title for the Git access token input, clarifying required permissions.
+  message: ''
+toggleIncognito:
+  description: Label of incognito mode icon.
+  message: ''
+toggleIncognitoNot:
+  description: Label of incognito mode icon.
+  message: ''
+toggleIncognitoOnly:
+  description: Label of incognito mode icon.
   message: ''
 toggleInjection:
   description: Label for a keyboard shortcut.
@@ -1340,3 +1396,6 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: Truy cập trang web
   touched: false
+vivaldiRuntimeBug:
+  description: NEW_LOCALE_ITEM
+  message: ''

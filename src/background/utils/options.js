@@ -1,8 +1,9 @@
-import { compareVersion, debounce, initHooks, normalizeKeys } from '@/common';
+import { debounce, initHooks } from '@/common';
 import { kSortExec } from '@/common/consts';
-import { deepCopy, deepEqual, objectGet, objectSet } from '@/common/object';
+import { deepCopy, deepEqual, normalizeKeys, objectGet, objectSet } from '@/common/object';
 import defaults, { kScriptTemplate, kUpdateCron } from '@/common/options-defaults';
 import { migrateAutoUpdate, normalizeUpdateCron } from '@/common/cron';
+import { compareVersion } from '@/common/util';
 import broadcast from './broadcast';
 import { addOwnCommands, init, initDependency } from './init';
 import storage from './storage';

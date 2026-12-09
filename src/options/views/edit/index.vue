@@ -104,19 +104,18 @@
 import Icon from '@/common/ui/icon';
 import IconCopy from '~icons/mdi/content-copy';
 import IconPaste from '~icons/mdi/content-paste';
-import {
-  browserWindows, getUniqId,
-  debounce, formatByteLength, getScriptName, getScriptUpdateUrl, i18n, isEmpty,
-  nullBool2string, sendCmdDirectly, trueJoin,
-} from '@/common';
+import { browserWindows, debounce, getUniqId, i18n, isEmpty } from '@/common';
 import { ERR_BAD_PATTERN, INCOGNITO, VM_DOCS_MATCHING, VM_HOME, kOrigTag, kTag } from '@/common/consts';
 import { deepCopy, deepEqual, objectPick } from '@/common/object';
 import { externalEditorInfoUrl, focusMe, getActiveElement, showMessage } from '@/common/ui';
 import { keyboardService } from '@/common/keyboard';
+import { sendCmdDirectly } from '@/common/messaging';
 import options from '@/common/options';
 import { getUnloadSentry } from '@/common/router';
-import { isGmStorageGranted } from '@/common/script';
+import { getScriptName, getScriptUpdateUrl, isGmStorageGranted } from '@/common/script';
+import { nullBool2string } from '@/common/string';
 import { EXTERNAL_LINK_PROPS } from '@/common/ui';
+import { formatByteLength } from '@/common/util';
 import {
   kDownloadURL, kExclude, kExcludeMatch, kHomepageURL, kIcon, kInclude, kMatch, kName, kOrigExclude, kOrigExcludeMatch,
   kOrigInclude, kOrigMatch, kUpdateURL, kComment,
@@ -184,6 +183,7 @@ const reHASH = /#/;
 <script setup>
 import { computed, nextTick, onActivated, onDeactivated, onMounted, ref, watch } from 'vue';
 import { FMT_SIZE_KB_MB } from '@/common/consts';
+import { trueJoin } from '@/common/string';
 import VmCode from '@/common/ui/code';
 import VmExternals from '@/common/ui/externals';
 import LocaleGroup from '@/common/ui/locale-group';
@@ -332,7 +332,6 @@ onActivated(() => {
 });
 
 onDeactivated(() => {
-  store.tags =
   store.title = null;
   toggleUnloadSentry(false);
   disposeList?.forEach(dispose => dispose());

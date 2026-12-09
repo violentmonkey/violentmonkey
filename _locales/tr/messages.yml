@@ -64,6 +64,9 @@ buttonEditClickHint:
   message: >-
     Ayrıca betik adına sağ tıklayabilir, Ctrl tuşuna basarak tıklayabilir veya
     tekerlekle tıklayabilirsiniz.
+buttonEditClickHintTouch:
+  description: Tooltip for the Edit button in popup on a touch device.
+  message: ''
 buttonEmptyRecycleBin:
   description: Button to empty the recycle bin.
   message: Geri dönüşüm kutusunu hemen boşalt!
@@ -99,6 +102,11 @@ buttonNewFromFile:
 buttonOK:
   description: OK button on dialog.
   message: Tamam
+buttonOpenExtensionDetails:
+  description: >-
+    Button in the dashboard banner that opens the extension details page in
+    chrome://extensions.
+  message: ''
 buttonRecycleBin:
   description: Button to list scripts in recycle bin.
   message: Geri Dönüşüm Kutusu
@@ -123,6 +131,9 @@ buttonResetSettings:
 buttonRestore:
   description: Button to restore a removed script.
   message: Geri yükle
+buttonRetry:
+  description: Button to try a failed action again.
+  message: ''
 buttonSave:
   description: Button to save modifications of a script.
   message: Kaydet
@@ -220,6 +231,9 @@ descEditorOptionsVM:
     sonundaki boşlukları otomatik olarak kaldırır,
     <code>showTrailingSpace</code> ise satır sonundaki boşlukları nokta olarak
     gösterir.
+descFindUrls:
+  description: Description of the script search sources setting.
+  message: ''
 descScriptTemplate:
   description: Description of script template section.
   message: >-
@@ -408,6 +422,9 @@ hintRecycleBin:
 hintUseDownloadURL:
   description: Shown as a place holder for @updateURL when it is not assigned
   message: '@downloadURL kullan'
+hintUserScriptsBanner:
+  description: Title of the dashboard banner shown when the browser blocks userscripts.
+  message: ''
 hintVacuum:
   description: Hint for vacuuming data.
   message: >-
@@ -435,6 +452,9 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: Gelişmiş
+labelAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Güncellemeye izin ver
@@ -555,7 +575,7 @@ labelExportScriptData:
   description: Option to export script data along with scripts.
   message: Betik verilerini dışa aktar
 labelExposeStatus:
-  description: Option in advanced settings.
+  description: Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
   message: 'Kullanıcı betik kataloğu sitelerinde yüklü sürümü göster: $1'
 labelFastInject:
   description: (`$1` will be shown as `page`) Option in Advanced settings.
@@ -696,6 +716,11 @@ labelMcpPending:
 labelMcpTabs:
   description: Column header of the tab title in the MCP tab list.
   message: Sekmeler
+labelMcpUnreachable:
+  description: >-
+    Shown when Violentmonkey stopped retrying to reach the MCP server. $1 is the
+    port number.
+  message: ''
 labelName:
   description: Label of script name.
   message: 'İsim:'
@@ -764,6 +789,9 @@ labelSearchScript:
 labelSettings:
   description: Label shown on the top of settings page
   message: Ayarlar
+labelShowAllSites:
+  description: NEW_LOCALE_ITEM
+  message: ''
 labelShowOrder:
   description: Label for option in dashboard -> script list
   message: Çalıştırma sıralarını göster
@@ -860,6 +888,11 @@ labelTags:
 labelTheme:
   description: Label for the visual theme option.
   message: 'Tema: '
+labelTopLevelAwait:
+  description: >-
+    Label of a script setting in custom meta data editor, $1 is replaced with
+    <await>
+  message: ''
 labelTranslator:
   description: Label of translator.
   message: 'Çeviren: '
@@ -951,6 +984,11 @@ menuFeedback:
 menuFindScripts:
   description: Menu item to find scripts for a site.
   message: Bu siteye özel betikleri bul
+menuFindScriptsShort:
+  description: >-
+    Short label in popup menu before script search site favicons. Don't forget
+    the space after ":" if the translated language separates words with spaces.
+  message: ''
 menuInjectionFailed:
   description: Injection error.
   message: Bazı betikler enjekte edilemedi.
@@ -1206,6 +1244,9 @@ popupSettings:
 popupSettingsHint:
   description: Hint for the config button in the popup
   message: 'Sağ tıklama: açılır pencere ayarları'
+popupSettingsHintTouch:
+  description: Hint for the config button in the popup on a touch device
+  message: ''
 readonly:
   description: Text in the editor's header for non-editable scripts.
   message: Salt okunur
@@ -1271,6 +1312,9 @@ sortOrder:
 stopTracking:
   description: Button in a script installation dialog when actually tracking local file.
   message: İzlemeyi durdur
+titleAllSites:
+  description: Tooltip of the "All sites" badge.
+  message: ''
 titleBadgeColor:
   description: Tooltip for option to set badge color.
   message: Normal rozet rengi
@@ -1279,6 +1323,9 @@ titleBadgeColorBlocked:
   message: >-
     Enjekte edilemeyen (kara listedeki veya desteklenmeyen) sitelerde rozet
     rengi
+titleLargeScript:
+  description: Tooltip of the size of a large script. $1 is the size, e.g. 3.5 MB.
+  message: ''
 titleSearchHint:
   description: Hover title for search icon in dashboard.
   message: |-
@@ -1327,6 +1374,15 @@ titleSyncGitToken:
   message: >-
     Deponun içeriğine okuma/yazma erişimi gereklidir (depo önceden mevcut
     olmalıdır).
+toggleIncognito:
+  description: Label of incognito mode icon.
+  message: ''
+toggleIncognitoNot:
+  description: Label of incognito mode icon.
+  message: ''
+toggleIncognitoOnly:
+  description: Label of incognito mode icon.
+  message: ''
 toggleInjection:
   description: Label for a keyboard shortcut.
   message: Kullanıcı betiği enjeksiyonunu aç/kapat
@@ -1385,3 +1441,6 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: Siteyi ziyaret et
   touched: false
+vivaldiRuntimeBug:
+  description: NEW_LOCALE_ITEM
+  message: ''

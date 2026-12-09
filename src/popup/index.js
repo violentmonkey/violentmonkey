@@ -1,7 +1,9 @@
-import { getScriptName, i18n, sendCmdDirectly } from '@/common';
+import { i18n } from '@/common';
 import browser from '@/common/browser';
 import handlers from '@/common/handlers';
 import { loadCommandIcon, loadScriptIcon } from '@/common/load-script-icon';
+import { sendCmdDirectly } from '@/common/messaging';
+import { getScriptName } from '@/common/script';
 import { render } from '@/common/ui';
 import '@/common/ui/style';
 import App from './views/app';

@@ -5,6 +5,7 @@
       class="monospace-font"
       :class="{'has-error': error}"
       spellcheck="false"
+      wrap="off"
       v-model="text"
       :disabled
       :placeholder
@@ -41,6 +42,7 @@ import { deepEqual, objectGet } from '../object';
 import options from '../options';
 import defaults from '../options-defaults';
 import hookSetting from '../hook-setting';
+import { insertTextWithUndo } from './util';
 
 let savedValue;
 let savedValueText;
@@ -64,7 +66,7 @@ const canReset = ref();
 const error = ref();
 const isDirty = ref();
 const saved = ref('');
-const text = ref('');
+const text = defineModel({ default: '' });
 const value = ref();
 
 const handle = props.json ? handleJSON : handleArray;
@@ -82,11 +84,6 @@ const revoke = hookSetting(props.name, val => {
   text.value = savedValueText = handle(val);
 });
 
-defineExpose({
-  defaultValue,
-  text,
-  value,
-});
 watch(isDirty, toggleUnloadSentry);
 watch(text, str => {
   let _isDirty, _canSave, isSavedValueText;
@@ -136,9 +133,7 @@ function onReset() {
   } else {
     // Save button exists = let the user undo the input
     el.select();
-    if (!document.execCommand('insertText', false, placeholder)) {
-      value.value = placeholder;
-    }
+    insertTextWithUndo(value, placeholder);
   }
 }
 function bgError({ message: m } = {}) {

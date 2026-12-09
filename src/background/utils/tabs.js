@@ -1,5 +1,6 @@
-import { browserWindows, getActiveTab, i18n, makePause, noop, sendTabCmd } from '@/common';
+import { browserWindows, getActiveTab, i18n, makePause, noop } from '@/common';
 import browser from '@/common/browser';
+import { sendTabCmd } from '@/common/messaging';
 import { addOwnCommands, addPublicCommands, commands, init } from './init';
 import { getOption } from './options';
 import sessionData, { flushSession, kTabOpeners, tabOpeners } from './session-data';

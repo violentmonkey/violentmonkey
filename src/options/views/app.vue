@@ -19,8 +19,8 @@
     <keep-alive>
       <component :is="current.comp" class="tab"/>
     </keep-alive>
-    <div v-if="showBanner" ref="$banner" class="setup-banner" role="alert">
-      <div>
+    <div v-if="showBanner" ref="$banner" class="setup-banner flex center-items mr-1c">
+      <div class="flex-1">
         <strong v-text="i18n('hintUserScriptsBanner')"/>
         <div v-text="store.error"/>
       </div>
@@ -35,13 +35,13 @@ import { computed, onMounted, ref, watch, watchEffect } from 'vue';
 import { extensionDetailsUrl } from '@/common/browser-scripts-api';
 import { i18n, sendCmdDirectly } from '@/common';
 import { keyboardService } from '@/common/keyboard';
+import { sendCmdDirectly } from '@/common/messaging';
 import { setLocationHash, store } from '../utils';
 import Installed from './tab-installed';
 import Settings from './tab-settings';
 import About from './tab-about';
 
 const kTabRecycle = TAB_RECYCLE; // exposing an implicit global for template
-const SHOW_ERROR = __.MV3; // applying conditional compilation to the template
 const i18nSettings = i18n('sideMenuSettings');
 const tabs = [
   {
@@ -69,11 +69,10 @@ const current = computed(() => {
   return tabs.find(tab => tab.name === name) || tabs[0];
 });
 
-const $banner = ref();
-const bannerClosed = ref(false);
+const $banner = __.MV3 && ref();
+const bannerClosed = __.MV3 && ref();
 // Hidden in the editor, which fills the whole page
-const showBanner = computed(() => SHOW_ERROR && store.error && !bannerClosed.value
-  && !(current.value.name === SCRIPTS && store.route.paths[1]));
+const showBanner = __.MV3 && computed(() => store.error && !store.title && !bannerClosed.value);
 
 const numbers = computed(() => ({
   [SCRIPTS]: store.scripts.length,
@@ -99,17 +98,23 @@ function switchTab(step) {
 if (__.MV3) {
   /* Re-check after the user comes back from chrome://extensions, so the banner
    * disappears as soon as "Allow User Scripts" is turned on. */
-  addEventListener('focus', () => store.error && sendCmdDirectly('GetInjectorError')
-    .then(err => { store.error = err; }));
-  /* --banner-h keeps the aside and the end of each tab above the banner */
-  const rootStyle = document.documentElement.style;
-  const resizeObserver = new ResizeObserver(([entry]) => {
-    rootStyle.setProperty('--banner-h', entry.target.offsetHeight + 'px');
+  addEventListener('pageshow', async () => {
+    store.error = await sendCmdDirectly('GetInjectorError');
   });
+  let /**@type{ResizeObserver}*/ resizeObserver;
+  let /**@type{CSSStyleDeclaration}*/ bodyStyle;
   watch($banner, el => {
-    resizeObserver.disconnect();
-    if (el) resizeObserver.observe(el);
-    else rootStyle.removeProperty('--banner-h');
+    if (el) {
+      bodyStyle ||= document.body.style;
+      resizeObserver ||= new ResizeObserver(([entry]) => {
+        bodyStyle.setProperty('--banner-h', entry.target.offsetHeight + 'px');
+      });
+      resizeObserver.observe(el);
+    } else if (resizeObserver) {
+      bodyStyle.removeProperty('--banner-h');
+      resizeObserver.disconnect();
+      resizeObserver = null;
+    }
   });
 }
 

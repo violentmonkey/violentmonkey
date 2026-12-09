@@ -1,7 +1,9 @@
+import { i18n, tryUrl } from '.';
 import { HOMEPAGE_URL, INFERRED, kTag, RUN_AT_RE, SUPPORT_URL } from './consts';
 import { getLocaleString } from './string';
-import { i18n, tryUrl } from './util';
 
+/** Built-in tag of the scripts that run on all sites, shown when its option is on */
+export const ALL_SITES_TAG = /*@__PURE__*/i18n('allSitesTag');
 /** Will be encoded to avoid splitting the URL in devtools UI */
 const BAD_URL_CHAR = /[#/?]/g;
 /** Fullwidth range starts at 0xFF00, normal range starts at space char code 0x20 */
@@ -70,13 +72,28 @@ export function getScriptPrettyUrl(script, displayName) {
   }`;
 }
 
-export function getScriptsTags(scripts) {
+/**
+ * @param {VMScript} script
+ * @param {string[][]} all
+ * @return {string[]}
+ */
+export function getScriptTags(
+  { meta: { [kTag]: metaTags }, custom: { [kTag]: customTags } },
+  all = [],
+) {
   // Collecting all tag arrays in a simple index
-  const all = [];
-  for (const { meta: { [kTag]: metaTags }, custom: { [kTag]: customTags } } of scripts) {
-    if (metaTags?.length) all.push(metaTags);
-    if (customTags?.length) all.push(customTags);
-  }
+  if (metaTags?.length) all.push(metaTags);
+  if (customTags?.length) all.push(customTags);
+}
+
+/**
+ * @param {VMScript[]} scripts
+ * @param {string[][]} all
+ * @return {string[]}
+ */
+export function getScriptsTags(scripts, all = []) {
+  // Collecting all tag arrays in a simple index
+  for (const script of scripts) getScriptTags(script, all);
   return all.length
     // Flattening arrays + deduplicating, both in one super fast native op
     ? [...new Set([].concat(...all))].sort()
@@ -99,8 +116,50 @@ export function getScriptUpdateUrl(script, { all, allowedOnly, enabledOnly } = {
      * e.g. GreasyFork sets it to `none` when the user installs an old version.
      * We'll show such script as non-updatable. */
     const downloadURL = tryUrl(custom.downloadURL || meta.downloadURL || custom.lastInstallURL);
-    const updateURL = tryUrl(custom.updateURL || meta.updateURL || downloadURL);
+    const updateURL = tryUrl(custom.updateURL || meta.updateURL) || downloadURL;
     const url = downloadURL || updateURL;
-    if (url) return all ? [downloadURL, updateURL] : url;
+    if (url) return all ? [downloadURL?.href, updateURL?.href] : url.href;
   }
+}
+
+/**
+ * @this {any} `true` for @include
+ * @param {string} str - a @match pattern, an @include glob or an @include /regexp/
+ * @return {boolean}
+ */
+export function isAllSitesPattern(str) {
+  if (
+    str === '<all_urls>' ||
+    str === '*' ||
+    str === 'http*' ||
+    str === 'https*'
+  ) return true;
+  if (this === true /* @include can be a regex */
+  && str.length >= 4 && str.charCodeAt(0) === 47/*"/"*/ && str.endsWith('/')) {
+    str = str.slice(1, -1);
+    return str === '.*' ||
+      str === '^.*$' ||
+      str === '^https?://.*' ||
+      str === '^https?:\\/\\/.*' ||
+      str === 'https?://.*';
+  }
+  const [, , host, path] = str.split('/', 4);
+  return host === '*' && (!path || path === '*'); // specific paths like /recaptcha don't apply to all sites
+}
+
+/**
+ * Detects scripts that run on every website, so the UI can flag them.
+ * A pattern counts when its host is `*` and it has no specific path.
+ * Excludes are ignored on purpose: a script with a few excludes still
+ * runs on almost every site.
+ * @param {VMScript} script
+ * @return {boolean}
+ */
+export function isAllSitesScript({ meta, custom = {} }) {
+  return !!(
+    custom.origMatch !== false && meta.match?.some(isAllSitesPattern)
+    || custom.match?.some(isAllSitesPattern)
+    || custom.origInclude !== false && meta.include?.some(isAllSitesPattern, true)
+    || custom.include?.some(isAllSitesPattern, true)
+  );
 }

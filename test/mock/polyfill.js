@@ -13,6 +13,9 @@ global.browser = {
   extension: {
     isAllowedFileSchemeAccess: () => false,
   },
+  i18n: {
+    getMessage: () => '',
+  },
   runtime: {
     getURL: path => path,
     getManifest: () => ({

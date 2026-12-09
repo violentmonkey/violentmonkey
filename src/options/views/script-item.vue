@@ -29,11 +29,14 @@
             cache.marks.tail}}</template>
         <template v-else>{{cache.name}}</template>
       </a>
-      <tooltip v-if="canRender && allSites"
-               :content="i18n('titleAllSites')" align="start" class="script-all-sites">
-        <span v-text="i18n('labelAllSites')"/>
-      </tooltip>
       <div class="script-tags" v-if="canRender">
+        <a
+          v-if="filtersShowAllSites && (cache.allSites ??= isAllSitesScript(script))"
+          v-text="`#${ALL_SITES_TAG}`"
+          @click.prevent="onTagClick(ALL_SITES_TAG)"
+          class="all-sites"
+          :class="{ active: activeTags?.includes(ALL_SITES_TAG) }"
+        ></a>
         <a
           v-for="(item, i) in cache[kTag].slice(0, 2)"
           :key="i"
@@ -178,11 +181,13 @@
 </template>
 
 <script>
-import { formatTime, getLocaleString, getScriptHome, getScriptSupportUrl, i18n } from '@/common';
+import { i18n } from '@/common';
 import { INCOGNITO, INFERRED, kTag } from '@/common/consts';
-import { runsOnAllSites } from '@/common/script-scope';
-import { EXTERNAL_LINK_PROPS, getActiveElement, showConfirmation } from '@/common/ui';
 import { isInput, keyboardService, toggleTip } from '@/common/keyboard';
+import { ALL_SITES_TAG, getScriptHome, getScriptSupportUrl, isAllSitesScript } from '@/common/script';
+import { getLocaleString } from '@/common/string';
+import { EXTERNAL_LINK_PROPS, getActiveElement, showConfirmation } from '@/common/ui';
+import { formatTime } from '@/common/util';
 import {
   CLICK_TAG, REMOVE, RESTORE, SCROLL_DELTA, TOGGLE, TOGGLE_OFF, TOGGLE_ON, UPDATE, kDescription,
   store,
@@ -206,15 +211,14 @@ import Tooltip from '@/common/ui/tooltip';
 import Icon from '@/common/ui/icon';
 import IconIncognito from '~icons/mdi/incognito';
 import IconIncognitoOff from '~icons/mdi/incognito-off';
-import { INCOGNITO_TITLES } from '@/options/utils';
+import {
+  filtersShowAllSites, INCOGNITO_TITLES, scriptHotkeys as hotkeys, showHotkeys, viewTable,
+} from '../utils';
 
 const props = defineProps([
   'script',
   'visible',
-  'viewTable',
   'focused',
-  'hotkeys',
-  'showHotkeys',
   'showVisit',
   'showAllSites',
   'activeTags',
@@ -247,8 +251,6 @@ const author = computed(() => {
 const cache = computed(() => /**@type{UIScriptCache}*/props.script.$cache);
 /** Total minus settings i.e. code + values + deps, see SIZE_TITLES */
 const isLarge = computed(() => cache.value.sizeNum - cache.value.sizesNum[1] >= LARGE_SCRIPT_BYTES);
-const allSites = computed(() => props.showAllSites && !isRemoved.value
-  && runsOnAllSites(props.script));
 const canUpdate = computed(() => props.script.$canUpdate);
 const notDataUrlRe = /^(?!data:)/;
 const canUpdateDeps = computed(() => {
@@ -463,14 +465,16 @@ $removedItemHeight: calc(
     a {
       margin-right: 4px;
       cursor: pointer;
-      color: var(--fill-4);
+      color: var(--fill-6);
       &:hover {
-        color: var(--fill-6);
+        text-decoration: underline;
       }
     }
     .active {
-      color: var(--fill-6);
       font-weight: bold;
+    }
+    .all-sites { // after .active and a:hover to keep its color
+      color: var(--all-sites-color, hsl(10, 55%, 40%));
     }
   }
   &-buttons {
@@ -551,16 +555,6 @@ $removedItemHeight: calc(
   }
   .visit {
     color: var(--fill-8);
-  }
-  &-all-sites {
-    flex: none;
-    padding: 0 .5em;
-    border: 1px solid currentColor;
-    border-radius: 1em;
-    font-size: .8em;
-    line-height: 1.6;
-    white-space: nowrap;
-    color: var(--warn-color, hsl(30, 90%, 38%));
   }
   .size.large {
     color: var(--warn-color, hsl(30, 90%, 38%));

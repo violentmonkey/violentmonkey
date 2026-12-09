@@ -1,9 +1,9 @@
-import { browserWindows, getActiveTab, i18n, ignoreChromeErrors, sendTabCmd } from '@/common';
+import { browserWindows, getActiveTab, i18n, ignoreChromeErrors, isEmpty } from '@/common';
 import { FILE_GLOB_ALL, GLOB_ALL } from '@/common/consts';
+import { sendTabCmd } from '@/common/messaging';
 import { forEachEntry, forEachValue } from '@/common/object';
 import { kPageMenuCommands } from '@/common/options-defaults';
 import { getScriptName } from '@/common/script';
-import { isEmpty } from '@/common/util';
 import { getScriptById } from './db';
 import { addPublicCommands } from './init';
 import { hookOptionsInit } from './options';

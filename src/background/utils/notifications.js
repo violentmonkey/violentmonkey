@@ -1,5 +1,7 @@
-import { i18n, defaultImage, sendTabCmd, trueJoin } from '@/common';
+import { i18n, defaultImage } from '@/common';
 import browser from '@/common/browser';
+import { sendTabCmd } from '@/common/messaging';
+import { trueJoin } from '@/common/string';
 import { addPublicCommands, commands, init } from './init';
 import sessionData, { flushSession, kNotifications, notifications } from './session-data';
 import { tabOpen } from './tabs';

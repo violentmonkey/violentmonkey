@@ -1,7 +1,7 @@
 /* eslint-disable max-classes-per-file */
-import { getScriptPrettyUrl } from '@/common';
 import { ERR_BAD_PATTERN, ESC_GLOB_RE, BLACKLIST, BLACKLIST_NET, ERRORS } from '@/common/consts';
 import initCache from '@/common/cache';
+import { getScriptPrettyUrl } from '@/common/script';
 import { hookOptionsInit } from './options';
 import storage from './storage';
 import { getPublicSuffix } from './tld';

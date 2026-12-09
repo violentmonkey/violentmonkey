@@ -1,4 +1,5 @@
-import { blob2base64, keepAlive } from './util';
+import { keepAlive } from '.';
+import { blob2base64 } from './util';
 
 export default async function loadIconData(url, isOwn) {
   let res;

@@ -269,13 +269,16 @@ declare interface VMScript {
 }
 
 declare interface UIScriptCache {
+  allSites: boolean | null;
   code?: string;
   desc: string;
+  localeName: string;
   /** Name search result for highlighting the match */
   marks?: RegExpExecArray[] & { tail: string };
   name: string;
   /** Search result grouping priority, 0: hide, 1: code, 2: desc, 3: tag, 4: name */
   show?: number;
+  script: VMScript;
   size: string;
   sizeNum: number;
   sizes: string;
@@ -513,6 +516,7 @@ declare var __: {
   MV3: boolean;
   INIT_FUNC_NAME: string;
   INJECTED: boolean;
+  OFFSCREEN: boolean;
   /** e.g. /public/lib/ */
   PUBLIC_LIB: string,
   SW: boolean;

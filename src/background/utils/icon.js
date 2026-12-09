@@ -1,8 +1,9 @@
-import { i18n, ignoreChromeErrors, makeDataUri, noop } from '@/common';
+import { i18n, ignoreChromeErrors, noop } from '@/common';
 import browser from '@/common/browser';
 import { registerInjector } from '@/common/browser-scripts-api';
 import { BLACKLIST } from '@/common/consts';
 import loadIconData from '@/common/load-icon-data';
+import { makeDataUri } from '@/common/string';
 import { addOwnCommands, commands, init } from './init';
 import { installedOver } from './on-installed';
 import { getOption, hookOptions, setOption } from './options';
@@ -26,7 +27,7 @@ const SIZES = !FIREFOX
 const iconCache = {};
 const iconDataCache = {};
 /** @return {string | Promise<string>} */
-export const getImageData = url => iconCache[url] || (iconCache[url] = loadIcon(url));
+export const getImageData = url => iconCache[url] ||= loadIcon(url);
 // Firefox Android does not support such APIs, use noop
 const browserAction = browser[__.MV3 ? 'action' : 'browserAction'];
 const KEY_SHOW_BADGE = 'showBadge';

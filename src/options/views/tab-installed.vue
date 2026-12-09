@@ -1,6 +1,6 @@
 <template>
   <div class="tab-installed" ref="scroller">
-    <template v-if="store.canRenderScripts">
+    <template v-if="canRenderScripts">
       <header class="flex">
         <div v-if="!showRecycle">
           <div class="btn-group">
@@ -82,6 +82,11 @@
               <Icon name="search" />
             </label>
           </form>
+          <select class="tags" v-if="filtersShowAllSites || store.tags?.length"
+                  @input="onTagSelected">
+            <option class="tag" value="" v-text="`#${filtersShowAllSites ? ALL_SITES_TAG : ''}`"/>
+            <option v-for="tag in store.tags" :key="tag" class="tag" v-text="'#' + tag"/>
+          </select>
           <Dropdown align="right">
             <a class="btn-ghost" tabindex="0" :class="{'has-error': state.search.error}">
               <Icon name="question"></Icon>
@@ -118,9 +123,10 @@
               <div>
                 <SettingCheck name="filters.showVisit" :label="i18n('labelShowVisited')" />
               </div>
-              <div>
-                <SettingCheck name="filters.showAllSites" :label="i18n('labelShowAllSites')" />
-              </div>
+              <Tooltip is="div" :content="i18n('allSitesOptionHint', i18n('labelKeepOriginal'))">
+                <SettingCheck name="filters.showAllSites"
+                              :label="i18n('allSitesOption', '#' + ALL_SITES_TAG)" />
+              </Tooltip>
               <div class="mr-2c">
                 <SettingCheck name="filters.viewTable" :label="i18n('labelViewTable')" />
                 <SettingCheck name="filters.viewSingleColumn" :label="i18n('labelViewSingleColumn')" />
@@ -140,24 +146,20 @@
         ref="refList"
         :style="{
           '--num-columns': state.numColumns,
-          '--num-icons': 6.5 + store[INCOGNITO] - filters.viewTable,
+          '--num-icons': 6.5 + store[INCOGNITO] - viewTable,
         }"
         :data-columns="state.numColumns"
         :data-show-order="filters.showOrder || null"
-        :data-table="filters.viewTable || null">
+        :data-table="viewTable || null">
         <ScriptItem
           v-for="(script, index) in sortedScripts"
           v-show="script.$cache.show !== 0"
           :key="script.props.id"
           :focused="selectedScript === script"
-          :showHotkeys="state.showHotkeys"
-          :showVisit="filters.showVisit || filters.sort.startsWith(kSortVisit)"
-          :showAllSites="filters.showAllSites"
+          :showVisit
           :script
           :draggable
           :visible="index < state.batchRender.limit"
-          :viewTable="filters.viewTable"
-          :hotkeys="scriptHotkeys"
           :activeTags
           v-on="{
             [REMOVE]: handleActionRemove,
@@ -191,7 +193,7 @@
 import { computed, reactive, nextTick, onMounted, watch, ref, onBeforeUnmount } from 'vue';
 import Dropdown from '@/common/ui/dropdown';
 import Tooltip from '@/common/ui/tooltip';
-import { i18n, sendCmdDirectly, debounce, ensureArray, trueJoin, formatByteLength, readBlob } from '@/common';
+import { i18n, debounce } from '@/common';
 import {
   INCOGNITO, INFERRED, kSortAlpha, kSortAuthor, kSortExec, kSortSize, kSortUpdate, kSortVisit,
 } from '@/common/consts';
@@ -200,9 +202,12 @@ import options from '@/common/options';
 import hookSetting from '@/common/hook-setting';
 import { setRoute, lastRoute } from '@/common/router';
 import { keyboardService, handleTabNavigation, kbdTypable, kbdNavigatable } from '@/common/keyboard';
+import { sendCmdDirectly } from '@/common/messaging';
 import { loadData } from '@/options';
 import { defaultsFilters } from '@/common/options-defaults';
-import { EXTERNAL_LINK_PROPS, getActiveElement, isTouch, showConfirmation, showMessage, vFocus } from '@/common/ui';
+import { ALL_SITES_TAG } from '@/common/script';
+import { trueJoin } from '@/common/string';
+import { EXTERNAL_LINK_PROPS, getActiveElement, showConfirmation, showMessage, vFocus } from '@/common/ui';
 import Icon from '@/common/ui/icon';
 import IconAlpha from '~icons/mdi/sort-alphabetical-ascending';
 import IconAlphaDown from '~icons/mdi/sort-alphabetical-descending';
@@ -219,7 +224,10 @@ import IconUserDown from '~icons/tdesign/user-arrow-down';
 import SettingCheck from '@/common/ui/setting-check';
 import { customCssElem, onMediaWidth, NARROW_WIDTH } from '@/common/ui/style';
 import ScriptSortModes, { getSortModes } from '@/common/ui/script-sort-modes.vue';
+import { insertTextWithUndo, isTouch } from '@/common/ui/util';
+import { ensureArray, formatByteLength, readBlob } from '@/common/util';
 import {
+  canRenderScripts, filtersShowAllSites, showHotkeys, scriptHotkeys, viewTable,
   createSearchRules, filteredScripts, formatSizesStr, markRemove, performSearch, runInBatch, setLocationHash,
   SIZE_TITLES, sortedScripts, store, TOGGLE_OFF, TOGGLE_ON,
   CLICK_TAG, EDIT, REMOVE, RESTORE, SCROLL_DELTA, TOGGLE, UNDO, UPDATE,
@@ -259,14 +267,6 @@ const conditionScriptFocused = `${conditionNotSearch} && selectedScript && !show
 const conditionScriptFocusedRecycle = `${conditionNotSearch} && selectedScript && showRecycle`;
 const conditionScriptFocusedWithoutButton = `${conditionNotSearch} && !buttonFocus`;
 const conditionHotkeys = `${conditionNotSearch} && selectedScript && showHotkeys`;
-const scriptHotkeys = {
-  [EDIT]: 'e',
-  [INCOGNITO]: 'i',
-  [TOGGLE]: 'space',
-  [UPDATE]: 'r',
-  [RESTORE]: 'r',
-  [REMOVE]: 'x',
-};
 const registerHotkey = (callback, items) => items.map(([key, condition, caseSensitive]) => (
   keyboardService.register(key, callback, { condition, caseSensitive })
 ));
@@ -292,7 +292,6 @@ const kScrollTop = 'scrollTop';
 const state = reactive({
   focusedIndex: -1,
   menuNew: false,
-  showHotkeys: false,
   search: store.search = {
     value: '',
     error: null,
@@ -313,6 +312,7 @@ const state = reactive({
 });
 
 const showRecycle = computed(() => store.route.paths[0] === TAB_RECYCLE);
+const showVisit = computed(() => filters.showVisit || filters.sort.startsWith(kSortVisit));
 const draggableRaw = computed(() => !showRecycle.value && filters.sort.startsWith(kSortExec));
 const draggable = computed(() => isTouch && draggableRaw.value);
 const currentSort = computed(() => sortModes[filters.sort] || false/* to avoid ?. for invalid mode */);
@@ -518,8 +518,8 @@ async function onHashChange() {
   // which was hidden to avoid flicker on initial page load directly into the editor.
   if (id) setRoute(tab, true);
   // First time showing the list we need to tell v-if to keep it forever
-  if (!store.canRenderScripts) {
-    store.canRenderScripts = true;
+  if (!canRenderScripts.value) {
+    canRenderScripts.value = true;
     await loadData();
   }
   if (state.script) {
@@ -532,7 +532,7 @@ async function onHashChange() {
   renderScripts();
 }
 async function renderScripts() {
-  if (!store.canRenderScripts
+  if (!canRenderScripts.value
   || state.batchRender.limit === RENDER_ALL
   /* Skip rendering as the editor is being closed right now and we only have 1 script,
      we'll render in the next call after all scripts data is requested. */
@@ -600,7 +600,7 @@ function adjustNarrowWidth(isTable) {
   onMediaWidth(NARROW_WIDTH + (isTable ? 90 / devicePixelRatio : 0), true);
 }
 function adjustScriptWidth() {
-  const widths = filters.viewTable ? columnsForTableMode : columnsForCardsMode;
+  const widths = viewTable.value ? columnsForTableMode : columnsForCardsMode;
   state.numColumns = filters.viewSingleColumn ? 1
     : widths.findIndex(w => window.innerWidth < w) + 1 || widths.length + 1;
 }
@@ -730,7 +730,7 @@ function bindKeys() {
         ['enter', `${conditionSearch} && !${kbdNavigatable}`],
       ]),
     ...registerHotkey(() => {
-      state.showHotkeys = false;
+      showHotkeys.value = false;
     }, [
         ['escape', conditionHotkeys],
         ['q', conditionHotkeys, true],
@@ -812,13 +812,19 @@ function bindKeys() {
         [scriptHotkeys[RESTORE], conditionScriptFocusedRecycle, true],
       ]),
     ...registerHotkey(() => {
-      state.showHotkeys = !state.showHotkeys;
+      showHotkeys.value = !showHotkeys.value;
     }, [
         ['?', conditionNotSearch, true],
       ]),
   );
 }
 
+function onTagSelected({ target }) {
+  if (target.value) {
+    insertTextWithUndo(refSearch.value, target.value, true);
+    target.value = '';
+  }
+}
 function handleCancelBatchAction(e) {
   if (!getDataBatchAction(e)) {
     state.batchAction.action = null;
@@ -827,16 +833,17 @@ function handleCancelBatchAction(e) {
 
 resetList();
 watch(showRecycle, resetList);
-watch(() => store.canRenderScripts && refList.value && draggableRaw.value,
+watch(() => canRenderScripts.value && refList.value && draggableRaw.value,
   dr => toggleDragging(refList.value, moveScript, dr));
 watch(() => state.search.value, debouncedSearch);
 watch(() => [filters.sort, filters.showEnabledFirst], lazyOrderUpdate);
+watch(filtersShowAllSites, () => state.search.rules.length && onUpdate());
 disposables.push(
   watch(() => filters.viewSingleColumn, adjustScriptWidth),
   watch(() => filters.viewSingleColumn, val => {
     document.documentElement.toggleAttribute('data-single-column', !!val);
   }, { immediate: true }),
-  watch(() => filters.viewTable, adjustNarrowWidth, { immediate: true }),
+  watch(viewTable, adjustNarrowWidth, { immediate: true }),
 );
 onMediaWidth(700, false, val => {
   collapseSorter.value = val;
@@ -852,7 +859,7 @@ watch(() => store.scripts, val => {
 watch(selectedScript, script => {
   keyboardService.setContext('selectedScript', script);
 });
-watch(() => state.showHotkeys, value => {
+watch(showHotkeys, value => {
   keyboardService.setContext('showHotkeys', value);
 });
 watch(filteredScripts, value => {
@@ -890,8 +897,10 @@ Object.assign(handlers, {
 
 onMounted(() => {
   for (const key in filters) {
+    if (key === 'showAllSites') continue;
     disposables.push(hookSetting(`filters.${key}`, (val) => {
-      filters[key] = key === 'sort' && !sortModes[val]
+      if (key === 'viewTable') viewTable.value = val;
+      else filters[key] = key === 'sort' && !sortModes[val]
         ? Object.keys(sortModes)[0]
         : val;
     }));
@@ -942,6 +951,7 @@ $minSearchWidth: 5em;
   /* Dark theme colors; the light ones are the fallbacks in var() */
   @media (prefers-color-scheme: dark) {
     --warn-color: hsl(35, 90%, 62%);
+    --all-sites-color: hsl(10, 60%, 65%);
   }
   header {
     position: sticky;
@@ -1138,6 +1148,11 @@ $minSearchWidth: 5em;
 }
 .rotate {
   animation: 4s linear infinite rotate;
+}
+
+select.tags {
+  flex: 1 1;
+  min-width: 0;
 }
 
 @keyframes rotate {

@@ -1,14 +1,15 @@
-import {
-  dataUri2text, getScriptHome, getScriptName, getScriptPrettyUrl, getScriptRunAt, getScriptsTags,
-  getScriptUpdateUrl, i18n, ignoreChromeErrors, isDataUri, isRemote, isValidHttpUrl, makePause,
-  trueJoin,
-} from '@/common';
+import { i18n, ignoreChromeErrors, isDataUri, isRemote, isValidHttpUrl, makePause } from '@/common';
 import {
   AREA_INCOGNITO, AREA_TOP, CACHE_KEYS, FETCH_OPTS, INCOGNITO, INFERRED, kDownloads, kTag, PROMISE,
   REQ_KEYS, TIMEOUT_24HOURS, TIMEOUT_WEEK, TL_AWAIT, VALUE_IDS,
 } from '@/common/consts';
 import { deepCopy, deepSize, forEachEntry, forEachKey, forEachValue } from '@/common/object';
-import { isGmStorageGranted } from '@/common/script';
+import {
+  getScriptHome, getScriptName, getScriptPrettyUrl, getScriptRunAt, getScriptsTags,
+  getScriptUpdateUrl, isGmStorageGranted,
+} from '@/common/script';
+import { trueJoin } from '@/common/string';
+import { dataUri2text } from '@/common/util';
 import pluginEvents from '../plugin/events';
 import broadcast from './broadcast';
 import {
@@ -21,7 +22,6 @@ import {
   addOwnCommands, addPublicCommands, commands, incognitoAllowed, init, resolveInit,
 } from './init';
 import { installedOver, NEW_INSTALL } from './on-installed';
-import patchDB from './patch-db';
 import { permissionDownloads } from './permissions';
 import { initOptions, kVersion, setOption } from './options';
 import sessionData, {
@@ -155,7 +155,6 @@ export async function initializeDatabase(reset) {
     keys = keys.split(/\n+/);
     data = await storage.api.get(keys);
   }
-  if (installedOver === NEW_INSTALL) await patchDB();
   if (installedOver) storage.api.set({ [kVersion]: __.VM_VER });
   const uriMap = {};
   const defaultCustom = getDefaultCustom();
