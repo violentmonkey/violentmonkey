@@ -33,7 +33,7 @@ if (!__.MV3) bridge.addHandlers({
 });
 
 export function injectPageSandbox(data) {
-  let ok;
+  let acks = 0;
   pageInjectable = false;
   const VAULT_WRITER = data[kSessionId] + 'VW';
   const VAULT_WRITER_ACK = VAULT_WRITER + '*';
@@ -78,7 +78,7 @@ export function injectPageSandbox(data) {
   return pageInjectable;
 
   function useOpener(opener, isFrame) {
-    ok = opener && (isFrame ? frameElement : describeProperty(opener.location, 'href').get);
+    let ok = opener && (isFrame ? frameElement : describeProperty(opener.location, 'href').get);
     if (ok) {
       ok = false;
       if (IS_FIREFOX) {
@@ -114,9 +114,9 @@ export function injectPageSandbox(data) {
   }
   function handshaker(evt) {
     evt::stopImmediatePropagation();
-    if (!ok) {
+    if (!acks) {
       // first dispatch from page may come before the browser enforced CSP
-      ok = true;
+      acks++;
       fireBridgeEvent(handshakeId + HANDSHAKE_ACK, [webId, contentId]);
     } else {
       // second dispatch arguably confirms the page keeps running our code
