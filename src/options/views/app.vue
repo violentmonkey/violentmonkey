@@ -33,7 +33,7 @@
 <script setup>
 import { computed, onMounted, ref, watch, watchEffect } from 'vue';
 import { extensionDetailsUrl } from '@/common/browser-scripts-api';
-import { i18n, sendCmdDirectly } from '@/common';
+import { i18n } from '@/common';
 import { keyboardService } from '@/common/keyboard';
 import { sendCmdDirectly } from '@/common/messaging';
 import { setLocationHash, store } from '../utils';
