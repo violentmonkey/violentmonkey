@@ -38,7 +38,7 @@ export function createSearchRules(search) {
     let str;
     if (quoted) {
       if (!quoteEnd) throw new Error('Unmatched quotes');
-      str = quoted.replace(q1 ? reTwoSingleQuotes : reTwoDoubleQuotes, quoted[0]);
+      str = quoted.replace(q1 ? reTwoSingleQuotes : reTwoDoubleQuotes, raw[0]);
     } else {
       str = raw;
     }
