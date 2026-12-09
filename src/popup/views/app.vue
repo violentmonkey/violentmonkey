@@ -7,6 +7,7 @@
     @mouseleave.capture="delegateMouseLeave"
     @focus.capture="updateMessage"
     :data-is-applied="optionsData.isApplied"
+    :style="store.style"
     :class="store.failure">
     <div class="flex menu-buttons">
       <div class="logo">
@@ -251,7 +252,7 @@ import { getSortModes } from '@/common/ui/script-sort-modes.vue';
 import VmVersion from '@/common/ui/vm-version.vue';
 import { isTouch } from '@/common/ui/util';
 import { handleTabNavigation, isInput, kbdTypable, keyboardService } from '@/common/keyboard';
-import { parseFindUrls, store } from '../utils';
+import { isTouchFullscreenWidth, parseFindUrls, store } from '../utils';
 
 let mousedownElement;
 const HOME = extensionManifest.homepage_url.split('/')[2];
@@ -298,9 +299,7 @@ options.hook((changes) => {
         ? { ...optionsData[key], ...v }
         : v;
       if (key === kPopupWidth) {
-        document.body.style.width = isTouch && innerWidth > screen.availWidth - 200
-          ? 'auto'
-          : v + 'px';
+        document.body.style.width = isTouchFullscreenWidth ? 'auto' : v + 'px';
       }
     }
   }

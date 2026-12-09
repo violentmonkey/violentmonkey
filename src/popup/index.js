@@ -7,12 +7,14 @@ import { getScriptName } from '@/common/script';
 import { render } from '@/common/ui';
 import '@/common/ui/style';
 import App from './views/app';
-import { emptyStore, store } from './utils';
+import { emptyStore, isTouchFullscreenWidth, nextPaint, store } from './utils';
 
 const CMD_FRAME_IDS = Symbol('frameIds'); // a Symbol doesn't clash with user-specified keys
 let idMapMain, idMapFrames;
 let mutex, mutexResolve, port;
+let resized;
 
+window.onresize = onResize;
 initialize();
 render(App);
 
@@ -115,6 +117,10 @@ async function setPopup(data, { [kFrameId]: frameId, url }) {
     }
   }
   if (isTop) mutexResolve(); // resolving at the end after all `await` above are settled
+  if (!resized && isTop && isTouchFullscreenWidth) {
+    await nextPaint();
+    resized ||= store.style = `height: 100${__.MV3 || CSS.supports('top', '1dvh') ? 'd' :''}vh`;
+  }
 }
 
 function initMutex(delay = 100) {
@@ -161,4 +167,16 @@ async function initialize() {
 function isMyTab(tab) {
   // No `tab` is a FF bug when it sends messages from removed iframes
   return tab && (!store.tab || store.tab.id === tab.id);
+}
+
+/** Checks if the popup is auto-sized which happens both on desktop & mobile (Vivaldi etc.) */
+async function onResize() {
+  await nextPaint();
+  const root = document.documentElement;
+  const h = root.clientHeight;
+  // Ignoring random small heights in desktop Firefox as it progressively resizes the popup
+  if ((!IS_FIREFOX || isTouchFullscreenWidth || h > 300) && root.scrollHeight > h) {
+    window.onresize = null;
+    store.style = resized = `max-height: ${h}px`;
+  }
 }

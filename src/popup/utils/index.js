@@ -10,14 +10,9 @@ export const emptyStore = () => ({
   injectable: true,
 });
 
+export const isTouchFullscreenWidth = isTouch && innerWidth > .8 * screen.availWidth;
+export const nextPaint = () => new Promise(requestAnimationFrame);
 export const store = reactive(emptyStore());
-
-if (!isTouch) window.onresize = () => {
-  /* The event fires if the popup is auto-sizable i.e. not a smartphone,
-   * 600px is the hardcoded limit in API. */
-  window.onresize = null;
-  document.body.style.setProperty('--h', 600 / devicePixelRatio + 'px');
-};
 
 /**
  * @param {URL} url
