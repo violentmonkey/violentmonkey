@@ -16,7 +16,10 @@ export const initDependency = deps.push.bind(deps);
 export let resolveInit;
 export let init = new Promise(resolve => {
   resolveInit = async () => {
-    await Promise.all(deps.map(d => typeof d === 'function' ? d() : d));
+    // One failing startup dependency must not leave `init` pending forever (popup/commands hang)
+    await Promise.all(deps.map(d => (
+      Promise.resolve().then(() => typeof d === 'function' ? d() : d).catch(console.error)
+    )));
     resolve();
     init = null;
   };

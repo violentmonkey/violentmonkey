@@ -156,7 +156,9 @@ export async function initializeDatabase(reset) {
     keys = keys.split(/\n+/);
     data = await storage.api.get(keys);
   }
-  if (installedOver === NEW_INSTALL) await patchDB();
+  // onInstalled reports reason "install" (no previousVersion) also when the extension is just
+  // re-enabled in Chrome 124, so only migrate when storage really has no saved version yet
+  if (installedOver === NEW_INSTALL && !data?.[kVersion]) await patchDB();
   if (installedOver) storage.api.set({ [kVersion]: __.VM_VER });
   const uriMap = {};
   const defaultCustom = getDefaultCustom();

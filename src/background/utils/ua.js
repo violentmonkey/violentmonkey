@@ -28,10 +28,11 @@ addOwnCommands({
 
 if (!__.TEST) initDependency(
   Promise.all([
-    browser.runtime.getPlatformInfo(),
+    // Chrome 124/Kiwi: a failing lookup must not block startup of the whole background page
+    browser.runtime.getPlatformInfo().catch(() => ({})),
     browser.runtime.getBrowserInfo?.(),
-    navUAD?.getHighEntropyValues([kFullVersionList]),
-    !IS_FIREFOX && browserWindows?.getAll() || [],
+    navUAD?.getHighEntropyValues([kFullVersionList]).catch(() => ({})),
+    !IS_FIREFOX && browserWindows?.getAll()?.catch(() => []) || [],
   ]).then(([
     { os, arch },
     { name, version } = {},
