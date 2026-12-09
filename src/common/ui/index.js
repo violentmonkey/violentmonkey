@@ -184,6 +184,7 @@ export const vFocus = vFocusFactory();
 export const getActiveElement = () => document.activeElement;
 /** @param {MouseEvent|KeyboardEvent} e */
 export const hasKeyModifiers = e => e.shiftKey || e.ctrlKey || e.metaKey || e.altKey;
+export const showErrorMessage = err => showMessage({ text: err.message || err });
 export const externalEditorInfoUrl =
   VM_HOME + 'posts/how-to-edit-scripts-with-your-favorite-editor/';
 export const EXTERNAL_LINK_PROPS = {

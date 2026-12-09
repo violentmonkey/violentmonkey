@@ -1,21 +1,12 @@
 import { reactive, ref } from 'vue';
 import { i18n, noop } from '@/common';
-import { INCOGNITO, kTag } from '@/common/consts';
 import hookSetting from '@/common/hook-setting';
 import { sendCmdDirectly } from '@/common/messaging';
 import { route } from '@/common/router';
-import { ALL_SITES_TAG, getScriptsTags, isAllSitesScript } from '@/common/script';
+import { getScriptsTags } from '@/common/script';
 import { insertTextWithUndo } from '@/common/ui/util';
 
-export * from './search';
-
-/** Speedup and deflicker initial page load by not rendering an invisible script list */
-export const canRenderScripts = ref([SCRIPTS, TAB_RECYCLE, ''].includes(route.hash));
 export const filtersShowAllSites = ref();
-export const filteredScripts = ref([]);
-export const showHotkeys = ref();
-export const viewTable = ref();
-export const sortedScripts = ref([]);
 export const store = reactive({
   route,
   batch: null,
@@ -46,25 +37,6 @@ export const kOrigInclude = 'origInclude';
 export const kOrigMatch = 'origMatch';
 export const kStorageSize = 'storageSize';
 export const kUpdateURL = 'updateURL';
-export const TOGGLE_ON = 'toggle-on';
-export const TOGGLE_OFF = 'toggle-off';
-
-export const CLICK_TAG = 'clickTag';
-export const EDIT = 'edit';
-export const REMOVE = 'remove';
-export const RESTORE = 'restore';
-export const SCROLL_DELTA = 'scrollDelta';
-export const TOGGLE = 'toggle';
-export const UNDO = 'undo';
-export const UPDATE = 'update';
-export const scriptHotkeys = {
-  [EDIT]: 'e',
-  [INCOGNITO]: 'i',
-  [TOGGLE]: 'space',
-  [UPDATE]: 'r',
-  [RESTORE]: 'r',
-  [REMOVE]: 'x',
-};
 
 // Same order as getSizes and sizesPrefixRe
 export const SIZE_TITLES = [
@@ -89,63 +61,6 @@ export function inferSaveHotKey(hotkeys) {
     K_SAVE = 'Ctrl-S';
     hotkeys.unshift([K_SAVE, 'save']);
   }
-}
-
-export function markRemove(script, removed) {
-  return sendCmdDirectly('MarkRemoved', {
-    id: script.props.id,
-    removed,
-  });
-}
-
-/**
- * @param {UIScript[]} scripts
- */
-export function performSearch(scripts) {
-  const rules = store.search.rules;
-  if (!rules?.length) return;
-  let showAllSites;
-  for (const script of scripts) {
-    const { $cache } = script;
-    let show = 0;
-    let marks, m, allSites, code, desc, name, tags;
-    for (const { re, negative, scope } of rules) {
-      const res =
-        scope === kTag ? (
-          (tags ||= $cache[kTag]).some(re.test, re) ||
-          (showAllSites ??= filtersShowAllSites.value) && re.test(ALL_SITES_TAG)
-            && (allSites ??= $cache.allSites ??= isAllSitesScript(script))
-        ) && 3 :
-        (!scope || scope === 'name') && (m = re.exec(name ||= $cache.name)) &&
-          ((marks ||= {})[m.index + 1e9/* padding the key for native sort() */] = m, 4) ||
-        (!scope || scope === 'desc') && re.test(desc ||= $cache.desc) && 2 ||
-        (!scope || scope === 'code') && re.test(code ||= $cache.code) && 1;
-      if (negative ? res : !res) { show = 0; break; }
-      if (res > show) show = res;
-    }
-    $cache.marks = show && marks && splitNameByMarks(name, marks);
-    $cache.show = show;
-  }
-}
-
-function splitNameByMarks(name, marks) {
-  const res = /** @type {UIScriptCache['marks']} */[];
-  let prev;
-  let prevEnd = 0;
-  for (let pos of Object.keys(marks).sort()) {
-    const m = marks[pos];
-    pos -= 1e9;
-    if (pos >= prevEnd) {
-      m[1] = name.slice(prevEnd, pos); // preceding nonmatching text
-      res.push(m);
-      prev = m;
-    } else { // overlap
-      prev[0] += m[0].slice(prevEnd - pos); // extend prev
-    }
-    prevEnd = pos + m[0].length;
-  }
-  res.tail = name.slice(prevEnd);
-  return res;
 }
 
 export async function runInBatch(fn, ...args) {

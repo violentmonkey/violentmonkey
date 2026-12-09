@@ -1,10 +1,6 @@
-import { filtersShowAllSites } from '@/options/utils';
-import { createSearchRules } from '@/options/utils/search';
 import { ALL_SITES_TAG, isAllSitesScript } from '@/common/script';
-
-jest.mock('@/common/router', () => ({ route: {} }));
-
-const { performSearch, store } = require('@/options/utils');
+import { filtersShowAllSites, store } from '@/options/utils';
+import { createSearchRules, performSearch } from '@/options/views/tab-installed/search';
 
 const makeScript = (match, tags = []) => {
   const script = {

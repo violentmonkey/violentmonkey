@@ -1,0 +1,220 @@
+$iconSize: 2rem; // from .icon in ui/style.css
+$headerH: 4rem;
+$headerBorder: 1px solid var(--fill-5);
+$minSearchWidth: 5em;
+.tab.tab-installed {
+  height: 100vh;
+  padding: 0 0 var(--banner-h, 0); /* --banner-h: see app.vue */
+  overflow: auto;
+  /* Dark theme colors; the light ones are the fallbacks in var() */
+  @media (prefers-color-scheme: dark) {
+    --warn-color: hsl(35, 90%, 62%);
+    --all-sites-color: hsl(10, 60%, 65%);
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: var(--fill-0-5);
+    border-bottom: $headerBorder;
+    justify-content: space-between;
+    .btn-ghost, select {
+      height: $iconSize;
+    }
+    > * {
+      height: $headerH;
+      align-items: center;
+      display: inline-flex;
+    }
+    > :last-child {
+      padding: 0 .5rem;
+    }
+    .vl-dropdown-toggle .icon {
+      width: 1.25rem;
+    }
+    .vl-dropdown-menu {
+      white-space: nowrap;
+    }
+    .hide-ovr .vl-dropdown-menu {
+      top: auto;
+      right: 1.5rem;
+      position: fixed;
+    }
+  }
+  @media (max-width: 640px) {
+    header {
+      flex-wrap: wrap;
+      border-bottom: none;
+      > * {
+        flex: 1;
+        border-bottom: $headerBorder;
+      }
+    }
+    .filtered {
+      border-right: none;
+    }
+  }
+  .sorter {
+    padding: 0; /* undo the dynamically assigned btn-ghost class in narrow mode */
+    svg {
+      width: $iconSize;
+      height: $iconSize;
+      padding: 4px; // decreasing the size to approximate apparent weight of other icons in header
+      pointer-events: none;
+    }
+    &.btn-ghost {
+      position: relative;
+      > select {
+        width: $iconSize;
+        opacity: 0;
+      }
+      svg {
+        z-index: 2;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+      }
+    }
+  }
+  .narrow & {
+    height: auto;
+    overflow: visible;
+    header {
+      .hidden-sm {
+        display: none;
+      }
+      > :last-child {
+        flex-basis: auto;
+      }
+      .filter-search {
+        flex: 1;
+        input {
+          flex: 1 1;
+        }
+      }
+    }
+  }
+  html:not(.narrow) & {
+    header {
+      .sorter {
+        border: 1px solid transparent; /* to match btn-ghost class in narrow mode */
+      }
+    }
+  }
+}
+.backdrop {
+  text-align: center;
+  color: var(--fill-8);
+}
+.backdrop > *,
+.backdrop::after {
+  display: inline-block;
+  vertical-align: middle;
+  font-size: 2rem;
+}
+.backdrop::after {
+  content: ' ';
+  width: 0;
+  height: 100%;
+}
+.mask {
+  background: rgba(0,0,0,.08);
+  /*transition: opacity 1s;*/
+}
+.dropdown-menu-item {
+  display: block;
+  width: 100%;
+  padding: .5rem;
+  text-decoration: none;
+  color: var(--fill-9);
+  cursor: pointer;
+  &:focus,
+  &:hover {
+    color: inherit;
+    background: var(--fill-0-5);
+  }
+}
+.filter-search {
+  min-width: $minSearchWidth;
+  label {
+    position: relative;
+  }
+  .icon {
+    position: absolute;
+    height: 100%;
+    top: 0;
+    right: .5rem;
+  }
+  input {
+    min-width: $minSearchWidth;
+    max-width: 100%;
+    field-sizing: content;
+    height: $iconSize;
+    padding-left: .5rem;
+    padding-right: $iconSize;
+  }
+  &-tooltip {
+    width: 24rem;
+    max-width: 100vw;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+}
+.settings {
+  .vl-dropdown-menu {
+    padding: 1rem;
+    > :nth-last-child(n + 2) {
+      margin-bottom: .5rem;
+    }
+  }
+}
+
+.btn-group {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  border-right: 1px solid var(--fill-5);
+  padding: 0 0.5rem;
+  sub {
+    position: absolute;
+    color: var(--fill-7);
+    margin-top: 1.5rem;
+    font-size: x-small;
+    text-align: center;
+    width: 1rem;
+  }
+}
+.btn-hint {
+  margin: 0 0.5rem;
+  cursor: default;
+  min-width: 7em;
+}
+
+.hint {
+  line-height: 1.5;
+  color: var(--fill-6);
+  place-items: center;
+  & + .scripts {
+    border-top: 1px solid var(--fill-5);
+  }
+}
+[data-size]::after {
+  content: ' (' attr(data-size) ')';
+}
+.rotate {
+  animation: 4s linear infinite rotate;
+}
+
+select.tags {
+  flex: 1 1;
+  min-width: 0;
+}
+
+@keyframes rotate {
+  to {
+    transform: rotate(1turn);
+  }
+}

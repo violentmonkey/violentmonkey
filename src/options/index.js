@@ -1,6 +1,6 @@
 import { makePause } from '@/common';
 import { getLocaleString, trueJoin } from '@/common/string';
-import { FMT_SIZE_KB_MB, FMT_SIZE_TIGHT, kOrigTag, kTag } from '@/common/consts';
+import { FMT_SIZE_KB_MB, FMT_SIZE_TIGHT, INFERRED, kOrigTag, kTag } from '@/common/consts';
 import handlers from '@/common/handlers';
 import { loadScriptIcon } from '@/common/load-script-icon';
 import { sendCmdDirectly } from '@/common/messaging';
@@ -176,5 +176,16 @@ Object.assign(handlers, {
   },
   RemoveScripts(ids) {
     store.removedScripts = store.removedScripts.filter(script => !ids.includes(script.props.id));
+  },
+  Visited(data) {
+    if (store.loaded !== 'all') return;
+    let dirty;
+    for (const list of [store.scripts, store.removedScripts]) {
+      for (const /** @type {VMScript} */ scr of list) {
+        const val = data[scr.props.id];
+        if (val) dirty = scr[INFERRED].visit = val;
+      }
+    }
+    if (dirty) store.visited = dirty;
   },
 });

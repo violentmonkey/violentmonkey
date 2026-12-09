@@ -1,8 +1,9 @@
+import { ref } from 'vue';
 import options from '@/common/options';
 import { isTouch } from '../util';
 import './style.css';
 
-export let customCssElem;
+let customCssElem;
 let styleTheme;
 /** @type {CSSMediaRule[]} */
 let darkMediaRules;
@@ -18,6 +19,7 @@ try {
 
 const docElem = document.documentElement;
 export const NARROW_WIDTH = 800;
+export const customCssText = ref('');
 export const mediaWidths = {};
 export const onMediaWidth = (width, root, cb) => {
   let mq = mediaWidths[root && narrowMediaWidth || width];
@@ -85,6 +87,7 @@ options.hook((changes) => {
   }
   if ((v = changes.customCSS) != null) {
     customCssElem = setStyle(v, customCssElem);
+    customCssText.value = v;
     if (v && localStorage[CACHE_KEY] !== v) {
       localStorage[CACHE_KEY] = v;
     } else if (!v && CACHE_KEY in localStorage) {
