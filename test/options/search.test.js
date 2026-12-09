@@ -11,3 +11,11 @@ test('createSearchRules', () => {
   expect(createSearchRules(String.raw`/\d+\D+/ code:/\d+\D+/u /not regexp/`)).toMatchSnapshot();
   expect(createSearchRules('foobar re:foobar name+re:foobar code+re:foobar')).toMatchSnapshot();
 });
+
+test('createSearchRules unescapes doubled quotes inside quoted text', () => {
+  const parse = search => createSearchRules(search).tokens.map(t => t.parsed);
+  expect(parse(`'it''s'`)).toEqual([`it's`]);
+  expect(parse(`"say ""hi"""`)).toEqual([`say "hi"`]);
+  expect(parse(`name:"a""b" 'x''y'`)).toEqual([`a"b`, `x'y`]);
+  expect(createSearchRules(`"say ""hi"""`).rules[0].re.test('say "hi"')).toBe(true);
+});
