@@ -332,7 +332,6 @@ onActivated(() => {
 });
 
 onDeactivated(() => {
-  store.tags =
   store.title = null;
   toggleUnloadSentry(false);
   disposeList?.forEach(dispose => dispose());

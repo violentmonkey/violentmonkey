@@ -4,7 +4,9 @@ import { FMT_SIZE_KB_MB, FMT_SIZE_TIGHT, kOrigTag, kTag } from '@/common/consts'
 import handlers from '@/common/handlers';
 import { loadScriptIcon } from '@/common/load-script-icon';
 import { sendCmdDirectly } from '@/common/messaging';
-import { getScriptUpdateUrl, isAllSitesScript } from '@/common/script';
+import {
+  getScriptsTags, getScriptTags, getScriptUpdateUrl, isAllSitesScript,
+} from '@/common/script';
 import { render } from '@/common/ui';
 import '@/common/ui/favicon';
 import '@/common/ui/style';
@@ -77,15 +79,19 @@ async function requestData(id) {
     allData || sendCmdDirectly('GetData', { id, sizes: true, sync: true }, { retry: true })
   );
   const { [SCRIPTS]: allScripts, sizes, ...auxData } = data;
+  const tags = [];
   const scripts = [];
   const removedScripts = [];
   const showAllSites = filtersShowAllSites.value;
   Object.assign(store, auxData); // initScripts needs `cache` in store
   // modifying scripts without triggering reactivity
-  allScripts.forEach((script, i) => {
+  for (let i = 0; i < allScripts.length; i++) {
+    const script = allScripts[i];
     initScript(script, sizes[i], '', showAllSites);
+    if (!id) getScriptTags(script, tags);
     (script.config.removed ? removedScripts : scripts).push(script);
-  });
+  }
+  if (!id) store.tags = getScriptsTags([], tags);
   // now we can render
   if (store.loaded !== 'all') store.loaded = allData || !id ? 'all' : true;
   store.scripts = scripts;

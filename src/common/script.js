@@ -72,13 +72,28 @@ export function getScriptPrettyUrl(script, displayName) {
   }`;
 }
 
-export function getScriptsTags(scripts) {
+/**
+ * @param {VMScript} script
+ * @param {string[][]} all
+ * @return {string[]}
+ */
+export function getScriptTags(
+  { meta: { [kTag]: metaTags }, custom: { [kTag]: customTags } },
+  all = [],
+) {
   // Collecting all tag arrays in a simple index
-  const all = [];
-  for (const { meta: { [kTag]: metaTags }, custom: { [kTag]: customTags } } of scripts) {
-    if (metaTags?.length) all.push(metaTags);
-    if (customTags?.length) all.push(customTags);
-  }
+  if (metaTags?.length) all.push(metaTags);
+  if (customTags?.length) all.push(customTags);
+}
+
+/**
+ * @param {VMScript[]} scripts
+ * @param {string[][]} all
+ * @return {string[]}
+ */
+export function getScriptsTags(scripts, all = []) {
+  // Collecting all tag arrays in a simple index
+  for (const script of scripts) getScriptTags(script, all);
   return all.length
     // Flattening arrays + deduplicating, both in one super fast native op
     ? [...new Set([].concat(...all))].sort()

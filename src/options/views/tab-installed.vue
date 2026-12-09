@@ -82,8 +82,7 @@
               <Icon name="search" />
             </label>
           </form>
-          <select class="tags"
-                  @focus="store.tags ||= getScriptsTags(store.scripts)"
+          <select class="tags" v-if="filtersShowAllSites || store.tags?.length"
                   @input="onTagSelected">
             <option class="tag" value="" v-text="`#${filtersShowAllSites ? ALL_SITES_TAG : ''}`"/>
             <option v-for="tag in store.tags" :key="tag" class="tag" v-text="'#' + tag"/>
@@ -206,7 +205,7 @@ import { keyboardService, handleTabNavigation, kbdTypable, kbdNavigatable } from
 import { sendCmdDirectly } from '@/common/messaging';
 import { loadData } from '@/options';
 import { defaultsFilters } from '@/common/options-defaults';
-import { ALL_SITES_TAG, getScriptsTags } from '@/common/script';
+import { ALL_SITES_TAG } from '@/common/script';
 import { trueJoin } from '@/common/string';
 import { EXTERNAL_LINK_PROPS, getActiveElement, showConfirmation, showMessage, vFocus } from '@/common/ui';
 import Icon from '@/common/ui/icon';
