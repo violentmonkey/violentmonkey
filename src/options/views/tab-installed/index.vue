@@ -364,6 +364,7 @@ onActivated(() => {
 
 onDeactivated(() => {
   disposables.forEach(dispose => dispose());
+  disposables.length = 0;
 });
 </script>
 

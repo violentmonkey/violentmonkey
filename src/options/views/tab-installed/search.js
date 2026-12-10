@@ -1,6 +1,5 @@
 import { ESC_STR_RE, kTag } from '@/common/consts';
 import { ALL_SITES_TAG, isAllSitesScript } from '@/common/script';
-import { filtersShowAllSites, store } from '../../utils';
 
 const reToken = regex({ disable: { n: true }, flags: 'y' })`
   \s*
@@ -88,11 +87,11 @@ export function createSearchRules(search) {
 
 /**
  * @param {UIScript[]} scripts
+ * @param {VMSearchRule[]} rules
+ * @param {boolean} showAllSites
  */
-export function performSearch(scripts) {
-  const rules = store.search.rules;
+export function performSearch(scripts, rules, showAllSites) {
   if (!rules?.length) return;
-  let showAllSites;
   for (const script of scripts) {
     const { $cache } = script;
     let show = 0;
@@ -101,7 +100,7 @@ export function performSearch(scripts) {
       const res =
         scope === kTag ? (
           (tags ||= $cache[kTag]).some(re.test, re) ||
-          (showAllSites ??= filtersShowAllSites.value) && re.test(ALL_SITES_TAG)
+          showAllSites && re.test(ALL_SITES_TAG)
             && (allSites ??= $cache.allSites ??= isAllSitesScript(script))
         ) && 3 :
         (!scope || scope === 'name') && (m = re.exec(name ||= $cache.name)) &&

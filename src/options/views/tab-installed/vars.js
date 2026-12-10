@@ -52,7 +52,7 @@ export const scroller = ref();
 export const state = reactive({
   focusedIndex: -1,
   menuNew: false,
-  search: store.search = {
+  search: {
     value: '',
     error: null,
     ...createSearchRules(''),
@@ -84,11 +84,12 @@ export const draggableRaw = computed(() => !showRecycle.value && filters.sort.st
 export const draggable = computed(() => isTouch && draggableRaw.value);
 export const currentSort = computed(() => sortModes[filters.sort] || false/* to avoid ?. for invalid mode */);
 export const selectedScript = computed(() => filteredScripts.value[state.focusedIndex]);
-export const message = computed(() => !store.loaded ? '' :
-  state.search.rules.length
-    ? !sortedScripts.value.find(/**@param{UIScript}s*/s => s.$cache.show !== 0)
-    : !sortedScripts.value.length
-      ? i18n('labelNoSearchScripts')
+export const message = computed(() =>
+  !store.loaded ? '' : (
+    state.search.rules.length
+      ? !sortedScripts.value.find(/**@param{UIScript}s*/s => s.$cache.show !== 0)
+      : !sortedScripts.value.length
+    ) ? i18n('labelNoSearchScripts')
       : '');
 export const sortModes = getSortModes({
   [kSortExec]: [IconSort, IconSortDown],

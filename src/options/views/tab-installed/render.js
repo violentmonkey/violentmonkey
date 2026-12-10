@@ -1,5 +1,5 @@
 import { nextTick, reactive } from 'vue';
-import { store } from '@/options/utils';
+import { store, filtersShowAllSites } from '@/options/utils';
 import { sendCmdDirectly } from '@/common/messaging';
 import { setRoute } from '@/common/router';
 import { loadData } from '@/options';
@@ -38,7 +38,7 @@ export function sortScripts(scripts) {
 /** @param onlyReorder - only set when invoked from watch() for options that reorder the list */
 export function onUpdate(onlyReorder) {
   const scripts = [...getCurrentList()];
-  if (!onlyReorder) performSearch(scripts);
+  if (!onlyReorder) performSearch(scripts, state.search.rules, filtersShowAllSites.value);
   sortScripts(scripts);
   filteredScripts.value = !onlyReorder && state.search.rules.length
     ? scripts.filter(s => s.$cache.show)
@@ -123,11 +123,11 @@ async function renderScripts() {
 
 export function scheduleSearch() {
   try {
-    state.search = store.search = {
+    state.search = {
       ...state.search,
       ...createSearchRules(state.search.value),
+      error: null,
     };
-    state.search.error = null;
   } catch (err) {
     state.search.error = err.message;
   }
