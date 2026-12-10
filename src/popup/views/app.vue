@@ -191,6 +191,7 @@
     </div>
     <div class="failure-reason" v-if="note || store.injectionFailure" :class="{note}">
       <div v-text="note || i18n('menuInjectionFailed')"/>
+      <small v-text="BYPASS_CSP_HINT" v-if="!note"/>
       <a v-text="i18n('menuInjectionFailedFix')" href="#"
          v-if="!note && store.injectionFailure.fixable"
          @click.prevent="onInjectionFailureFix"/>
@@ -215,7 +216,9 @@
     </div>
     <div v-if="extras" ref="$extras" class="extras-menu">
       <code v-if="extras.c">
-        <a :href="VM_DOCS_INJECT_INTO" :data-message="INJECT_LEARN" v-bind="EXTERNAL_LINK_PROPS">content</a>
+        <a :href="VM_DOCS_INJECT_INTO"
+           :data-message="BYPASS_CSP_HINT || `@inject-into content\n${i18n('learnInjectionMode')}`"
+           v-bind="EXTERNAL_LINK_PROPS">content</a>
       </code>
       <a v-for="[url, text] in activeLinks"
          :key="url" :href="url" :data-message="url" tabindex="0" v-text="text"
@@ -257,9 +260,9 @@ import { isTouchFullscreenWidth, parseFindUrls, store } from '../utils';
 let mousedownElement;
 const HOME = extensionManifest.homepage_url.split('/')[2];
 const TARDY_MATCH = i18n('msgTardyMatch');
-const INJECT_LEARN = IS_FIREFOX
+const BYPASS_CSP_HINT = IS_FIREFOX
   ? i18n('labelFirefoxPatchCspPopup', ['<content>', i18n('labelFirefoxPatchCsp')])
-  : '@inject-into content\n' + i18n('learnInjectionMode');
+  : '';
 const SCRIPT_CLS = '.script';
 const SETTINGS_HINT = isTouch ? i18n('popupSettingsHintTouch') : i18n('popupSettingsHint');
 const RUN_AT_ORDER = ['start', 'body', 'end', 'idle'];
