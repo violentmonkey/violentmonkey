@@ -2,23 +2,32 @@ import { reactive, ref } from 'vue';
 import { i18n, noop } from '@/common';
 import hookSetting from '@/common/hook-setting';
 import { sendCmdDirectly } from '@/common/messaging';
-import { route } from '@/common/router';
 import { getScriptsTags } from '@/common/script';
 import { insertTextWithUndo } from '@/common/ui/util';
 
 export const filtersShowAllSites = ref();
-export const store = reactive({
-  route,
-  batch: null,
+/**
+ * @typedef {} VMOptionsStore
+ * @prop {?Promise | false} [batch]
+ * @prop {?number} [busyId]
+ * @prop {{}} [cache]
+ * @prop {boolean} [downloads]
+ * @prop {boolean} [incognito] - whether incognito is allowed
+ * @prop {number} [isEmpty]
+ * @prop {boolean} [needRefresh] - whether removed scripts need to be filtered from `store.scripts`
+ * @prop {boolean | 'all'} [loaded]
+ * @prop {number} [now]
+ * @prop {UIScript[]} scripts
+ * @prop {UIScript[]} removedScripts
+ * @prop {{}[]} [sync]
+ * @prop {?string[]} [tags]
+ * @prop {?string} [title]
+ * @prop {?number} [visited]
+ */
+export const store = /**@type{VMOptionsStore}*/ reactive({
   scripts: [],
   removedScripts: [],
-  /** @type {'all' | boolean} */
-  loaded: false,
-  /** Whether removed scripts need to be filtered from `store.scripts`. */
-  needRefresh: false,
   now: Date.now(),
-  sync: [],
-  title: '',
 });
 
 export const kComment = 'comment';

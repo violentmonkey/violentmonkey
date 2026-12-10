@@ -36,6 +36,7 @@ import { extensionDetailsUrl } from '@/common/browser-scripts-api';
 import { i18n } from '@/common';
 import { keyboardService, handleTabNavigation, isMacintosh } from '@/common/keyboard';
 import { sendCmdDirectly } from '@/common/messaging';
+import { route } from '@/common/router';
 import { setLocationHash, store } from '../utils';
 import Installed from './tab-installed';
 import Settings from './tab-settings';
@@ -65,7 +66,7 @@ const extName = i18n('extName');
 const conditionNotEdit = '!editScript';
 
 const current = computed(() => {
-  const name = store.route.paths[0];
+  const name = route.paths[0];
   return tabs.find(tab => tab.name === name) || tabs[0];
 });
 
@@ -81,7 +82,7 @@ const numbers = computed(() => ({
 
 function updateContext() {
   const isScriptsTab = current.value.name === SCRIPTS;
-  const { paths } = store.route;
+  const { paths } = route;
   keyboardService.setContext('editScript', isScriptsTab && paths[1]);
   keyboardService.setContext('showRecycle', current.value.name === TAB_RECYCLE);
 }
@@ -118,7 +119,7 @@ if (__.MV3) {
 }
 
 addEventListener('dragover', evt => {
-  if (store.route.hash !== TAB_SETTINGS
+  if (route.hash !== TAB_SETTINGS
     && /^application\/(zip|x-zip-compressed)$/.test(evt.dataTransfer.items[0]?.type)) {
     setLocationHash(TAB_SETTINGS);
   }
@@ -126,14 +127,14 @@ addEventListener('dragover', evt => {
 
 // Speedup and deflicker for initial page load:
 // skip rendering the aside when starting in the editor for a new script.
-const [name, tabFunc] = store.route.paths;
+const [name, tabFunc] = route.paths;
 const canRenderAside = ref(name !== SCRIPTS || (tabFunc !== '_new' && !Number(tabFunc)));
 
 watchEffect(() => {
   const { title } = store;
   document.title = title ? `${title} - ${extName}` : extName;
 });
-watch(() => store.route.paths, () => {
+watch(() => route.paths, () => {
   // First time showing the aside we need to tell v-if to keep it forever
   canRenderAside.value = true;
   updateContext();

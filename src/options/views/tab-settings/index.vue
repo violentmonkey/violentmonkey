@@ -6,7 +6,7 @@
         <setting-check
           v-model="dlApi"
           :name="kGmDownloadViaApi" :label="i18n('labelGmDownloadViaApi')"
-          :data-needs-grant="!store[kDownloads] && dlApi && !granting ? 1 : 0"
+          :data-needs-grant="!store.downloads && dlApi && !granting ? 1 : 0"
           @click="requestDownloadsPermission"
         />
         <button class="ml-1" v-text="i18n('labelGrantPermission')"
@@ -132,7 +132,7 @@
 <script>
 import { i18n } from '@/common';
 import browser from '@/common/browser';
-import { kDownloads, KNOWN_INJECT_INTO, VM_DOCS_INJECT_INTO } from '@/common/consts';
+import { KNOWN_INJECT_INTO, VM_DOCS_INJECT_INTO } from '@/common/consts';
 import options from '@/common/options';
 import {
   kGmCookieHttpOnly, kGmDownloadViaApi, kScriptTemplate, kUpdateCron, kUpdateEnabledScriptsOnly,
@@ -213,12 +213,12 @@ function onUpdateModeChange({ target: { value } }) {
 async function requestDownloadsPermission(evt) {
   if (evt ? evt.target.checked : dlApi.value) {
     granting.value = true;
-    store[kDownloads] ||= await browser.permissions.request({
-      permissions: [kDownloads]
+    const dl = store.downloads ||= await browser.permissions.request({
+      permissions: ['downloads'],
     }).catch(noop);
     granting.value = false;
     if (!__.MV3 && !browser.permissions.onAdded) {
-      sendCmdDirectly('SetPermissions', { [kDownloads]: store[kDownloads] });
+      sendCmdDirectly('SetPermissions', { downloads: dl });
     }
   }
 }

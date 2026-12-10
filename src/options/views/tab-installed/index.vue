@@ -146,7 +146,7 @@
         ref="refList"
         :style="{
           '--num-columns': state.numColumns,
-          '--num-icons': 6.5 + store[INCOGNITO] - viewTable,
+          '--num-icons': 6.5 + store.incognito - viewTable,
         }"
         :data-columns="state.numColumns"
         :data-show-order="filters.showOrder || null"
@@ -167,7 +167,7 @@
     </template>
     <teleport to="body">
       <!-- KeepAlive must be a direct parent of the component, not of teleport -->
-      <KeepAlive :key="store.route.hash" :max="5">
+      <KeepAlive :key="route.hash" :max="5">
       <edit
         v-if="state.script"
         :dirty="state.dirty"
@@ -190,10 +190,11 @@ import { onActivated, onDeactivated, watch, watchEffect } from 'vue';
 import Dropdown from '@/common/ui/dropdown';
 import Tooltip from '@/common/ui/tooltip';
 import { i18n, debounce } from '@/common';
-import { INCOGNITO, kSortVisit } from '@/common/consts';
+import { kSortVisit } from '@/common/consts';
 import hookSetting from '@/common/hook-setting';
 import { keyboardService } from '@/common/keyboard';
 import { sendCmdDirectly } from '@/common/messaging';
+import { route } from '@/common/router';
 import { ALL_SITES_TAG } from '@/common/script';
 import { EXTERNAL_LINK_PROPS, showConfirmation, vFocus } from '@/common/ui';
 import Icon from '@/common/ui/icon';
@@ -373,7 +374,7 @@ delete filters.showAllSites;
 onMediaWidth(700, false, val => {
   collapseSorter.value = val;
 });
-watch(() => store.route.paths[1], async id => {
+watch(() => route.paths[1], async id => {
   if (!id) activate(true);
   if (await onHashChange(!initialized) === EDIT) {
     if (initialized) deactivate();

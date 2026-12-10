@@ -4,6 +4,7 @@ import { FMT_SIZE_KB_MB, FMT_SIZE_TIGHT, INFERRED, kOrigTag, kTag } from '@/comm
 import handlers from '@/common/handlers';
 import { loadScriptIcon } from '@/common/load-script-icon';
 import { sendCmdDirectly } from '@/common/messaging';
+import { route } from '@/common/router';
 import {
   getScriptsTags, getScriptTags, getScriptUpdateUrl, isAllSitesScript,
 } from '@/common/script';
@@ -67,7 +68,7 @@ function initScript(script, sizes, code, showAllSites = filtersShowAllSites.valu
 }
 
 export function loadData(id) {
-  id ??= (!__.MV3 || !store.busyId) && store.route.paths[1];
+  id ??= (!__.MV3 || !store.busyId) && route.paths[1];
   return id === '_new' ? allData = null : (
     (id = +id || 0) ||
     store.loaded !== 'all'
@@ -76,7 +77,7 @@ export function loadData(id) {
    * Errors will be shown in showUnhandledError. */
 }
 
-/** @return {VMScript | void} */
+/** @return {Promise<?VMScript>} */
 async function requestData(id) {
   let res;
   store.busyId = id || 0;

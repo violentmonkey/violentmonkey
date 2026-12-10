@@ -4,7 +4,7 @@ import { showConfirmation } from '@/common/ui';
 import { loadQuery } from './string';
 
 const stack = [];
-export const route = reactive(/** @type {VMRoute} */{});
+export const route = /** @type {VMRoute} */reactive({});
 export const lastRoute = () => stack[stack.length - 1] || {};
 
 updateRoute();

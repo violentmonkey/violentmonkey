@@ -1,7 +1,7 @@
 import { nextTick, reactive } from 'vue';
 import { store, filtersShowAllSites } from '@/options/utils';
 import { sendCmdDirectly } from '@/common/messaging';
-import { setRoute } from '@/common/router';
+import { route, setRoute } from '@/common/router';
 import { loadData } from '@/options';
 import { createSearchRules, performSearch } from './search';
 import { selectScript } from './script-actions';
@@ -49,7 +49,7 @@ export function onUpdate(onlyReorder) {
 }
 
 export async function onHashChange(skipRender) {
-  const [tab, id, tabId] = store.route.paths;
+  const [tab, id, tabId] = route.paths;
   if (__.MV3 && id) store.busyId = id;
   const newScriptCode = newScriptCodeHolder.pop();
   const _new = id === '_new' && await sendCmdDirectly('NewScript', {
@@ -135,7 +135,7 @@ export function scheduleSearch() {
   const ids = searchNeedsCodeIds.value;
   if (ids?.length) getCodeFromStorage(ids);
   if (!state.search.rules.length) {
-    for (const { $cache } of /**@type{UIScript[]}*/store.scripts) {
+    for (const { $cache } of store.scripts) {
       $cache.marks = $cache.show = null;
     }
   }

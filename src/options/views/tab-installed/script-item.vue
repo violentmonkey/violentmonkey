@@ -204,6 +204,7 @@ let visitedRecentlyInterval;
 
 <script setup>
 import { computed, ref, watch } from 'vue';
+import { route } from '@/common/router';
 import Dropdown from '@/common/ui/dropdown';
 import Tooltip from '@/common/ui/tooltip';
 import Icon from '@/common/ui/icon';
@@ -231,10 +232,10 @@ const emit = defineEmits([
 const $root = ref();
 const canRender = ref(props.visible);
 const incognito = computed(() => props.script.config[INCOGNITO]);
-const incognitoAvailable = store[INCOGNITO];
+const incognitoAvailable = store.incognito;
 const isEnabled = computed(() => props.script.config.enabled);
 const isRemoved = computed(() => props.script.config.removed);
-const showRecycle = computed(() => store.route.paths[0] === TAB_RECYCLE);
+const showRecycle = computed(() => route.paths[0] === TAB_RECYCLE);
 const author = computed(() => {
   const text = props.script.meta.author;
   if (!text) return;

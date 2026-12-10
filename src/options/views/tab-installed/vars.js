@@ -79,7 +79,7 @@ export const newScriptCodeHolder = [];
 export const searchNeedsCodeIds = computed(() =>
   state.search.rules.some(rule => !rule.scope || rule.scope === 'code') &&
   store.scripts.map(s => s.$cache.code == null && s.props.id).filter(Boolean));
-export const showRecycle = computed(() => store.route.paths[0] === TAB_RECYCLE);
+export const showRecycle = computed(() => route.paths[0] === TAB_RECYCLE);
 export const showVisit = computed(() => filters.showVisit || filters.sort.startsWith(kSortVisit));
 export const draggableRaw = computed(() => !showRecycle.value && filters.sort.startsWith(kSortExec));
 export const draggable = computed(() => isTouch && draggableRaw.value);
