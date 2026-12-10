@@ -181,6 +181,10 @@
   </div>
 </template>
 
+<script>
+let initialized;
+</script>
+
 <script setup>
 import { onActivated, onDeactivated, watch, watchEffect } from 'vue';
 import Dropdown from '@/common/ui/dropdown';
@@ -275,81 +279,75 @@ function onTagSelected({ target }) {
   }
 }
 
-delete filters.showAllSites;
-resetList();
-watch(showRecycle, resetList);
-watch(() => canRenderScripts.value && refList.value && draggableRaw.value,
-  dr => toggleDragging(refList.value, moveScript, dr));
-watch(() => state.search.value, debouncedSearch);
-watch(() => [filters.sort, filters.showEnabledFirst], lazyOrderUpdate);
-watch(filtersShowAllSites, () => state.search.rules.length && onUpdate());
-watchEffect(adjustNarrowWidth);
-onMediaWidth(700, false, val => {
-  collapseSorter.value = val;
-});
-watch(getCurrentList, refreshUI);
-watch(() => store.route.paths[1], async () => {
-  if (await onHashChange() === EDIT) deactivate();
-  else activate();
-});
-watch(() => store.scripts, val => {
-  if ((isEmpty.value = !val.length) && (val = $menuNew.value)) {
-    val.focus(); // for Tab navigation and focus highlight
-    val.click();
-  }
-});
-watch(selectedScript, script => {
-  keyboardService.setContext('selectedScript', script);
-});
-watch(showHotkeys, value => {
-  keyboardService.setContext('showHotkeys', value);
-});
-watch(filteredScripts, value => {
-  const totals = Array(SIZE_TITLES.length).fill(0);
-  for (const script of value) {
-    for (let i = 0; i < totals.length; i++) {
-      totals[i] += script.$cache.sizesNum[i];
+const startWatches = () => disposables.push(
+  watch(showRecycle, resetList),
+  watch(() => canRenderScripts.value && refList.value && draggableRaw.value,
+    dr => toggleDragging(refList.value, moveScript, dr)),
+  watch(() => state.search.value, debouncedSearch),
+  watch(() => [filters.sort, filters.showEnabledFirst], lazyOrderUpdate),
+  watch(filtersShowAllSites, () => state.search.rules.length && onUpdate()),
+  watchEffect(adjustNarrowWidth),
+  watch(getCurrentList, refreshUI),
+  watch(() => store.scripts, val => {
+    if ((isEmpty.value = !val.length) && (val = $menuNew.value)) {
+      val.focus(); // for Tab navigation and focus highlight
+      val.click();
     }
-  }
-  let sum = 0;
-  let str = '';
-  totals.forEach((val, i) => {
-    sum += val;
-    if (val) str += `${SIZE_TITLES[i]}: ${formatByteLength(val)}\n`;
-  });
-  // `null` removes the attribute to disable the ::after CSS rule
-  state.size = sum ? formatByteLength(sum).replace(' ', '') : null;
-  state.sizes = sum ? formatSizesStr(str) : '';
-});
-watch(() => store.visited, () => {
-  if (filters.sort.startsWith(kSortVisit)) {
-    sortScripts([...getCurrentList()]);
-  }
-});
-watchEffect(() => {
-  columnsForCardsMode.length = 0;
-  columnsForTableMode.length = 0;
-  // Extract --columns-cards and --columns-table from `:root` or `html` selector. CustomCSS may override it.
-  const style = /--columns-(cards|table)\b/.test(customCssText.value)
-    && getComputedStyle(document.documentElement);
-  if (style) {
-    for (const [type, arr] of [
-      ['cards', columnsForCardsMode],
-      ['table', columnsForTableMode],
-    ]) {
-      const val = style.getPropertyValue(`--columns-${type}`);
-      if (val) arr.push(...val.split(',').map(Number).filter(Boolean));
+  }),
+  watch(selectedScript, script => {
+    keyboardService.setContext('selectedScript', script);
+  }),
+  watch(showHotkeys, value => {
+    keyboardService.setContext('showHotkeys', value);
+  }),
+  watch(filteredScripts, value => {
+    const totals = Array(SIZE_TITLES.length).fill(0);
+    for (const script of value) {
+      for (let i = 0; i < totals.length; i++) {
+        totals[i] += script.$cache.sizesNum[i];
+      }
     }
-  } else {
-    columnsForCardsMode.push(1300, 1900, 2500); // 1366x768, 1920x1080, 2560x1440
-    columnsForTableMode.push(1600, 2500, 3400); // 1680x1050, 2560x1440, 3440x1440
-  }
-  adjustScriptWidth();
-});
-onActivated(activate);
-onDeactivated(deactivate);
+    let sum = 0;
+    let str = '';
+    totals.forEach((val, i) => {
+      sum += val;
+      if (val) str += `${SIZE_TITLES[i]}: ${formatByteLength(val)}\n`;
+    });
+    // `null` removes the attribute to disable the ::after CSS rule
+    state.size = sum ? formatByteLength(sum).replace(' ', '') : null;
+    state.sizes = sum ? formatSizesStr(str) : '';
+  }),
+  watch(() => store.visited, () => {
+    if (filters.sort.startsWith(kSortVisit)) {
+      sortScripts([...getCurrentList()]);
+    }
+  }),
+  watchEffect(() => {
+    columnsForCardsMode.length = 0;
+    columnsForTableMode.length = 0;
+    // Extract --columns-cards and --columns-table from `:root` or `html` selector. CustomCSS may override it.
+    const style = /--columns-(cards|table)\b/.test(customCssText.value)
+      && getComputedStyle(document.documentElement);
+    if (style) {
+      for (const [type, arr] of [
+        ['cards', columnsForCardsMode],
+        ['table', columnsForTableMode],
+      ]) {
+        const val = style.getPropertyValue(`--columns-${type}`);
+        if (val) arr.push(...val.split(',').map(Number).filter(Boolean));
+      }
+    } else {
+      columnsForCardsMode.push(1300, 1900, 2500); // 1366x768, 1920x1080, 2560x1440
+      columnsForTableMode.push(1600, 2500, 3400); // 1680x1050, 2560x1440, 3440x1440
+    }
+    adjustScriptWidth();
+  }),
+);
 
-function activate() {
+function activate(force = initialized) {
+  if (!force) return;
+  startWatches();
+  adjustScriptWidth();
   for (const key in filters) {
     disposables.push(hookSetting(`filters.${key}`, (val) => {
       if (key === 'viewTable') viewTable.value = val;
@@ -358,19 +356,35 @@ function activate() {
         : val;
     }));
   }
-  adjustScriptWidth();
   // Ensure the correct UI is shown when mounted:
   // * on subsequent navigation via history back/forward;
   // * on first initialization in some weird case the scripts got loaded early.
-  if (store.loaded) refreshUI();
-  domListeners.forEach(args => addEventListener(...args));
-  disposables.push(() => domListeners.forEach(args => removeEventListener(...args)));
-  hotkeyRegistrations.forEach(args => disposables.push(keyboardService.register(...args)));
+  // if (store.loaded) refreshUI();
+  for (const args of domListeners) addEventListener(...args);
+  for (const args of hotkeyRegistrations) disposables.push(keyboardService.register(...args));
 }
 function deactivate() {
+  for (const args of domListeners) removeEventListener(...args);
   disposables.forEach(dispose => dispose());
   disposables.length = 0;
 }
+
+delete filters.showAllSites;
+onMediaWidth(700, false, val => {
+  collapseSorter.value = val;
+});
+watch(() => store.route.paths[1], async id => {
+  if (!id) activate(true);
+  if (await onHashChange(!initialized) === EDIT) {
+    if (initialized) deactivate();
+  } else {
+    resetList();
+    if (id) activate(true); // bad id rejected by onHashChange
+  }
+  initialized = true;
+}, { immediate: true });
+onActivated(activate);
+onDeactivated(deactivate);
 </script>
 
 <style src="./style.css"/>

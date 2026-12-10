@@ -48,7 +48,7 @@ export function onUpdate(onlyReorder) {
   renderScripts();
 }
 
-export async function onHashChange() {
+export async function onHashChange(skipRender) {
   const [tab, id, tabId] = store.route.paths;
   if (__.MV3 && id) store.busyId = id;
   const newScriptCode = newScriptCodeHolder.pop();
@@ -56,12 +56,15 @@ export async function onHashChange() {
     code: newScriptCode,
     .../^\d+$/.test(tabId) && { tabId: +tabId },
   });
-  const script = _new || +id && getCurrentList().find(s => s.props.id === +id);
   const scrollElem1 = scroller.value;
   const scrollElem2 = document.scrollingElement; // for compact layout
+  let script = _new || +id && getCurrentList().find(s => s.props.id === +id);
+  if (!_new && store.loaded !== (!!id || 'all') && (!id || !script && +id)) {
+    script = await loadData(+id);
+  }
   if (script && !state.script) { // going into editor
-    scrollTop1 = scrollElem1[kScrollTop];
-    scrollTop2 = scrollElem2[kScrollTop];
+    scrollTop1 = scrollElem1?.[kScrollTop];
+    scrollTop2 = scrollElem1 && scrollElem2[kScrollTop];
   }
   if (script) {
     state.code = newScriptCode || _new.code || await sendCmdDirectly('GetScriptCode', id);
@@ -75,21 +78,18 @@ export async function onHashChange() {
   // which was hidden to avoid flicker on initial page load directly into the editor.
   if (id) setRoute(tab, true);
   // First time showing the list we need to tell v-if to keep it forever
-  if (!canRenderScripts.value) {
-    canRenderScripts.value = true;
-    await loadData();
-  }
+  canRenderScripts.value = true;
   if (state.script) {
     state.script = null;
     nextTick(() => { // scroll position has to be restored explicitly in Chrome and Firefox Android
-      scrollElem1[kScrollTop] = scrollTop1;
+      scroller.value[kScrollTop] = scrollTop1 || 0;
       scrollElem2[kScrollTop] = scrollTop2;
     });
   }
-  renderScripts();
+  if (!skipRender) renderScripts();
 }
 
-async function renderScripts() {
+export async function renderScripts() {
   if (!canRenderScripts.value
     || state.batchRender.limit === RENDER_ALL
     /* Skip rendering as the editor is being closed right now and we only have 1 script,
