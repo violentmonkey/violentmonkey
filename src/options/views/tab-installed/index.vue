@@ -199,7 +199,9 @@ import { onMediaWidth, NARROW_WIDTH, customCssText } from '@/common/ui/style';
 import ScriptSortModes from '@/common/ui/script-sort-modes';
 import { insertTextWithUndo } from '@/common/ui/util';
 import { formatByteLength } from '@/common/util';
-import { filtersShowAllSites, formatSizesStr, SIZE_TITLES, store } from '../../utils';
+import {
+  filtersShowAllSites, formatSizesStr, setLocationHash, SIZE_TITLES, store,
+} from '../../utils';
 import { onHashChange, onUpdate, refreshUI, sortScripts, scheduleSearch } from './render';
 import {
   batchActions, handleActionUpdate, handleBatchAction, handleCancelBatchAction, handleEditScript,
@@ -321,6 +323,8 @@ watch(() => store.visited, () => {
   }
 });
 watchEffect(() => {
+  columnsForCardsMode.length = 0;
+  columnsForTableMode.length = 0;
   // Extract --columns-cards and --columns-table from `:root` or `html` selector. CustomCSS may override it.
   const style = /--columns-(cards|table)\b/.test(customCssText.value)
     && getComputedStyle(document.documentElement);
@@ -336,6 +340,7 @@ watchEffect(() => {
     columnsForCardsMode.push(1300, 1900, 2500); // 1366x768, 1920x1080, 2560x1440
     columnsForTableMode.push(1600, 2500, 3400); // 1680x1050, 2560x1440, 3440x1440
   }
+  adjustScriptWidth();
 });
 
 onActivated(() => {
