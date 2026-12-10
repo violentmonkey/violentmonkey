@@ -23,13 +23,11 @@ export const hotkeys = {
 
 const COND = 'condition';
 const CASE = 'caseSensitive';
-const isScripts = 'tabScripts';
-const isTypabale = `${isScripts} && ${kbdTypable}`;
-const notSearch = `${isScripts} && !${kbdTypable}`;
+const isTypabale = kbdTypable;
+const notSearch = `!${kbdTypable}`;
 const isScriptFocused = `${notSearch} && selectedScript && !showRecycle`;
-const optsIsAll = { [COND]: isScripts };
 const optsIsHotkeys = { [COND]: `${notSearch} && selectedScript && showHotkeys` };
-const optsNotNavigatable = { [COND]: `${isScripts} && !${kbdNavigatable}` };
+const optsNotNavigatable = { [COND]: `!${kbdNavigatable}` };
 const optsNotSearch_CASE = { [COND]: notSearch, [CASE]: true };
 const optsScriptFocus = { [COND]: isScriptFocused };
 const optsScriptFocus_CASE = { ...optsScriptFocus, [CASE]: true };
@@ -57,7 +55,7 @@ const editScript = () => handleEditScript(selectedScript.value.props.id);
 const deleteScript = () => handleActionRemove(selectedScript.value);
 
 export const hotkeyRegistrations = [
-  ['ctrlcmd-f', focusSearch, optsIsAll],
+  ['ctrlcmd-f', focusSearch],
   ['/', focusSearch, optsNotSearch_CASE],
 
   ['enter', () => refSearch.value.blur(), { [COND]: `${isTypabale}` }],
@@ -65,11 +63,11 @@ export const hotkeyRegistrations = [
   ['escape', hideHotkeys, optsIsHotkeys],
   ['q', hideHotkeys, { ...optsIsHotkeys, [CASE]: true }],
 
-  ['ctrlcmd-down', selScriptDown, optsIsAll],
+  ['ctrlcmd-down', selScriptDown],
   ['down', selScriptDown, optsNotNavigatable],
   ['j', selScriptDown, optsNotSearch_CASE],
 
-  ['ctrlcmd-up', selScriptUp, optsIsAll],
+  ['ctrlcmd-up', selScriptUp],
   ['up', selScriptUp, optsNotNavigatable],
   ['k', selScriptUp, optsNotSearch_CASE],
 
@@ -81,10 +79,10 @@ export const hotkeyRegistrations = [
   ['right', selScriptRight, optsNotNavigatable],
   ['l', selScriptRight, optsNotSearch_CASE],
 
-  ['ctrlcmd-home', selScriptFirst, optsIsAll],
+  ['ctrlcmd-home', selScriptFirst],
   ['g g', selScriptFirst, optsNotSearch_CASE],
 
-  ['ctrlcmd-end', selScriptLast, optsIsAll],
+  ['ctrlcmd-end', selScriptLast],
   ['G', selScriptLast, optsNotSearch_CASE],
 
   [hotkeys[EDIT], editScript, optsScriptFocus_CASE],

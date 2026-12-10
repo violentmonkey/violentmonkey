@@ -83,7 +83,6 @@ function updateContext() {
   const isScriptsTab = current.value.name === SCRIPTS;
   const { paths } = store.route;
   keyboardService.setContext('editScript', isScriptsTab && paths[1]);
-  keyboardService.setContext('tabScripts', isScriptsTab && !paths[1]);
   keyboardService.setContext('showRecycle', current.value.name === TAB_RECYCLE);
 }
 function openExtensionDetails() {
