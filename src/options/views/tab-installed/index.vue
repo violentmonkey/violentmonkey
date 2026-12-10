@@ -214,6 +214,7 @@ import {
   $menuNew, activeTags, canRenderScripts, collapseSorter, currentSort, draggable, draggableRaw,
   filteredScripts, filters, getCurrentList, isEmpty, message, refList, refSearch, scroller,
   selectedScript, showHotkeys, showRecycle, showVisit, sortedScripts, sortModes, state, viewTable,
+  EDIT,
 } from './vars';
 import ScriptItem from './script-item';
 import Edit from '../edit';
@@ -287,7 +288,10 @@ onMediaWidth(700, false, val => {
   collapseSorter.value = val;
 });
 watch(getCurrentList, refreshUI);
-watch(() => store.route.paths[1], onHashChange);
+watch(() => store.route.paths[1], async () => {
+  if (await onHashChange() === EDIT) deactivate();
+  else activate();
+});
 watch(() => store.scripts, val => {
   if ((isEmpty.value = !val.length) && (val = $menuNew.value)) {
     val.focus(); // for Tab navigation and focus highlight
@@ -342,8 +346,10 @@ watchEffect(() => {
   }
   adjustScriptWidth();
 });
+onActivated(activate);
+onDeactivated(deactivate);
 
-onActivated(() => {
+function activate() {
   for (const key in filters) {
     disposables.push(hookSetting(`filters.${key}`, (val) => {
       if (key === 'viewTable') viewTable.value = val;
@@ -360,12 +366,11 @@ onActivated(() => {
   domListeners.forEach(args => addEventListener(...args));
   disposables.push(() => domListeners.forEach(args => removeEventListener(...args)));
   hotkeyRegistrations.forEach(args => disposables.push(keyboardService.register(...args)));
-});
-
-onDeactivated(() => {
+}
+function deactivate() {
   disposables.forEach(dispose => dispose());
   disposables.length = 0;
-});
+}
 </script>
 
 <style src="./style.css"/>

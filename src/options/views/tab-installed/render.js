@@ -6,7 +6,7 @@ import { loadData } from '@/options';
 import { createSearchRules, performSearch } from './search';
 import { newScriptCode, selectScript, setNewScriptCode } from './script-actions';
 import {
-  canRenderScripts, currentSort, filteredScripts, filters, getCurrentList, kScrollTop,
+  canRenderScripts, currentSort, EDIT, filteredScripts, filters, getCurrentList, kScrollTop,
   MAX_BATCH_DURATION, RENDER_ALL, scroller, searchNeedsCodeIds, sortedScripts, state,
 } from './vars';
 
@@ -69,7 +69,7 @@ export async function onHashChange() {
   }
   setNewScriptCode('');
   if (__.MV3 && id) store.busyId = 0;
-  if (script) return;
+  if (script) return EDIT;
   // Strip the invalid id from the URL so |App| can render the aside,
   // which was hidden to avoid flicker on initial page load directly into the editor.
   if (id) setRoute(tab, true);
