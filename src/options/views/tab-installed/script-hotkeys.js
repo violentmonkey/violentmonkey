@@ -1,7 +1,5 @@
 import { INCOGNITO } from '@/common/consts';
-import {
-  handleTabNavigation, kbdNavigatable, kbdTypable, keyboardService,
-} from '@/common/keyboard';
+import { kbdNavigatable, kbdTypable, keyboardService } from '@/common/keyboard';
 import { getActiveElement } from '@/common/ui';
 import {
   handleActionRemove, handleActionRestore, handleActionToggle, handleActionUpdate, handleEditScript,
@@ -102,8 +100,3 @@ export const hotkeyRegistrations = [
 export function handleFocus() {
   keyboardService.setContext('buttonFocus', getActiveElement()?.tabIndex >= 0);
 }
-
-if (IS_FIREFOX) hotkeyRegistrations.push(
-  ['tab', () => handleTabNavigation(1)],
-  ['s-tab', () => handleTabNavigation(-1)],
-);

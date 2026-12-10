@@ -34,7 +34,7 @@
 import { computed, onMounted, ref, watch, watchEffect } from 'vue';
 import { extensionDetailsUrl } from '@/common/browser-scripts-api';
 import { i18n } from '@/common';
-import { keyboardService } from '@/common/keyboard';
+import { keyboardService, handleTabNavigation, isMacintosh } from '@/common/keyboard';
 import { sendCmdDirectly } from '@/common/messaging';
 import { setLocationHash, store } from '../utils';
 import Installed from './tab-installed';
@@ -147,6 +147,10 @@ onMounted(() => {
       condition: conditionNotEdit,
     }),
   ];
+  if (IS_FIREFOX && isMacintosh) disposeList.push(
+    keyboardService.register('tab', () => handleTabNavigation(1)),
+    keyboardService.register('s-tab', () => handleTabNavigation(-1)),
+  );
   keyboardService.enable();
   updateContext();
   return () => {
