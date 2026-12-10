@@ -4,10 +4,11 @@ import { sendCmdDirectly } from '@/common/messaging';
 import { setRoute } from '@/common/router';
 import { loadData } from '@/options';
 import { createSearchRules, performSearch } from './search';
-import { newScriptCode, selectScript, setNewScriptCode } from './script-actions';
+import { selectScript } from './script-actions';
 import {
   canRenderScripts, currentSort, EDIT, filteredScripts, filters, getCurrentList, kScrollTop,
-  MAX_BATCH_DURATION, RENDER_ALL, scroller, searchNeedsCodeIds, sortedScripts, state,
+  MAX_BATCH_DURATION, newScriptCodeHolder, RENDER_ALL, scroller, searchNeedsCodeIds, sortedScripts,
+  state,
 } from './vars';
 
 let step = 0;
@@ -50,6 +51,7 @@ export function onUpdate(onlyReorder) {
 export async function onHashChange() {
   const [tab, id, tabId] = store.route.paths;
   if (__.MV3 && id) store.busyId = id;
+  const newScriptCode = newScriptCodeHolder.pop();
   const _new = id === '_new' && await sendCmdDirectly('NewScript', {
     code: newScriptCode,
     .../^\d+$/.test(tabId) && { tabId: +tabId },
@@ -67,7 +69,6 @@ export async function onHashChange() {
     if (_new) delete script.code;
     state.script = script;
   }
-  setNewScriptCode('');
   if (__.MV3 && id) store.busyId = 0;
   if (script) return EDIT;
   // Strip the invalid id from the URL so |App| can render the aside,

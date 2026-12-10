@@ -10,8 +10,8 @@ import { computed } from 'vue';
 import { runInBatch, store } from '../../utils';
 import { onUpdate } from './render';
 import {
-  activeTags, CLICK_TAG, filteredScripts, refList, REMOVE, RESTORE, SCROLL_DELTA, showRecycle,
-  sortedScripts, state, TOGGLE, TOGGLE_OFF, TOGGLE_ON, UNDO, UPDATE,
+  activeTags, CLICK_TAG, filteredScripts, newScriptCodeHolder, refList, REMOVE, RESTORE,
+  SCROLL_DELTA, showRecycle, sortedScripts, state, TOGGLE, TOGGLE_OFF, TOGGLE_ON, UNDO, UPDATE,
 } from './vars';
 
 const ALL_BATCH_ACTIONS = {
@@ -71,9 +71,6 @@ export const SCRIPT_EVENTS = {
   [CLICK_TAG]: handleClickTag,
 };
 export const handleNewScript = () => handleEditScript('_new');
-export const setNewScriptCode = (val) => (newScriptCode = val);
-
-export let newScriptCode;
 
 export function handleNewScriptFromFile() {
   /** @type {HTMLInputElement} */
@@ -85,7 +82,7 @@ export function handleNewScriptFromFile() {
   el.onchange = async () => {
     if (el.value) {
       try {
-        newScriptCode = await readBlob(el.files[0], 'text');
+        newScriptCodeHolder[0] = await readBlob(el.files[0], 'text');
         handleNewScript();
       } catch (err) {
         showErrorMessage(err);

@@ -75,6 +75,7 @@ export const activeTags = computed(() =>
     .filter(token => token.prefix === '#' && !token.negative)
     .map(token => token.parsed)
 );
+export const newScriptCodeHolder = [];
 export const searchNeedsCodeIds = computed(() =>
   state.search.rules.some(rule => !rule.scope || rule.scope === 'code') &&
   store.scripts.map(s => s.$cache.code == null && s.props.id).filter(Boolean));
