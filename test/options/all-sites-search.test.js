@@ -1,12 +1,8 @@
-import { filtersShowAllSites } from '@/options/utils';
-import { createSearchRules } from '@/options/utils/search';
 import { ALL_SITES_TAG, isAllSitesScript } from '@/common/script';
-
-jest.mock('@/common/router', () => ({ route: {} }));
-
-const { performSearch, store } = require('@/options/utils');
+import { createSearchRules, performSearch } from '@/options/views/tab-installed/search';
 
 const makeScript = (match, tags = []) => {
+  /** @type {Partial<UIScript>} */
   const script = {
     meta: { match, include: [], tag: tags },
     custom: {},
@@ -22,9 +18,7 @@ const narrow = makeScript(['https://example.com/*'], ['foo']);
 const ownTag = makeScript(['https://example.com/*'], [ALL_SITES_TAG]);
 
 function search(text, allSites = true) {
-  store.search = createSearchRules(text);
-  filtersShowAllSites.value = allSites;
-  performSearch([broad, narrow, ownTag]);
+  performSearch([broad, narrow, ownTag], createSearchRules(text).rules, allSites);
   return [broad.$cache.show, narrow.$cache.show, ownTag.$cache.show];
 }
 

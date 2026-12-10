@@ -185,10 +185,11 @@ import { ALL_SITES_TAG, getScriptHome, getScriptSupportUrl, isAllSitesScript } f
 import { getLocaleString } from '@/common/string';
 import { EXTERNAL_LINK_PROPS, getActiveElement, showConfirmation } from '@/common/ui';
 import { formatTime } from '@/common/util';
+import { kDescription, store } from '../../utils';
+import { hotkeys } from './script-hotkeys';
 import {
-  CLICK_TAG, REMOVE, RESTORE, SCROLL_DELTA, TOGGLE, TOGGLE_OFF, TOGGLE_ON, UPDATE, kDescription,
-  store,
-} from '../utils';
+  CLICK_TAG, REMOVE, RESTORE, SCROLL_DELTA, TOGGLE, TOGGLE_OFF, TOGGLE_ON, UPDATE,
+} from './vars';
 
 const itemMargin = 8;
 /** Size that gets the "large" color */
@@ -208,9 +209,8 @@ import Tooltip from '@/common/ui/tooltip';
 import Icon from '@/common/ui/icon';
 import IconIncognito from '~icons/mdi/incognito';
 import IconIncognitoOff from '~icons/mdi/incognito-off';
-import {
-  filtersShowAllSites, INCOGNITO_TITLES, scriptHotkeys as hotkeys, showHotkeys, viewTable,
-} from '../utils';
+import { filtersShowAllSites, INCOGNITO_TITLES } from '../../utils';
+import { showHotkeys, viewTable } from './vars';
 
 const props = defineProps([
   'script',
@@ -348,7 +348,7 @@ watch(() => props.focused, (value, prevValue) => {
 </script>
 
 <style>
-@import '../utils/dragging.css';
+@import './script-dragging.css';
 
 $rem: 14px;
 // SVG viewport (200px) * .icon width (1rem = 14px) * attenuation factor
@@ -594,7 +594,7 @@ $removedItemHeight: calc(
         display: none !important;
       }
     }
-    // --num-columns is set in tab-installed.vue
+    // --num-columns is set in tab-installed/index.vue
     --w: calc((100% - $itemMargin * (var(--num-columns) - 1)) / var(--num-columns));
     // when searching for text the items are shuffled so we can't use different margins on columns
     // TODO: make `sortedScripts` a computed property that only shows visible scripts?
