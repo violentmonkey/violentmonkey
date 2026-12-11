@@ -41,6 +41,12 @@ export default function initCache({
       else cache.clear();
       timer &&= clearTimeout(timer);
     },
+    /**
+     * @param {string} key
+     * @param {any} def
+     * @param {boolean} [shouldHit]
+     * @return {*}
+     */
     get(key, def, shouldHit = true) {
       const entry = cache.get(key);
       if (entry) {
@@ -66,6 +72,11 @@ export default function initCache({
         reschedule(entry, lifetime);
       }
     },
+    /**
+     * @param {string} key
+     * @param {any} def
+     * @return {*}
+     */
     pop(key, def) {
       const entry = cache.get(key);
       if (entry) {
