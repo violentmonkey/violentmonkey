@@ -134,7 +134,7 @@ export function handleOrderChange(e) {
   options.set('filters.sort', e.target.value);
 }
 export function handleEditScript(id) {
-  const pathname = [showRecycle.value ? TAB_RECYCLE : SCRIPTS, id]::trueJoin('/');
+  const pathname = [showRecycle.value ? TAB_RECYCLE : id && SCRIPTS, id]::trueJoin('/');
   if (!id && pathname === lastRoute().pathname) {
     window.history.back();
   } else {
