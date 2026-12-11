@@ -119,7 +119,7 @@ async function setPopup(data, { [kFrameId]: frameId, url }) {
   if (isTop) mutexResolve(); // resolving at the end after all `await` above are settled
   if (!resized && isTop && isTouchFullscreenWidth) {
     await nextPaint();
-    resized ||= store.style = `height: 100${__.MV3 || CSS.supports('top', '1dvh') ? 'd' :''}vh`;
+    resized ||= store.style = `max-height: 100${__.MV3 || CSS.supports('top', '1dvh') ? 'd' :''}vh`;
   }
 }
 
