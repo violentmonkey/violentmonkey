@@ -60,6 +60,9 @@
           </template>
         </Dropdown>
       </div>
+      <!-- In table view the message sits in the name column, so it never covers the next row -->
+      <div class="script-message" v-if="canRender && viewTable && script.message"
+           v-text="script.message" :title="script.error"/>
     </div>
     <div class="script-info flex ml-1c">
       <template v-if="canRender">
@@ -152,7 +155,7 @@
           </a>
         </tooltip>
         <!-- Using v-if to actually hide it because FF is slow to apply :not(:empty) CSS -->
-        <div class="script-message" v-if="script.message" v-text="script.message"
+        <div class="script-message" v-if="script.message && !viewTable" v-text="script.message"
              :title="script.error"/>
       </template>
     </div>
@@ -629,6 +632,31 @@ $removedItemHeight: calc(
         display: flex;
         align-self: stretch;
         align-items: center;
+        min-width: 0;
+        /* When space runs out, the tags shrink first, then the message, then the name */
+        > .script-name {
+          flex: 0 1 auto;
+          min-width: 8ch;
+        }
+        > .script-tags {
+          flex: 0 10000 auto;
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        > .script-message {
+          flex: 0 100 auto;
+          min-width: 4ch;
+          max-width: 24ch;
+          margin-left: auto;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          font-size: smaller;
+          color: var(--fill-8);
+        }
+      }
+      &.error .script-info-1 > .script-message {
+        color: #f00;
       }
       &-icon {
         width: 2rem;
@@ -642,8 +670,21 @@ $removedItemHeight: calc(
         justify-content: end;
         margin-left: .5rem;
         line-height: 1.2; /* not using 1.1 as it cuts descender in "g" */
+        /* Fixed widths, so each detail forms a column across the rows */
+        .script-author {
+          width: 14ch;
+          > .icon {
+            flex: none;
+          }
+          > .ellipsis {
+            max-width: none;
+          }
+        }
+        .version {
+          width: 11ch;
+        }
         .size {
-          width: 3em;
+          width: 4em;
           text-align: right;
         }
         .updated, .version, .visit {
@@ -651,10 +692,9 @@ $removedItemHeight: calc(
           color: var(--fill-8);
         }
         .updated, .visit {
-          width: 3em;
+          width: 3.5em;
         }
         .version:not(:empty)::before {
-          width: 6em;
           content: 'v';
         }
       }
@@ -670,16 +710,29 @@ $removedItemHeight: calc(
       &.removed .script-buttons .sep {
         display: none;
       }
-      &-message {
-        position: absolute;
-        right: .5em;
-        top: 2em;
-        z-index: 3;
-        font-size: smaller;
-        padding: 1px .5em;
-        border-radius: .5em;
-        border: 1px solid var(--fill-5);
-        background: var(--bg);
+    }
+    /* The author column needs a script column about 1000px wide */
+    @media (max-width: 1200px) {
+      .script-author {
+        display: none;
+      }
+    }
+    @media (max-width: 2240px) {
+      &[data-columns="2"] .script-author {
+        display: none;
+      }
+    }
+    @media (max-width: 3240px) {
+      &[data-columns="3"] .script-author {
+        display: none;
+      }
+    }
+    &[data-columns="4"] .script-author {
+      display: none;
+    }
+    @media (max-width: 860px) {
+      .version {
+        display: none;
       }
     }
   }

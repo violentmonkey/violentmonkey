@@ -288,6 +288,9 @@ const startWatches = () => disposables.push(
   watch(() => [filters.sort, filters.showEnabledFirst], lazyOrderUpdate),
   watch(filtersShowAllSites, () => state.search.rules.length && onUpdate()),
   watchEffect(adjustNarrowWidth),
+  watchEffect(() => {
+    document.documentElement.toggleAttribute('data-single-column', filters.viewSingleColumn);
+  }),
   watch(getCurrentList, refreshUI),
   watch(() => store.scripts, val => {
     if ((isEmpty.value = !val.length) && (val = $menuNew.value)) {
