@@ -148,10 +148,6 @@ textarea:not([rows="1"]):not(.h100) {
   z-index: 3000;
 }
 
-.w16 {
-  width: 16px;
-}
-
 .in-out {
   &-appear-from,
   &-enter-from,
