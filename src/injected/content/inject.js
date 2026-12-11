@@ -374,8 +374,7 @@ async function injectPageList(runAt) {
 function setupContentInvoker() {
   invokeContent = VMInitInjection(IS_FIREFOX)(bridge.onHandle, logging);
   const postViaBridge = bridge.post || (
-    __.DEV || __.DEBUG // eslint-disable-next-line no-restricted-syntax
-      ? (...args) => logging.trace('Web bridge is unavailable:', ...args)
+    __.DEV || __.DEBUG ? logging.trace.bind(logging, 'Web bridge is unavailable:')
       : () => {} // silently ignoring should be safe as it's only for multi-frame Command
   );
   bridge.setPost((cmd, params, realm, node) => {
