@@ -115,12 +115,12 @@
                    :content="INCOGNITO_TITLES[incognito ? 1 : (incognito ?? 2) || 0]"
                    :class="{ unset: incognito == null }">
             <a
-              class="btn-ghost"
+              class="btn-ghost incognito"
               @click="emitScript(INCOGNITO)"
               :data-hotkey="hotkeys[INCOGNITO]"
               :tabIndex>
-              <IconIncognito v-if="incognito ?? 1" class="icon w16" />
-              <IconIncognitoOff v-else class="icon w16" />
+              <IconIncognito v-if="incognito ?? 1" />
+              <IconIncognitoOff v-else />
             </a>
           </tooltip>
           <tooltip
@@ -188,10 +188,11 @@ import { ALL_SITES_TAG, getScriptHome, getScriptSupportUrl, isAllSitesScript } f
 import { getLocaleString } from '@/common/string';
 import { EXTERNAL_LINK_PROPS, getActiveElement, showConfirmation } from '@/common/ui';
 import { formatTime } from '@/common/util';
+import { kDescription, store } from '../../utils';
+import { hotkeys } from './script-hotkeys';
 import {
-  CLICK_TAG, REMOVE, RESTORE, SCROLL_DELTA, TOGGLE, TOGGLE_OFF, TOGGLE_ON, UPDATE, kDescription,
-  store,
-} from '../../utils';
+  CLICK_TAG, REMOVE, RESTORE, SCROLL_DELTA, TOGGLE, TOGGLE_OFF, TOGGLE_ON, UPDATE,
+} from './vars';
 
 const itemMargin = 8;
 /** Size that gets the "large" color */
@@ -206,21 +207,20 @@ let visitedRecentlyInterval;
 
 <script setup>
 import { computed, ref, watch } from 'vue';
+import { route } from '@/common/router';
 import Dropdown from '@/common/ui/dropdown';
 import Tooltip from '@/common/ui/tooltip';
 import Icon from '@/common/ui/icon';
 import IconIncognito from '~icons/mdi/incognito';
 import IconIncognitoOff from '~icons/mdi/incognito-off';
-import {
-  filtersShowAllSites, INCOGNITO_TITLES, scriptHotkeys as hotkeys, showHotkeys, viewTable,
-} from '../../utils';
+import { filtersShowAllSites, INCOGNITO_TITLES } from '../../utils';
+import { showHotkeys, viewTable } from './vars';
 
 const props = defineProps([
   'script',
   'visible',
   'focused',
   'showVisit',
-  'showAllSites',
   'activeTags',
 ]);
 const emit = defineEmits([
@@ -235,10 +235,10 @@ const emit = defineEmits([
 const $root = ref();
 const canRender = ref(props.visible);
 const incognito = computed(() => props.script.config[INCOGNITO]);
-const incognitoAvailable = store[INCOGNITO];
+const incognitoAvailable = store.incognito;
 const isEnabled = computed(() => props.script.config.enabled);
 const isRemoved = computed(() => props.script.config.removed);
-const showRecycle = computed(() => store.route.paths[0] === TAB_RECYCLE);
+const showRecycle = computed(() => route.paths[0] === TAB_RECYCLE);
 const author = computed(() => {
   const text = props.script.meta.author;
   if (!text) return;
@@ -364,7 +364,7 @@ $actionIconSize: calc(2 * $rem);
 
 $nameFontSize: $rem;
 
-$itemBtnW: 30px;
+$itemBtnW: 30px; /* calc(2 * $rem + 2px) */
 $itemLineHeight: 1.5;
 $itemMargin: 8px;
 $itemPadT: 12px;
@@ -598,7 +598,7 @@ $removedItemHeight: calc(
         display: none !important;
       }
     }
-    // --num-columns is set in tab-installed.vue
+    // --num-columns is set in tab-installed/index.vue
     --w: calc((100% - $itemMargin * (var(--num-columns) - 1)) / var(--num-columns));
     // when searching for text the items are shuffled so we can't use different margins on columns
     // TODO: make `sortedScripts` a computed property that only shows visible scripts?
@@ -702,7 +702,6 @@ $removedItemHeight: calc(
         order: -1;
         margin: 0;
         &-left {
-          min-width: 165px; /* as wide as in a normal row, so the recycled rows line up */
           > :first-child { /* edit button */
             display: none;
           }
@@ -752,6 +751,10 @@ $removedItemHeight: calc(
   }
   &[data-show-order] [data-order]::before {
     content: attr(data-order) '. ';
+  }
+  .incognito {
+    width: $itemBtnW;
+    padding: 0 calc(($itemBtnW - 2px/*borders*/ - 16px/*svg*/)/2)
   }
 }
 

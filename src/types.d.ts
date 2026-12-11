@@ -278,7 +278,6 @@ declare interface UIScriptCache {
   name: string;
   /** Search result grouping priority, 0: hide, 1: code, 2: desc, 3: tag, 4: name */
   show?: number;
-  script: VMScript;
   size: string;
   sizeNum: number;
   sizes: string;
@@ -383,6 +382,7 @@ declare namespace VMInjection {
     require: StringMap;
     runAt: { [id: string]: RunAt };
     scripts: VMScript[];
+    size?: number;
     value: { [scriptId: string]: StringMap };
     valueIds: number[];
   }
@@ -434,6 +434,7 @@ declare namespace VMInjection {
     metaStr: (string|number)[];
     pathMap: StringMap;
     runAt?: RunAt;
+    size?: number;
     values?: StringMap;
   }
 }

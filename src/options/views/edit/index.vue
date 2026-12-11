@@ -15,7 +15,7 @@
         </div>
       </nav>
       <div class="edit-name text-center ellipsis flex-1">
-        <span class="subtle" v-if="script.config.removed" v-text="i18n('headerRecycleBin') + ' / '"/>
+        <span class="subtle" v-if="readOnly" v-text="i18n('headerRecycleBin') + ' / '"/>
         {{scriptName}}
       </div>
       <p v-if="frozen && nav === 'code'" v-text="i18n('readonly')"
@@ -196,7 +196,7 @@ import VmHelp from './help';
 let CM;
 let $codeComp;
 let disposeList;
-let savedCopy;
+let savedCopy, saving;
 let shouldSavePositionOnSave;
 let portId, depsDone, depsTotal;
 
@@ -206,7 +206,6 @@ const props = defineProps({
   /** @type {VMScript} */
   initial: Object,
   initialCode: String,
-  readOnly: Boolean,
 });
 
 const $code = ref();
@@ -267,6 +266,7 @@ const navItems = computed(() => {
     help: '?',
   };
 });
+const readOnly = computed(() => !!props.initial.config.removed);
 const scriptName = computed(() => (store.title = getScriptName(script.value)));
 const toggleUnloadSentry = getUnloadSentry(null, () => CM.focus());
 
@@ -280,28 +280,23 @@ watch(canSave, val => {
   keyboardService.setContext('canSave', val);
 });
 watch(codeDirty, onDirty);
-watch(script, onScript);
-
-{
-  // The eslint rule is bugged as this is a block scope, not a global scope.
-  const src = props.initial;
-  const initialCode = code.value = props.initialCode;
-  script.value = deepCopy(src);
-  sendCmdDirectly('ParseMetaErrors', initialCode).then(res => {
+watch(() => props.initial, src => {
+  sendCmdDirectly('ParseMetaErrors', code.value = props.initialCode).then(res => {
     errors.value = res;
   });
-  watch(() => script.value.config, onChange, { deep: true });
-  watch(() => script.value.custom, onChange, { deep: true });
-  watch(() => src.error, error => {
-    // usually errors for resources
-    if (error) showMessage({ text: `${src.message}\n\n${error}` });
-  });
-  watch(() => src.config.enabled, val => {
-    // script was toggled externally in the popup/dashboard/sync
-    script.value.config.enabled = val;
-    if (savedCopy) savedCopy.config.enabled = val;
-  });
-}
+  onScript(deepCopy(src));
+}, { immediate: true });
+watch(() => script.value.config, onChange, { deep: true });
+watch(() => script.value.custom, onChange, { deep: true });
+watch(() => props.initial.error, error => {
+  // usually errors for resources
+  if (error) showMessage({ text: `${props.initial.message}\n\n${error}` });
+});
+watch(() => props.initial.config.enabled, val => {
+  // script was toggled externally in the popup/dashboard/sync
+  script.value.config.enabled = val;
+  if (savedCopy) savedCopy.config.enabled = val;
+});
 
 onMounted(() => {
   $codeComp = $code.value;
@@ -346,7 +341,8 @@ async function clipboardPaste() {
   CM.replaceRange(await navigator.clipboard.readText(), {line: 0, ch: 0}, {line: 1e99, ch: 0}, 'paste');
 }
 async function save() {
-  if (!canSave.value) return;
+  if (saving || !canSave.value) return;
+  saving = true;
   if (shouldSavePositionOnSave) savePosition();
   const scr = script.value;
   const { config, custom } = scr;
@@ -377,17 +373,16 @@ async function save() {
     const newId = res.where.id;
     const newScript = res.update;
     CM.markClean();
-    codeDirty.value = false; // triggers onDirty which sets canSave
-    canSave.value = false; // ...and set it explicitly in case codeDirty was false
-    frozenNote.value = false;
     errors.value = res.errors;
+    codeDirty.value = canSave.value = frozenNote.value = false;
     newScript.$cache = scr.$cache; // retains kStorageSize, the rest will be updated in initScript later
-    script.value = newScript; // triggers onScript+onChange to handle the new `meta` and `props`
+    onScript(newScript);
     if (newId && !id) history.replaceState(null, scriptName.value, `${ROUTE_SCRIPTS}/${newId}`);
     fatal.value = null;
   } catch (err) {
     fatal.value = err.message.split('\n');
   }
+  saving = false;
 }
 function close(entirely) {
   if (!entirely && nav.value !== 'code') {
@@ -418,13 +413,13 @@ function onChange(evt) {
   const { removed } = config;
   const remote = scr._remote = !!getScriptUpdateUrl(scr);
   const remoteMode = remote && collectShouldUpdate(config);
-  const fz = !!(removed || remoteMode === 1 || props.readOnly);
+  const fz = !!(removed || remoteMode === 1 || readOnly.value);
   frozen.value = fz;
   frozenNote.value = !removed && (fz || remoteMode >= 1);
   if (!removed && evt) onDirty();
 }
 function onDirty() {
-  canSave.value = codeDirty.value || !deepEqual(script.value, savedCopy);
+  if (!saving) canSave.value = codeDirty.value || !deepEqual(script.value, savedCopy);
 }
 function onScript(scr) {
   const { custom, config } = scr;
@@ -452,6 +447,7 @@ function onScript(scr) {
   for (const key of CUSTOM_NUMBOOL) {
     custom[key] = nullBool2string(custom[key]);
   }
+  script.value = scr;
   onChange();
   if (!config.removed) savedCopy = deepCopy(scr);
 }

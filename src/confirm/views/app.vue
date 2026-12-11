@@ -108,7 +108,7 @@
         v-if="script"
         :value="script"
         class="abs-full"
-        :cm-options="cmOptions"
+        :cm-options="{ lineWrapping: true }"
         :commands
         :install="{ code, deps, url: info.url }"
       />
@@ -152,7 +152,6 @@ const $edit = ref();
 const $track = ref();
 const $externals = ref();
 
-const cmOptions = ref({ lineWrapping: true });
 const code = ref('');
 const commands = ref({ close: closeTab });
 const deps = ref({}); // combines `require` and `resources` i.e. all actually loaded deps

@@ -5,7 +5,7 @@ import defaults, { kScriptTemplate, kUpdateCron } from '@/common/options-default
 import { migrateAutoUpdate, normalizeUpdateCron } from '@/common/cron';
 import { compareVersion } from '@/common/util';
 import broadcast from './broadcast';
-import { addOwnCommands, init, initDependency } from './init';
+import { addOwnCommands, init, initDependencyHooks } from './init';
 import storage from './storage';
 
 let changes;
@@ -106,7 +106,7 @@ function callHooks() {
 
 /** Hooks and calls the callback with a copy of all options when init is resolved */
 export function hookOptionsInit(cb) {
-  if (init) initDependency(() => cb(optProxy, true));
+  if (init) initDependencyHooks.push(() => cb(optProxy, true));
   else cb(optProxy, true);
   return hookOptions(cb);
 }

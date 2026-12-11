@@ -4,7 +4,7 @@ import { showConfirmation } from '@/common/ui';
 import { loadQuery } from './string';
 
 const stack = [];
-export const route = reactive(/** @type {VMRoute} */{});
+export const route = /** @type {VMRoute} */reactive({});
 export const lastRoute = () => stack[stack.length - 1] || {};
 
 updateRoute();
@@ -39,13 +39,14 @@ addEventListener('hashchange', () => updateRoute(), false);
 addEventListener('pageshow', e => e.persisted && updateRoute());
 
 export function setRoute(hash, replace, noConfirm) {
-  let hashString = `${hash}`;
-  if (hashString[0] !== '#') hashString = `#${hashString}`;
+  let url = `${hash}`;
+  url = !url ? location.href.split('#')[0]
+    : url[0] !== '#' ? `#${url}` : url;
   if (replace) {
-    history.replaceState('', null, hashString);
+    history.replaceState('', null, url);
   } else {
-    stack.push(Object.assign({}, route));
-    history.pushState('', null, hashString);
+    stack.push({...route});
+    history.pushState('', null, url);
   }
   updateRoute(noConfirm);
 }

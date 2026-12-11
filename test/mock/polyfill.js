@@ -11,7 +11,8 @@ global.browser = {
     },
   },
   extension: {
-    isAllowedFileSchemeAccess: () => false,
+    isAllowedFileSchemeAccess: async () => false,
+    isAllowedIncognitoAccess: async () => false,
   },
   i18n: {
     getMessage: () => '',

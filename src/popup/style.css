@@ -52,8 +52,7 @@ a {
 
 .page-popup {
   overflow: hidden;
-  max-height: var(--h, 100vh); /* overriden via `style` attribute in app.vue */
-  max-height: var(--h, 100dvh); /* ignored if not supported in older browsers */
+  max-width: 100vw;
   .incognito {
     padding: $padding $padding 0 $leftPaneWidth;
   }
@@ -224,6 +223,7 @@ footer {
     }
   }
   &.expand {
+    flex: 1 1;
     overflow: hidden;
     > .submenu {
       overflow-y: auto;

@@ -25,6 +25,7 @@ import { listenOnce } from '@/common/browser';
 import { kOrigTag, kTag, RUN_AT_RE } from '@/common/consts';
 import { sendCmdDirectly } from '@/common/messaging';
 import options from '@/common/options';
+import { route } from '@/common/router';
 import { showConfirmation } from '@/common/ui';
 import { kOptionsJson, kStorageJson, kUserJs, zipOrUnzip } from '@/common/zip';
 import {
@@ -275,7 +276,7 @@ function initDragDrop(targetElement) {
     await importBackup(file);
   };
   return () => {
-    const isSettingsTab = store.route.hash === TAB_SETTINGS;
+    const isSettingsTab = route.hash === TAB_SETTINGS;
     const onOff = isSettingsTab ? addEventListener : removeEventListener;
     onOff('dragend', onDragEnd);
     onOff('dragleave', onDragLeave);

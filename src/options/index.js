@@ -1,9 +1,10 @@
 import { makePause } from '@/common';
 import { getLocaleString, trueJoin } from '@/common/string';
-import { FMT_SIZE_KB_MB, FMT_SIZE_TIGHT, kOrigTag, kTag } from '@/common/consts';
+import { FMT_SIZE_KB_MB, FMT_SIZE_TIGHT, INFERRED, kOrigTag, kTag } from '@/common/consts';
 import handlers from '@/common/handlers';
 import { loadScriptIcon } from '@/common/load-script-icon';
 import { sendCmdDirectly } from '@/common/messaging';
+import { route } from '@/common/router';
 import {
   getScriptsTags, getScriptTags, getScriptUpdateUrl, isAllSitesScript,
 } from '@/common/script';
@@ -12,16 +13,17 @@ import '@/common/ui/favicon';
 import '@/common/ui/style';
 import { formatByteLength } from '@/common/util';
 import {
-  filtersShowAllSites,
-  formatSizesStr, kComment, kDescription, kName, kStorageSize, SIZE_TITLES, store, updateTags,
+  filtersShowAllSites, formatSizesStr, kComment, kDescription, kName, kStorageSize, SIZE_TITLES,
+  store, updateTags,
 } from './utils';
 import App from './views/app';
 
 const NON_WS_RE = /\S/;
 let updateThrottle;
+let allData = BGDATA.options; // pops from Proxy to free up memory if unused
 
-render(App);
 loadData();
+render(App);
 
 /**
  * @param {UIScript} script
@@ -65,19 +67,22 @@ function initScript(script, sizes, code, showAllSites = filtersShowAllSites.valu
   loadScriptIcon(script, store, true, $cache);
 }
 
-export function loadData() {
-  const id = (!__.MV3 || !store.busyId) && +store.route.paths[1];
-  return (id || store.loaded !== 'all') && requestData(id).catch(id && (() => requestData()));
+export function loadData(id) {
+  id ??= (!__.MV3 || !store.busyId) && route.paths[1];
+  return id === '_new' ? allData = null : (
+    (id = +id || 0) ||
+    store.loaded !== 'all'
+  ) && requestData(id).catch(id && (() => requestData()));
   /* Catching in order to retry without an id if the id is invalid.
    * Errors will be shown in showUnhandledError. */
 }
 
+/** @return {Promise<?VMScript>} */
 async function requestData(id) {
-  const allData = BGDATA.options;
-  // Using await on the literal data to give Vue a breath to avoid a long white frame
-  const data = await (
-    allData || sendCmdDirectly('GetData', { id, sizes: true, sync: true }, { retry: true })
-  );
+  let res;
+  store.busyId = id || 0;
+  const data = allData ||
+    await sendCmdDirectly('GetData', { id, sizes: true, sync: true }, { retry: true });
   const { [SCRIPTS]: allScripts, sizes, ...auxData } = data;
   const tags = [];
   const scripts = [];
@@ -87,15 +92,20 @@ async function requestData(id) {
   // modifying scripts without triggering reactivity
   for (let i = 0; i < allScripts.length; i++) {
     const script = allScripts[i];
-    initScript(script, sizes[i], '', showAllSites);
-    if (!id) getScriptTags(script, tags);
-    (script.config.removed ? removedScripts : scripts).push(script);
+    const scriptId = script.props.id;
+    if (!id || id === scriptId) {
+      initScript(script, sizes[i], '', showAllSites);
+      if (id) res = script; else getScriptTags(script, tags);
+      (script.config.removed ? removedScripts : scripts).push(script);
+    }
   }
   if (!id) store.tags = getScriptsTags([], tags);
   // now we can render
-  if (store.loaded !== 'all') store.loaded = allData || !id ? 'all' : true;
+  if (store.loaded !== 'all') store.loaded = !!id || 'all';
   store.scripts = scripts;
   store.removedScripts = removedScripts;
+  allData = store.busyId = null;
+  return res;
 }
 
 /**
@@ -176,5 +186,16 @@ Object.assign(handlers, {
   },
   RemoveScripts(ids) {
     store.removedScripts = store.removedScripts.filter(script => !ids.includes(script.props.id));
+  },
+  Visited(data) {
+    if (store.loaded !== 'all') return;
+    let dirty;
+    for (const list of [store.scripts, store.removedScripts]) {
+      for (const /** @type {VMScript} */ scr of list) {
+        const val = data[scr.props.id];
+        if (val) dirty = scr[INFERRED].visit = val;
+      }
+    }
+    if (dirty) store.visited = dirty;
   },
 });

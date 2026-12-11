@@ -11,26 +11,31 @@ export const addOwnCommands = obj => {
   }
 };
 const deps = __.MV3 ? [sessionData] : [];
-export const initDependency = deps.push.bind(deps);
+/** @param {Promise} dep - shouldn't throw but some forks may have bugs in `browser` API */
+export const initDependency = dep => deps.push(dep.catch(console.error));
+/** @type {Function[]} runs synchronously after `deps` are resolved but before `init` is resolved;
+ * functions are allowed to throw so the error is printed in console. */
+export const initDependencyHooks = [];
 
 export let resolveInit;
 export let init = new Promise(resolve => {
   resolveInit = async () => {
-    await Promise.all(deps.map(d => typeof d === 'function' ? d() : d));
+    await Promise.all(deps);
+    for (const fn of initDependencyHooks) try { fn(); } catch (e) { console.error(e); }
     resolve();
     init = null;
+    deps.length = initDependencyHooks.length = 0;
   };
 });
 /** MV3 is using split incognito mode which means a separate second incognito bg */
 export const inIncognitoContext = __.SW && chrome.extension.inIncognitoContext;
-/** @type {boolean | Promise<boolean>} */
 export let incognitoAllowed = __.SW && inIncognitoContext;
 
-if (!__.TEST && !incognitoAllowed) {
-  deps.push(incognitoAllowed = browser.extension.isAllowedIncognitoAccess().then(ok => (
-    incognitoAllowed = ok
-  )));
-}
+if (!incognitoAllowed && (
+  incognitoAllowed = browser.extension.isAllowedIncognitoAccess
+)) initDependency(incognitoAllowed().then(val =>
+  incognitoAllowed = !!val
+));
 
 if (!__.MV3) crypto['randomUUID'] ||= () => {
   const rnd = new Uint16Array(8);

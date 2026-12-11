@@ -69,6 +69,12 @@ export function prepareXhrBlob({ [kResponseHeaders]: responseHeaders, frameId, t
   }
 }
 
+/**
+ * @param {string} cacheKey
+ * @param {string} url
+ * @param {number} area
+ * @param {boolean} [isLate]
+ */
 export function prepare(cacheKey, url, area, isLate) {
   const isTop = area & AREA_TOP;
   const shouldExpose = isTop && url.startsWith('https://')
@@ -92,6 +98,16 @@ export function prepare(cacheKey, url, area, isLate) {
   return res;
 }
 
+/**
+ * @param {string} cacheKey
+ * @param {string} url
+ * @param {boolean|number} isTop
+ * @param {boolean} isLate
+ * @param {VMInjection.EnvStart} env
+ * @param {Partial<VMInjection>} inject
+ * @param {string[]} errors
+ * @return {Promise<VMInjection.Bag>}
+ */
 async function prepareBag(cacheKey, url, isTop, isLate, env, inject, errors) {
   if (env[PROMISE]) await env[PROMISE];
   if (!isApplied) return; // the user disabled injection while we awaited
@@ -133,11 +149,16 @@ async function prepareBag(cacheKey, url, isTop, isLate, env, inject, errors) {
   return bag;
 }
 
+/**
+ * @param {extends VMInjection.Env} env
+ * @return {VMInjection.Script[]}
+ */
 export function prepareScripts(env) {
   env[PROMISE] = null; // let GC have it
   const scripts = env[SCRIPTS];
   let size = 0;
   for (let i = 0, script, key, id; i < scripts.length; i++) {
+    /** @type {VMInjection.Script} */
     script = scripts[i];
     id = script.id;
     if (!script[__CODE]) {
