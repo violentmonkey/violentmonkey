@@ -167,13 +167,13 @@
     </template>
     <teleport to="body">
       <!-- KeepAlive must be a direct parent of the component, not of teleport -->
-      <KeepAlive :key="route.hash" :max="5">
+      <KeepAlive max="5">
       <edit
         v-if="state.script"
+        :key="state.script.props.id"
         :dirty="state.dirty"
         :initial="state.script"
         :initial-code="state.code"
-        :read-only="!!state.script.config.removed"
         @close="handleEditScript()"
       />
       </KeepAlive>
