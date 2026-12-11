@@ -7,7 +7,7 @@ import { route } from '@/common/router';
 import { ALL_SITES_TAG, getScriptsTags, isAllSitesScript } from '@/common/script';
 import { insertTextWithUndo } from '@/common/ui/util';
 
-export * from './search';
+export * from '../views/tab-installed/search';
 
 /** Speedup and deflicker initial page load by not rendering an invisible script list */
 export const canRenderScripts = ref([SCRIPTS, TAB_RECYCLE, ''].includes(route.hash));

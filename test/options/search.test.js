@@ -1,4 +1,4 @@
-import { createSearchRules } from '@/options/utils/search';
+import { createSearchRules } from '@/options/views/tab-installed/search';
 
 test('createSearchRules', () => {
   expect(createSearchRules('')).toMatchSnapshot();

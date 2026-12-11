@@ -191,7 +191,7 @@ import { formatTime } from '@/common/util';
 import {
   CLICK_TAG, REMOVE, RESTORE, SCROLL_DELTA, TOGGLE, TOGGLE_OFF, TOGGLE_ON, UPDATE, kDescription,
   store,
-} from '../utils';
+} from '../../utils';
 
 const itemMargin = 8;
 /** Size that gets the "large" color */
@@ -213,7 +213,7 @@ import IconIncognito from '~icons/mdi/incognito';
 import IconIncognitoOff from '~icons/mdi/incognito-off';
 import {
   filtersShowAllSites, INCOGNITO_TITLES, scriptHotkeys as hotkeys, showHotkeys, viewTable,
-} from '../utils';
+} from '../../utils';
 
 const props = defineProps([
   'script',
@@ -352,7 +352,7 @@ watch(() => props.focused, (value, prevValue) => {
 </script>
 
 <style>
-@import '../utils/dragging.css';
+@import './script-dragging.css';
 
 $rem: 14px;
 // SVG viewport (200px) * .icon width (1rem = 14px) * attenuation factor

@@ -1,5 +1,5 @@
 import { filtersShowAllSites } from '@/options/utils';
-import { createSearchRules } from '@/options/utils/search';
+import { createSearchRules } from '@/options/views/tab-installed/search';
 import { ALL_SITES_TAG, isAllSitesScript } from '@/common/script';
 
 jest.mock('@/common/router', () => ({ route: {} }));

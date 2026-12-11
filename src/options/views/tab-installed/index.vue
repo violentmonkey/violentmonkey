@@ -231,10 +231,10 @@ import {
   createSearchRules, filteredScripts, formatSizesStr, markRemove, performSearch, runInBatch, setLocationHash,
   SIZE_TITLES, sortedScripts, store, TOGGLE_OFF, TOGGLE_ON,
   CLICK_TAG, EDIT, REMOVE, RESTORE, SCROLL_DELTA, TOGGLE, UNDO, UPDATE,
-} from '../utils';
-import toggleDragging from '../utils/dragging';
+} from '../../utils';
+import toggleDragging from './script-dragging';
 import ScriptItem from './script-item';
-import Edit from './edit';
+import Edit from '../edit';
 
 const handleNewScript = () => handleEditScript('_new');
 const kTabSettings = TAB_SETTINGS; // exposing an implicit global for template
