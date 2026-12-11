@@ -196,7 +196,7 @@ import VmHelp from './help';
 let CM;
 let $codeComp;
 let disposeList;
-let savedCopy;
+let savedCopy, saving;
 let shouldSavePositionOnSave;
 let portId, depsDone, depsTotal;
 
@@ -284,7 +284,7 @@ watch(() => props.initial, src => {
   sendCmdDirectly('ParseMetaErrors', code.value = props.initialCode).then(res => {
     errors.value = res;
   });
-  onScript(script.value = deepCopy(src));
+  onScript(deepCopy(src));
 }, { immediate: true });
 watch(() => script.value.config, onChange, { deep: true });
 watch(() => script.value.custom, onChange, { deep: true });
@@ -341,7 +341,8 @@ async function clipboardPaste() {
   CM.replaceRange(await navigator.clipboard.readText(), {line: 0, ch: 0}, {line: 1e99, ch: 0}, 'paste');
 }
 async function save() {
-  if (!canSave.value) return;
+  if (saving || !canSave.value) return;
+  saving = true;
   if (shouldSavePositionOnSave) savePosition();
   const scr = script.value;
   const { config, custom } = scr;
@@ -372,17 +373,16 @@ async function save() {
     const newId = res.where.id;
     const newScript = res.update;
     CM.markClean();
-    codeDirty.value = false; // triggers onDirty which sets canSave
-    canSave.value = false; // ...and set it explicitly in case codeDirty was false
-    frozenNote.value = false;
     errors.value = res.errors;
+    codeDirty.value = canSave.value = frozenNote.value = false;
     newScript.$cache = scr.$cache; // retains kStorageSize, the rest will be updated in initScript later
-    script.value = newScript; // triggers onScript+onChange to handle the new `meta` and `props`
+    onScript(newScript);
     if (newId && !id) history.replaceState(null, scriptName.value, `${ROUTE_SCRIPTS}/${newId}`);
     fatal.value = null;
   } catch (err) {
     fatal.value = err.message.split('\n');
   }
+  saving = false;
 }
 function close(entirely) {
   if (!entirely && nav.value !== 'code') {
@@ -419,7 +419,7 @@ function onChange(evt) {
   if (!removed && evt) onDirty();
 }
 function onDirty() {
-  canSave.value = codeDirty.value || !deepEqual(script.value, savedCopy);
+  if (!saving) canSave.value = codeDirty.value || !deepEqual(script.value, savedCopy);
 }
 function onScript(scr) {
   const { custom, config } = scr;
@@ -447,6 +447,7 @@ function onScript(scr) {
   for (const key of CUSTOM_NUMBOOL) {
     custom[key] = nullBool2string(custom[key]);
   }
+  script.value = scr;
   onChange();
   if (!config.removed) savedCopy = deepCopy(scr);
 }
