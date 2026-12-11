@@ -3,13 +3,14 @@ import browser from '@/common/browser';
 import { executeScript, INJECTED_API_ID, INJECTED_DATA_ID } from '@/common/browser-scripts-api';
 import initCache from '@/common/cache';
 import {
-  __CODE, AREA_TOP, BLACKLIST, CACHE_KEYS, GLOB_ALL, kDownloadMode, kMainFrame, kSubFrame, REQ_KEYS,
-  UNWRAP, VALUE_IDS, XHR_COOKIE_RE,
+  __CODE, AREA_INCOGNITO, AREA_TOP, BLACKLIST, CACHE_KEYS, GLOB_ALL, kDownloadMode, kMainFrame,
+  kSubFrame, REQ_KEYS, UNWRAP, VALUE_IDS, XHR_COOKIE_RE,
 } from '@/common/consts';
 import { sendTabCmd } from '@/common/messaging';
 import { forEachEntry, objectSet } from '@/common/object';
 import { kGmDownloadViaApi, kPageMenuCommands } from '@/common/options-defaults';
 import { revokeBlobRules } from './dnr';
+import { inIncognitoContext } from './init';
 import { markFailed } from './mcp-observe';
 import { clearNotifications } from './notifications';
 import { getOption, hookOptionsInit } from './options';
@@ -81,9 +82,16 @@ const resolveDataCodeStr = `(${(global, key, data) => {
     global[key] = data;
   }
 }})`;
+/** @param {
+ *  | chrome.webNavigation.WebNavigationTransitionCallbackDetails
+ *  | chrome.webRequest.WebRequestDetails
+ *  | browser.webRequest._OnSendHeadersDetails
+ *  | browser.webRequest._OnHeadersReceivedDetails } info */
+export const getArea = info =>
+  (!info.frameId || info.frameType === 'outermost_frame') && AREA_TOP +
+  // TODO: implement support for incognito tabs in MV2 Chromium
+  (__.MV3 ? inIncognitoContext : IS_FIREFOX && info.incognito || 0) && AREA_INCOGNITO;
 export const getKey = (url, area) => area === AREA_TOP ? url : area + url;
-/** @param {chrome.webRequest.WebRequestDetails} info */
-export const isTopFrame = info => info.frameType === 'outermost_frame' || !info[kFrameId];
 
 const OPT_HANDLERS = {
   [BLACKLIST]: cache.destroy,
@@ -185,16 +193,16 @@ function toggleFastForwardInject(enable) {
 /** @param {chrome.webRequest.WebRequestDetails} info */
 function onSendHeaders(info) {
   const { url, tabId } = info;
-  const isTop = isTopFrame(info);
-  const key = getKey(url, isTop);
+  const area = getArea(info);
+  const key = getKey(url, area);
   if (!cache.has(key) && !skippedTabs[tabId]) {
-    prepare(key, url, isTop);
+    prepare(key, url, area);
   }
 }
 
 /** @param {chrome.webRequest.WebRequestDetails} info */
 function onHeadersReceived(info) {
-  const key = getKey(info.url, isTopFrame(info));
+  const key = getKey(info.url, getArea(info));
   const bag = cache.get(key);
   // The INJECT data is normally already in cache if code and values aren't huge
   if (bag && !bag[FORCE_CONTENT] && bag[INJECT]?.[SCRIPTS] && !skippedTabs[info.tabId]) {

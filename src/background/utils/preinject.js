@@ -5,7 +5,7 @@ import { sendTabCmd } from '@/common/messaging';
 import { deepCopy } from '@/common/object';
 import { getScriptsByURL } from './db';
 import { setBadge } from './icon';
-import { addOwnCommands, addPublicCommands } from './init';
+import { addOwnCommands, addPublicCommands, inIncognitoContext } from './init';
 import { clearNotifications } from './notifications';
 import { addMenuConfig, setMenus } from './page-menu-commands';
 import { popupTabs } from './popup-tracker';
@@ -179,7 +179,8 @@ onStorageChanged((keys, data) => {
 export async function reloadAndSkipScripts(tab) {
   if (!tab) tab = await getActiveTab();
   const tabId = tab.id;
-  const bag = cache.get(getKey(tab.url, true));
+  const incognito = __.MV3 ? inIncognitoContext : IS_FIREFOX && tab.incognito;
+  const bag = cache.get(getKey(tab.url, incognito && AREA_INCOGNITO));
   const reg = (__.MV3 ? chrome.userScripts : contentScriptsAPI) && bag && unregisterScript(bag);
   skippedTabs[tabId] = 1;
   if (__.MV3) flushSession(SKIP_SCRIPTS, skippedTabs);
