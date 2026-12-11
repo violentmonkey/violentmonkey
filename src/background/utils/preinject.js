@@ -181,7 +181,7 @@ export async function reloadAndSkipScripts(tab) {
   if (!tab) tab = await getActiveTab();
   const tabId = tab.id;
   const incognito = __.MV3 ? inIncognitoContext : IS_FIREFOX && tab.incognito;
-  const bag = cache.get(getKey(tab.url, incognito && AREA_INCOGNITO));
+  const bag = cache.get(getKey(tab.url, AREA_TOP + (incognito && AREA_INCOGNITO)));
   const reg = (__.MV3 ? chrome.userScripts : contentScriptsAPI) && bag && unregisterScript(bag);
   skippedTabs[tabId] = 1;
   if (__.MV3) flushSession(SKIP_SCRIPTS, skippedTabs);
