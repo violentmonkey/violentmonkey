@@ -20,10 +20,11 @@
       </dl>
     </div>
     <div class="contents pos-rel flex-1">
-      <KeepAlive :key="data.key" :max="10" ref="$body">
-      <img v-if="data.img" :src="data.img">
+      <KeepAlive max="10" ref="$body">
+      <img v-if="data.img" :src="data.img" :key="data.key">
       <VmCode
         v-else
+        :key="data.key"
         class="abs-full"
         :value="data.code"
         ref="$code"
