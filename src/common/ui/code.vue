@@ -78,7 +78,6 @@ import { ESC_STR_RE, GM4_ALIAS, GM_API_NAMES } from '@/common/consts';
 import hookSetting from '@/common/hook-setting';
 import { sendCmdDirectly } from '@/common/messaging';
 import { deepEqual, forEachEntry, objectPick } from '@/common/object';
-import options from '@/common/options';
 import './code-autocomplete';
 import CodeMirror from 'codemirror';
 import cmDefaults from './code-defaults';
@@ -122,12 +121,16 @@ CodeMirror.registerHelper('hint', 'autoHintWithFallback', (cm, ...args) => {
 </script>
 
 <script setup>
-import { nextTick, onBeforeUnmount, onMounted, reactive, ref, watch, watchEffect } from 'vue';
+import {
+  nextTick, onActivated, onDeactivated, onMounted, reactive, ref, watch, watchEffect,
+} from 'vue';
 import Tooltip from '@/common/ui/tooltip';
 import ToggleButton from '@/common/ui/toggle-button';
 import { HINT_OPTIONS } from './code-autocomplete';
 
 let cm;
+let mounting;
+let theme, userOpts;
 let maxDisplayLength;
 let placeholders = new Map();
 let placeholderId = 0;
@@ -152,6 +155,8 @@ const props = defineProps({
   cmOptions: Object,
 });
 const emit = defineEmits(['code-dirty', 'ready']);
+// TODO: watch cmOptions and move cm.setOption() from values.vue here?
+const internalOpts = props.cmOptions || {};
 
 const $cmWrapper = ref();
 const $search = ref();
@@ -166,6 +171,12 @@ const search = reactive({
     caseSensitive: false,
   },
 });
+const saveSearchLater = debounce(() => {
+  sendCmdDirectly('Storage', [
+    'base', 'setOne', 'editorSearch',
+    objectPick(search, ['query', 'replace', 'options']),
+  ]);
+}, 500);
 const tooltips = reactive({
   find: '',
   findPrev: '',
@@ -199,6 +210,7 @@ const customCommands = Object.assign({
   },
 }, props.commands);
 const reroutedKeys = {};
+const disposers = [];
 
 defineExpose({
   get cm() {
@@ -412,6 +424,10 @@ function doSearchInternal({ reversed, wrapAround, pos } = {}) {
     }
   } while (retry);
 }
+function searchAgain() {
+  saveSearchLater();
+  doSearch({ pos: 'from' });
+}
 async function find() {
   findFillQuery(true);
   doSearch({ pos: 'from' });
@@ -515,6 +531,37 @@ function expandKeyMap(res, ...maps) {
   delete res.fallthrough;
   return res;
 }
+function setupOptionHooks() {
+  disposers.push(
+    hookSetting('editor', newUserOpts => {
+      // Use defaults for keys that were present in the old userOpts but got deleted in newUserOpts
+      if (cm) ({ ...cmDefaults, ...newUserOpts })::forEachEntry(([key, val]) => {
+        if ((key in newUserOpts || key in userOpts)
+          && !(key in internalOpts)
+          && !deepEqual(cm.getOption(key), val)) {
+          cm.setOption(key, val);
+        }
+      });
+      userOpts = newUserOpts;
+    }),
+    hookSetting('editorThemeName', function (val) {
+      if (cm && val != null && val !== cm.options.theme) {
+        cm.setOption('theme', val);
+      }
+      theme = val;
+    }),
+  );
+}
+function watchSearch() {
+  disposers.push(
+    watch(() => search.query, () => {
+      if (!search.queryFilled) searchAgain();
+      else search.queryFilled = null;
+    }),
+    watch(() => search.options, searchAgain, { deep: true }),
+    watch(() => search.replace, saveSearchLater),
+  );
+}
 
 watch(() => props.active, onActive);
 watch(() => props.mode, value => {
@@ -522,10 +569,9 @@ watch(() => props.mode, value => {
 });
 watch(() => [props.value, props.reset], updateValue);
 
-onMounted(() => {
-  let userOpts = options.get('editor');
-  const theme = options.get('editorThemeName');
-  const internalOpts = props.cmOptions || {};
+onMounted(async () => {
+  mounting = true;
+  setupOptionHooks(); // sets `theme` and `userOpts`
   const opts = {
     ...cmDefaults,
     ...userOpts,
@@ -549,44 +595,26 @@ onMounted(() => {
   // pressing Tab key inside a line with no selection will reuse indent size
   if (!opts.tabSize) cm.options.tabSize = cm.options.indentUnit;
   cmWrapper::addEventListener('copy', onCopy);
-  hookSetting('editor', (newUserOpts) => {
-    // Use defaults for keys that were present in the old userOpts but got deleted in newUserOpts
-    ({ ...cmDefaults, ...newUserOpts })::forEachEntry(([key, val]) => {
-      if ((key in newUserOpts || key in userOpts)
-      && !(key in internalOpts)
-      && !deepEqual(cm.getOption(key), val)) {
-        cm.setOption(key, val);
-      }
-    });
-    userOpts = newUserOpts;
-  });
-  sendCmdDirectly('Storage', ['base', 'getOne', 'editorSearch']).then(prev => {
-    const saveSearchLater = debounce(() => {
-      sendCmdDirectly('Storage', ['base', 'setOne', 'editorSearch',
-        objectPick(search, ['query', 'replace', 'options'])]);
-    }, 500);
-    const searchAgain = () => {
-      saveSearchLater();
-      doSearch({ pos: 'from' });
-    };
-    if (prev) Object.assign(search, prev);
-    watch(() => search.query, () => {
-      if (!search.queryFilled) searchAgain();
-      else search.queryFilled = null;
-    });
-    watch(() => search.options, searchAgain, { deep: true });
-    watch(() => search.replace, saveSearchLater);
-  });
-  hookSetting('editorThemeName', val => {
-    if (val != null && val !== cm.options.theme) {
-      cm.setOption('theme', val);
-    }
-  });
   updateValue();
+  // Asynchronous section below
+  Object.assign(search, await sendCmdDirectly('Storage', ['base', 'getOne', 'editorSearch']));
+  watchSearch();
+  mounting = false;
 });
 
-onBeforeUnmount(() => {
+onActivated(() => {
+  // This runs after onMounted's synchronous section on first mount.
+  // WARNING!!! Put this component into a <KeepAlive> tree so this hook runs.
+  if (mounting) return;
+  onActive(true);
+  setupOptionHooks();
+  watchSearch();
+});
+
+onDeactivated(() => {
   onActive(false);
+  for (const fn of disposers) fn();
+  disposers.length = 0;
 });
 </script>
 
