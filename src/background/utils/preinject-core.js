@@ -88,9 +88,9 @@ const resolveDataCodeStr = `(${(global, key, data) => {
  *  | browser.webRequest._OnSendHeadersDetails
  *  | browser.webRequest._OnHeadersReceivedDetails } info */
 export const getArea = info =>
-  (!info.frameId || info.frameType === 'outermost_frame') && AREA_TOP +
+  AREA_TOP * (!info.frameId || info.frameType === 'outermost_frame') +
   // TODO: implement support for incognito tabs in MV2 Chromium
-  (__.MV3 ? inIncognitoContext : IS_FIREFOX && info.incognito || 0) && AREA_INCOGNITO;
+  AREA_INCOGNITO * (__.MV3 ? inIncognitoContext : IS_FIREFOX && info.incognito || 0);
 export const getKey = (url, area) => area === AREA_TOP ? url : area + url;
 
 const OPT_HANDLERS = {

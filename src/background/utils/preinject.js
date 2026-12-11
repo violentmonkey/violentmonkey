@@ -10,7 +10,8 @@ import { clearNotifications } from './notifications';
 import { addMenuConfig, setMenus } from './page-menu-commands';
 import { popupTabs } from './popup-tracker';
 import {
-  cache, clearFrameData, contentScriptsAPI, CSAPI_REG, downloadMode, getKey, injectContentRealm,
+  cache, clearFrameData, contentScriptsAPI, CSAPI_REG, downloadMode, getArea, getKey,
+  injectContentRealm,
   isApplied, propsToClear, unregisterScript,
 } from './preinject-core';
 import { prepare, prepareScripts, triageRealms } from './preinject-prepare';
@@ -106,7 +107,7 @@ addPublicCommands({
     if (!moreKey) return;
     if (!url) url = src.url || tab.url;
     const env = cache.get(moreKey)
-      || cache.put(moreKey, getScriptsByURL(url, isTop))
+      || cache.put(moreKey, getScriptsByURL(url, (isTop && AREA_TOP) | getArea(tab)))
       || { [SCRIPTS]: [] }; // scripts got removed or the url got blacklisted after GetInjected
     const envCache = (env[PROMISE] ? await env[PROMISE] : env)[S_CACHE];
     const scripts = prepareScripts(env);
