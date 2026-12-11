@@ -209,7 +209,7 @@ $minSearchWidth: 5em;
 }
 
 select.tags {
-  flex: 1 1;
+  flex: 1 1 2.5rem;
   min-width: 0;
 }
 
