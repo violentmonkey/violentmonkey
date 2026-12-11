@@ -382,6 +382,7 @@ declare namespace VMInjection {
     require: StringMap;
     runAt: { [id: string]: RunAt };
     scripts: VMScript[];
+    size?: number;
     value: { [scriptId: string]: StringMap };
     valueIds: number[];
   }
@@ -433,6 +434,7 @@ declare namespace VMInjection {
     metaStr: (string|number)[];
     pathMap: StringMap;
     runAt?: RunAt;
+    size?: number;
     values?: StringMap;
   }
 }
