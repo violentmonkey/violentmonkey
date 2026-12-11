@@ -106,11 +106,10 @@ tabsOnRemoved.addListener(async (id) => {
 
 (async () => {
   // FF68+ can't fetch file:// from extension context but it runs content scripts in file:// tabs
-  const fileScheme = IS_FIREFOX
-    || await new Promise(r => chrome.extension.isAllowedFileSchemeAccess(r));
+  const fileScheme = IS_FIREFOX || await browser.extension.isAllowedFileSchemeAccess();
   fileSchemeRequestable = !IS_FIREFOX && fileScheme;
   // Since users in FF can override UA we detect FF 90 via feature
-  if (IS_FIREFOX && [].at || CHROME >= 88) {
+  if (IS_FIREFOX && [].at || CHROME >= 88 || __.MV3) {
     injectableRe = fileScheme ? /^(https?|file):/ : /^https?:/;
   } else if (!fileScheme) {
     injectableRe = /^(ht|f)tps?:/;
