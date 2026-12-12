@@ -1,3 +1,4 @@
+import { cmdOffscreen } from '@/common/consts';
 import { getClients, rejectPending, sendCmdTo } from '@/common/messaging-sw';
 
 /** @type {chrome.runtime.Port | Promise} */
@@ -28,7 +29,7 @@ async function init() {
   for (const c of await getClients()) {
     if (c.url === URL) {
       client = c;
-      port = chrome.runtime.connect({name: 'offscreen'});
+      port = chrome.runtime.connect({name: cmdOffscreen});
       port.onDisconnect.addListener(onDisconnect);
       return;
     }

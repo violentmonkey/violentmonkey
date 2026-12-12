@@ -22,7 +22,7 @@
 <script setup>
 import { getUniqId, i18n } from '@/common';
 import { listenOnce } from '@/common/browser';
-import { kOrigTag, kTag, RUN_AT_RE } from '@/common/consts';
+import { kOrigTag, kTag, cmdUndoImport, RUN_AT_RE } from '@/common/consts';
 import { sendCmdDirectly } from '@/common/messaging';
 import options from '@/common/options';
 import { route } from '@/common/router';
@@ -116,7 +116,7 @@ async function doImportBackup(fileBlob) {
   });
   if (!undoPort) {
     now = ' ▶ ' + new Date().toLocaleTimeString();
-    undoPort = chrome.runtime.connect({ name: 'undoImport' });
+    undoPort = chrome.runtime.connect({ name: cmdUndoImport });
     await new Promise(resolveOnUndoMessage);
   }
   for (const filename in files) {

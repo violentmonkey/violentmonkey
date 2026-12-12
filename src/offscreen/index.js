@@ -1,4 +1,5 @@
 import setClipboard from '@/common/clipboard';
+import { cmdOffscreen } from '@/common/consts';
 import { handlersSW, sendCmdToSW } from '@/common/messaging-sw';
 import { leaseBlobUrl } from '@/common/util';
 import { initXHR, xhrs } from './xhr';
@@ -27,7 +28,7 @@ Object.assign(handlersSW, {
 });
 
 chrome.runtime.onConnect.addListener(port => {
-  if (port.name === 'offscreen') {
+  if (port.name === cmdOffscreen) {
     autoCloseTimer &&= clearTimeout(autoCloseTimer);
     port.onDisconnect.addListener(autoClose);
   }

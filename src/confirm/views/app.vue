@@ -122,7 +122,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import Tooltip from '@/common/ui/tooltip';
 import { debounce, i18n, isRemote, makePause } from '@/common';
 import browser from '@/common/browser';
-import { FMT_SIZE_KB_MB } from '@/common/consts';
+import { cmdFetchSelf, FMT_SIZE_KB_MB } from '@/common/consts';
 import { keyboardService, isMacintosh } from '@/common/keyboard';
 import initCache from '@/common/cache';
 import { loadScriptIcon } from '@/common/load-script-icon';
@@ -538,7 +538,7 @@ async function checkSameCode() {
   sameCode.value = old && code.value === await sendCmdDirectly('GetScriptCode', old.props.id);
 }
 function createFilePort() {
-  filePort = browser.tabs.connect(infoVal.tabId, { name: 'FetchSelf' });
+  filePort = browser.tabs.connect(infoVal.tabId, { name: cmdFetchSelf });
   // DANGER! Don't use filePortResolve directly as it perpetually changes
   filePort.onMessage.addListener(val => filePortResolve(val));
   filePort.onDisconnect.addListener(() => {

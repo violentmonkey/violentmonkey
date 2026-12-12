@@ -1,6 +1,6 @@
 import browser from '@/common/browser'; // eslint-disable-line no-restricted-imports
 import { sendCmd } from './content/util';
-import { USERSCRIPT_META_INTRO } from './util';
+import { cmdFetchSelf, USERSCRIPT_META_INTRO } from './util';
 import './content';
 
 // Script installation in Firefox as it does not support `onBeforeRequest` for `file:`
@@ -30,9 +30,8 @@ if (IS_FIREFOX && topRenderMode === 1
     // FF68+ doesn't allow extension pages to get file: URLs anymore so we need to track it here
     // (detecting FF68 by a feature because we can't use getBrowserInfo here and UA may be altered)
     if (isFF68) {
-      /** @param {chrome.runtime.Port} */
       browser.runtime.onConnect.addListener(port => {
-        if (port.name !== 'FetchSelf') return;
+        if (port.name !== cmdFetchSelf) return;
         port.onMessage.addListener(async () => {
           try {
             if (busy) await busy;

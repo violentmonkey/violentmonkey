@@ -5,6 +5,7 @@ import { kMainFrame, kDiscard } from '@/common/consts';
 import { sendTabCmd } from '@/common/messaging';
 import cache from './cache';
 import { getData, getScriptsByURL } from './db';
+import { onRuntimeConnect } from './events';
 import { getFailureReason } from './icon';
 import { addOwnCommands, addPublicCommands, commands, inIncognitoContext } from './init';
 import { setMenus } from './page-menu-commands';
@@ -70,7 +71,6 @@ addPublicCommands({
   }
 });
 
-browser.runtime.onConnect.addListener(onPopupOpened);
 browser.webRequest.onBeforeRequest.addListener(prefetchSetPopup, {
   urls: [chrome.runtime.getURL(extensionManifest[BROWSER_ACTION].default_popup)],
   types: [kMainFrame],
@@ -87,16 +87,15 @@ async function augmentSetPopup(data, src, key) {
   (cache.get(key) || cache.put(key, {}))[src[kFrameId]] = data;
 }
 
-function onPopupOpened(port) {
-  const [cmd, cached, tabId] = port.name.split(':');
-  if (cmd !== 'Popup') return;
+onRuntimeConnect.Popup = (arg, port) => {
+  const [cached, tabId] = arg.split(':');
   if (!cached) notifyTab(+tabId, true);
   popupTabs[tabId] = port;
   port.onDisconnect.addListener(() => {
     delete popupTabs[tabId];
     notifyTab(+tabId, false);
   });
-}
+};
 
 function prefetchSetPopup() {
   getActiveTab().then(t => t && notifyTab(t.id, true));

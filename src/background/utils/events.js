@@ -26,3 +26,15 @@ export default function getEventEmitter() {
     }
   }
 }
+
+/** @type {{ [cmd: string]: (arg: string, port: chrome.runtime.Port) => any }} */
+export const onRuntimeConnect = {};
+
+chrome.runtime.onConnect.addListener(port => {
+  const { name } = port;
+  const i = name.indexOf(':');
+  const cmd = ~i ? name.slice(0, i) : name;
+  const arg = ~i ? name.slice(i + 1, 0) : '';
+  const fn = onRuntimeConnect[cmd];
+  fn?.(arg, port);
+});

@@ -1,6 +1,6 @@
 import { i18n } from '@/common';
 import browser from '@/common/browser';
-import { pgPopup } from '@/common/consts';
+import { cmdPopup, pgPopup } from '@/common/consts';
 import handlers from '@/common/handlers';
 import { loadCommandIcon, loadScriptIcon } from '@/common/load-script-icon';
 import { sendCmdDirectly } from '@/common/messaging';
@@ -161,7 +161,7 @@ async function initialize() {
     for (const id in cached) setPopup(...cached[id]);
   }
   if (!port) {
-    port = browser.runtime.connect({ name: `Popup:${cached ? 'C' : ''}:${data.tab.id}` });
+    port = browser.runtime.connect({ name: cmdPopup + `:${cached ? 'C' : ''}:${data.tab.id}` });
     port.onMessage.addListener(initialize); // for non-injectable tab
   }
 }

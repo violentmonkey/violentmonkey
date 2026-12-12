@@ -1,11 +1,11 @@
 import { ignoreChromeErrors, isEmpty, keepAlive } from '@/common';
-import browser from '@/common/browser';
 import initCache from '@/common/cache';
-import { INFERRED, WATCH_STORAGE } from '@/common/consts';
+import { cmdUndoImport, INFERRED, WATCH_STORAGE } from '@/common/consts';
 import { deepCopy, deepCopyDiff, deepSize, forEachEntry } from '@/common/object';
 import { ensureArray } from '@/common/util';
 import { S_MSG_IN, S_MSG_OUT } from './broadcast';
 import { dbKeys, initializeDatabase, sizesPrefixRe } from './db';
+import { onRuntimeConnect } from './events';
 import { incognitoAllowed, init } from './init';
 import { scriptSiteVisited, updateScriptMap } from './script';
 import { flushSession, kScriptSizes, scriptSizes } from './session-data';
@@ -175,10 +175,11 @@ if (!__.MV3) global[WATCH_STORAGE] = fn => {
     fireStorageChanged(keys, changes);
   })
 );
-browser.runtime.onConnect.addListener(port => {
-  if (port.name === 'undoImport') return undoImport(port);
-  if (!port.name.startsWith(WATCH_STORAGE)) return;
-  const { id, cfg, tabId } = JSON.parse(port.name.slice(WATCH_STORAGE.length));
+onRuntimeConnect[cmdUndoImport] = (arg, port) => {
+  undoImport(port);
+};
+onRuntimeConnect[WATCH_STORAGE] = (arg, port) => {
+  const { id, cfg, tabId } = JSON.parse(arg);
   const fn = id ? watchers[id] : port.postMessage.bind(port);
   const resolve = __.MV3 && keepAlive();
   watchStorage(fn, cfg);
@@ -188,7 +189,7 @@ browser.runtime.onConnect.addListener(port => {
     delete watchers[id];
     if (__.MV3) resolve();
   });
-});
+};
 
 function watchStorage(fn, cfg, state = true) {
   if (state && !valuesToWatch) {

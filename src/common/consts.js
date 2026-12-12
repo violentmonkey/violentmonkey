@@ -126,6 +126,11 @@ export const kSortVisit = 'visit';
 
 export const kDiscard = 'discard';
 
+export const cmdFetchSelf = 'FetchSelf';
+export const cmdOffscreen = 'Offscreen';
+export const cmdPopup = 'Popup';
+export const cmdUndoImport = 'UndoImport';
+
 export const pgConfirm = 'confirm';
 export const pgOptions = 'options';
 export const pgPopup = 'popup';
