@@ -136,3 +136,4 @@ export const pgOptions = 'options';
 export const pgPopup = 'popup';
 
 export const BGDATA = 'BGDATA';
+export const CONFIRM_URL_BASE = `${extensionRoot}${pgConfirm}/index.html`;

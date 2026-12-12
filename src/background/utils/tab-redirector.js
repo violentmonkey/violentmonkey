@@ -1,7 +1,7 @@
-import { browserWindows, getTab, getUniqId, i18n, isRemote, noop } from '@/common';
+import { browserWindows, getTab, i18n, isRemote, noop } from '@/common';
 import browser from '@/common/browser';
 import { executeScript } from '@/common/browser-scripts-api';
-import { FILE_GLOB_ALL, kMainFrame, NO_CACHE } from '@/common/consts';
+import { CONFIRM_URL_BASE, FILE_GLOB_ALL, kMainFrame, NO_CACHE } from '@/common/consts';
 import { sendTabCmd } from '@/common/messaging';
 import cache from './cache';
 import { addPublicCommands } from './init';
@@ -34,7 +34,6 @@ async function confirmInstall({ code, from, url, fs, parsed }, { tab = {} }) {
     }
     cache.put(url, code, 3000);
   }
-  const confirmKey = getUniqId('', true);
   const { active, id: tabId, incognito } = tab;
   // Not testing tab.pendingUrl because it will be always equal to `url`
   const canReplaceCurTab = __.MV3 || (!incognito || IS_FIREFOX) && (
@@ -42,8 +41,13 @@ async function confirmInstall({ code, from, url, fs, parsed }, { tab = {} }) {
     || cache.has(`autoclose:${tabId}`)
     || NEWTAB_URL_RE.test(from));
   /** @namespace VM.ConfirmCache */
-  cache.put(`confirm-${confirmKey}`, { incognito, url, from, tabId, fs, ff: FIREFOX });
-  const confirmUrl = CONFIRM_URL_BASE + confirmKey;
+  const confirmUrl = CONFIRM_URL_BASE + '#' + new URLSearchParams({
+    url,
+    ...from && { from: from === url ? '*' : from },
+    ...fs && { fs: 1 },
+    ...incognito && { incognito: 1 },
+    ...IS_FIREFOX && tabId != null && { tabId },
+  });
   const { [kWindowId]: windowId } = canReplaceCurTab
   // The tab may have been closed already, in which case we'll open a new tab
   && await browser.tabs.update(tabId, { url: confirmUrl }).catch(noop)

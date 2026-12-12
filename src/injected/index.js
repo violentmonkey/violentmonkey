@@ -31,7 +31,7 @@ if (IS_FIREFOX && topRenderMode === 1
     // (detecting FF68 by a feature because we can't use getBrowserInfo here and UA may be altered)
     if (isFF68) {
       browser.runtime.onConnect.addListener(port => {
-        if (port.name !== cmdFetchSelf) return;
+        if (port.name !== cmdFetchSelf + url) return;
         port.onMessage.addListener(async () => {
           try {
             if (busy) await busy;

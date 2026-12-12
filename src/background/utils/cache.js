@@ -6,15 +6,7 @@ const cache = initCache({
 });
 
 addOwnCommands({
-  CacheLoad(data) {
-    return cache.get(data) || null;
-  },
-  CacheHit(data) {
-    cache.hit(data.key, data.lifetime);
-  },
-  CachePop(key) {
-    return cache.pop(key) || null;
-  },
+  CachePop: key => cache.pop(key) || null,
 });
 
 export default cache;
