@@ -46,7 +46,7 @@ export async function openAuthPage(url, redirectUri) {
     onBeforeRedirect.addListener(onRedirect, filter);
     tabsOnRemoved.addListener(onRemoved);
     await browser.tabs.update(tabId, { url });
-    return await keepAlive(promise);
+    return await (__.MV3 ? keepAlive(promise) : promise);
   } finally {
     clearTimeout(timer);
     clearTimeout(timerActivate);
