@@ -28,6 +28,20 @@
     <p>
       <a :href="GUIDE_URL" target="_blank" rel="noopener noreferrer" v-text="i18n('labelMcpGuide')" />
     </p>
+    <details class="vm-mcp-privacy">
+      <summary v-text="i18n('labelMcpPrivacy')" />
+      <div class="flex flex-col">
+        <div role="radiogroup" :aria-label="i18n('labelMcpTabUrl')">
+          <div v-text="i18n('labelMcpTabUrl')" />
+          <label v-for="([title, example], value) in items[kMcpTabUrl]" :key="value">
+            <input type="radio" :name="kMcpTabUrl" :value v-model="settings[kMcpTabUrl]">
+            <span v-text="title" />
+            <code v-if="example" v-text="example" />
+          </label>
+        </div>
+        <setting-check :name="kMcpHideTabTitle" :label="i18n('labelMcpHideTabTitle')" />
+      </div>
+    </details>
     <div v-if="connected" class="vm-mcp-grant">
       <div class="vm-mcp-head">
         <h4 v-text="i18n('labelMcpGrantTitle')" />
@@ -52,6 +66,7 @@
                 />
               </th>
               <th scope="col" v-text="i18n('labelMcpTabs')" />
+              <th scope="col" v-text="i18n('labelMcpTabId')" />
               <th scope="col" />
             </tr>
           </thead>
@@ -60,17 +75,16 @@
               v-for="tab in visibleTabs"
               :key="tab.tabId"
               :data-granted="tab.granted ? 1 : 0"
-              @click="toggle(tab.tabId, !tab.granted)"
             >
               <td>
                 <input
                   type="checkbox"
                   :checked="tab.granted"
-                  @click.stop
                   @change="toggle(tab.tabId, $event.target.checked)"
                 />
               </td>
               <td class="ellipsis" :title="tab.url" v-text="tab.title || tab.url" />
+              <td v-text="tab.tabId" />
               <td>
                 <span
                   v-if="tab.capturing"
@@ -88,18 +102,31 @@
 </template>
 
 <script setup>
-import { computed, onActivated, nextTick, reactive, ref, watch } from 'vue';
+import { computed, onActivated, onDeactivated, nextTick, reactive, ref, watch } from 'vue';
 import { i18n } from '@/common';
 import { VM_HOME } from '@/common/consts';
 import handlers from '@/common/handlers';
 import { sendCmdDirectly } from '@/common/messaging';
+import { kMcpHideTabTitle, kMcpTabUrl } from '@/common/options-defaults';
 import Icon from '@/common/ui/icon';
+import SettingCheck from '@/common/ui/setting-check';
+import { hookSettingsForUI } from '@/common/ui/util';
 
 const GUIDE_URL = VM_HOME + 'guide/ai-agent-access/';
+const items = {
+  [kMcpTabUrl]: {
+    hidden: [i18n('labelMcpTabUrlHidden')],
+    path: [i18n('labelMcpTabUrlPath'), 'https://example.com/path'],
+    query: [i18n('labelMcpTabUrlQuery'), 'https://example.com/path?query'],
+    full: [i18n('labelMcpTabUrlFull'), 'https://example.com/path?query#fragment'],
+  },
+};
 const $el = ref();
 const state = reactive({
   status: 'idle', pending: null, port: null, stalled: false, retryAt: null,
 });
+const settings = reactive({});
+let revokers;
 const now = ref(Date.now());
 /** Shows that an attempt happened, as it fails instantly on localhost */
 let hideUntil = 0;
@@ -164,6 +191,7 @@ async function toggleAll(granted) {
 }
 
 onActivated(async () => {
+  revokers = hookSettingsForUI(items, settings, watch);
   // Status first: the tab list is only fetched while connected
   await refresh();
   await refreshTabs();
@@ -173,6 +201,7 @@ onActivated(async () => {
     $el.value?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 });
+onDeactivated(() => revokers.forEach(r => r()));
 </script>
 
 <style>
@@ -189,6 +218,28 @@ onActivated(async () => {
   }
   &[data-status=closed] {
     background: #f002;
+  }
+}
+.vm-mcp-privacy {
+  & > summary {
+    cursor: pointer;
+  }
+  & > div {
+    align-items: flex-start;
+    margin: .5em 0 0 1em;
+  }
+  & [role=radiogroup] {
+    margin-bottom: .5em;
+    & > label {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-left: 1em;
+    }
+    & code {
+      margin-left: .5em;
+      color: var(--fill-8);
+    }
   }
 }
 .vm-mcp h4 {
@@ -267,8 +318,7 @@ onActivated(async () => {
   }
 
   /* 1% = shrink to content, so the name column takes the rest */
-  & th:first-child,
-  & th:last-child {
+  & th:not(:nth-child(2)) {
     width: 1%;
   }
 
@@ -278,7 +328,6 @@ onActivated(async () => {
   }
 
   & tbody tr {
-    cursor: pointer;
     color: var(--fill-9);
 
     & > td {

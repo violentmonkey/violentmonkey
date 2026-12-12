@@ -691,6 +691,9 @@ labelMcpGrantTitle:
 labelMcpGuide:
   description: Link text pointing to the MCP setup guide.
   message: Learn how to connect an AI agent
+labelMcpHideTabTitle:
+  description: Checkbox in the MCP section in settings.
+  message: Hide tab titles from the agent
 labelMcpNoRequests:
   description: Shown when no MCP server is connected and no request is pending.
   message: No pending requests.
@@ -704,9 +707,40 @@ labelMcpPending:
   message: >-
     An MCP server on port $1 wants to read and edit your scripts. Only approve
     if you started it.
+labelMcpPrivacy:
+  description: Title of a collapsible group of options in the MCP section in settings.
+  message: Privacy options
+labelMcpTabId:
+  description: >-
+    Column header of the tab ID in the MCP tab list. The user tells this number
+    to the AI agent to point at a tab.
+  message: ID
 labelMcpTabs:
   description: Column header of the tab title in the MCP tab list.
   message: Tabs
+labelMcpTabUrl:
+  description: >-
+    Label of radio buttons in the MCP section in settings. Values: hidden, path
+    only, without fragment, full.
+  message: 'Tab URLs sent to the agent:'
+labelMcpTabUrlFull:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example
+    URL is shown after it.
+  message: full
+labelMcpTabUrlHidden:
+  description: Name of an option for tab URLs sent to an AI agent.
+  message: hidden
+labelMcpTabUrlPath:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example
+    URL is shown after it.
+  message: path only
+labelMcpTabUrlQuery:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example
+    URL is shown after it.
+  message: without fragment (recommended)
 labelMcpUnreachable:
   description: >-
     Shown when Violentmonkey stopped retrying to reach the MCP server. $1 is the

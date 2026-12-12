@@ -127,7 +127,8 @@ textarea:not([rows="1"]):not(.h100) {
   .tab-settings[data-show-advanced=true] {
     columns: 2;
     column-gap: calc(2 * $tabPadX);
-    details {
+    details,
+    > section {
       break-inside: avoid;
     }
   }

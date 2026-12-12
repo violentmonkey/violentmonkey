@@ -8,6 +8,8 @@ export const kFindUrls = 'findUrls';
 export const kGmCookieHttpOnly = 'gmCookieHttpOnly';
 export const kGmDownloadViaApi = 'gmDownloadViaApi';
 export const kKillTrailingSpaceOnSave = 'killTrailingSpaceOnSave';
+export const kMcpHideTabTitle = 'mcpHideTabTitle';
+export const kMcpTabUrl = 'mcpTabUrl';
 export const kPageMenuCommands = 'pageMenuCommands';
 export const kPopupWidth = 'popupWidth';
 export const kShowTrailingSpace = 'showTrailingSpace';
@@ -47,6 +49,10 @@ export default {
   [kUpdateEnabledScriptsOnly]: true,
   [kGmCookieHttpOnly]: false,
   [kGmDownloadViaApi]: false,
+  [kMcpHideTabTitle]: false,
+  /** @type {'hidden' | 'path' | 'query' | 'full'} the last part to keep;
+   * no fragment by default as it may contain a secret e.g. on E2EE sites */
+  [kMcpTabUrl]: 'query',
   [kPageMenuCommands]: false,
   /** @deprecated Kept for backward compatibility; will be removed in the future. */
   autoUpdate: 1,

@@ -1,7 +1,8 @@
 import { CloseCode, ErrorCode, createClient, ToolCallError } from '@violentmonkey/mcp-client';
 import browser from '@/common/browser';
-import { i18n, keepAlive } from '@/common';
+import { i18n, keepAlive, tryUrl } from '@/common';
 import { VM_HOME } from '@/common/consts';
+import { kMcpHideTabTitle, kMcpTabUrl } from '@/common/options-defaults';
 import { getScriptRunAt } from '@/common/script';
 import {
   getScriptById, getScripts, parseScript, removeScripts, updateScriptInfo,
@@ -17,10 +18,11 @@ import {
   addLogs, clear as clearObserved, dropTab, getLogs, getScripts as getTabScripts,
   isCapturing, reserveLoad, setActive,
 } from './mcp-observe';
+import { getOption } from './options';
 import { aliveScripts, getDefaultCustom, parseMeta, removedScripts } from './script';
 import storage, { S_CODE } from './storage';
 import { getTabUrl, injectableRe, tabsOnRemoved } from './tabs';
-import { testScriptDetailed } from './tester';
+import { testScript, testScriptDetailed } from './tester';
 
 /** Base of the connect URL: the server may print `/mcp_connect/` or the legacy `.html` */
 export const MCP_CONNECT_URL = VM_HOME + 'mcp_connect';
@@ -227,8 +229,27 @@ function toSummary({ props, meta, config }) {
     namespace: meta.namespace || undefined,
     version: meta.version || undefined,
     enabled: !!config.enabled,
-    matches: meta.match || [],
+    matches: [], // required by MCP servers before 0.4.0
   };
+}
+
+/** The user's privacy settings for tabs, to be applied to every URL and title sent to agents */
+function redactUrl(url) {
+  const mode = getOption(kMcpTabUrl);
+  if (mode === 'full') return { url };
+  if (mode === 'hidden') return { url: '', urlRedacted: 'hidden' };
+  return { url: url.replace(mode === 'query' ? /#.*/s : /[?#].*/s, ''), urlRedacted: 'trimmed' };
+}
+
+function redactTitle(title) {
+  return getOption(kMcpHideTabTitle) ? { title: '', titleHidden: true } : { title };
+}
+
+/** @returns {string} normalized like the URL of a tab */
+function parseUrl(url) {
+  const res = tryUrl(url);
+  if (!res) throw new ToolCallError(ErrorCode.InvalidParams, `Invalid URL: ${url}`);
+  return res.href;
 }
 
 function registerTools(c) {
@@ -266,6 +287,11 @@ function registerTools(c) {
       .filter(s => !q || (s.custom.name || s.meta.name || '').toLocaleLowerCase().includes(q))
       .map(toSummary),
     };
+  });
+
+  c.handle('scripts_for_url', ({ url }) => {
+    url = parseUrl(url);
+    return { scripts: getScripts().filter(s => testScript(url, s)).map(toSummary) };
   });
 
   c.handle('scripts_get', async ({ id }) => {
@@ -313,7 +339,7 @@ function registerTools(c) {
     const tabs = [];
     for (const tabId of listGrants()) {
       const tab = await getTab(tabId);
-      if (tab) tabs.push({ tabId, url: getTabUrl(tab), title: tab.title || '' });
+      if (tab) tabs.push({ tabId, ...redactUrl(getTabUrl(tab)), ...redactTitle(tab.title || '') });
       else revokeTab(tabId); // the tab is gone, the grant died with it
     }
     return { tabs };
@@ -322,7 +348,7 @@ function registerTools(c) {
   c.handle('tab_scripts', async ({ tabId }) => {
     const tab = await getGrantedTab(tabId);
     const { loadId, url, scripts } = getTabScripts(tabId);
-    return { url: url || getTabUrl(tab), loadId, scripts: scripts.map(toTabScript) };
+    return { ...redactUrl(url || getTabUrl(tab)), loadId, scripts: scripts.map(toTabScript) };
   });
 
   c.handle('tab_reload', async ({ tabId }) => {
@@ -330,7 +356,7 @@ function registerTools(c) {
     // Reserve the id of the document this reload will create, before it exists
     const loadId = reserveLoad(tabId);
     await browser.tabs.reload(tabId);
-    return { tabId, url: getTabUrl(tab), loadId };
+    return { tabId, ...redactUrl(getTabUrl(tab)), loadId };
   });
 
   c.handle('script_logs', ({ tabId, ...opts }) => {
@@ -339,11 +365,7 @@ function registerTools(c) {
   });
 
   c.handle('scripts_test_match', ({ code, url }) => {
-    try {
-      new URL(url);
-    } catch {
-      throw new ToolCallError(ErrorCode.InvalidParams, `Invalid URL: ${url}`);
-    }
+    parseUrl(url);
     const meta = parseMeta(code);
     if (!meta) {
       throw new ToolCallError(ErrorCode.InvalidParams,
