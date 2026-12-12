@@ -1,6 +1,5 @@
 import { debounce, keepAlive, noop } from '@/common';
-import browser from '@/common/browser';
-import { kMainFrame, TIMEOUT_HOUR } from '@/common/consts';
+import { TIMEOUT_HOUR } from '@/common/consts';
 import {
   SYNC_MERGE,
   SYNC_PULL,
@@ -10,15 +9,14 @@ import {
 import { forEachEntry, normalizeKeys, objectSet } from '@/common/object';
 import { getScriptData, parseScriptData, serializeScriptData } from './script-format';
 import { getItemFilename, getURI } from './remote-name';
+import { openAuthPage, openAuthPageMV3 } from './sync-auth';
 import { getOption, setOption } from '../utils';
 import broadcast from '../utils/broadcast';
 import { sortScripts, updateScriptInfo } from '../utils/db';
-import { DNR_ID_IDENTITY, updateSessionRules } from '../utils/dnr';
 import { getNameURI, parseMeta } from '../utils/script';
 import { script as pluginScript } from '../plugin';
 import { parseXml } from '@usync/xml-parser';
 import sessionData from '../utils/session-data';
-import { tabOpen } from '../utils/tabs';
 import {
   events,
   getSyncState,
@@ -201,119 +199,6 @@ events.on('change', (state) => {
   onStateChange();
 });
 
-// --- openAuthPage (Promise-based with timeout) ---
-
-let unregister;
-let authResolve = null;
-let authTimer = null;
-
-export function openAuthPage(url, redirectUri) {
-  unregister?.();
-  let resolvePromise;
-  const promise = new Promise((resolve) => {
-    resolvePromise = resolve;
-  });
-  authResolve = resolvePromise;
-  authTimer = setTimeout(() => {
-    authResolve = null;
-    resolvePromise(null);
-  }, 300_000);
-  tabOpen({ url }).then((tab) => {
-    const tabId = tab?.id;
-    const handler = (info) => {
-      if (tabId != null) browser.tabs.remove(tabId);
-      setTimeout(unregister, 0);
-      if (authResolve) {
-        clearTimeout(authTimer);
-        authResolve(info.url);
-        authResolve = null;
-      }
-      return { cancel: true };
-    };
-    unregister = () => {
-      browser.webRequest.onBeforeRequest.removeListener(handler);
-    };
-    redirectUri = redirectUri.replace(/:\d+/, '');
-    browser.webRequest.onBeforeRequest.addListener(
-      handler,
-      {
-        urls: [`${redirectUri}*`],
-        types: [kMainFrame, 'xmlhttprequest'],
-      },
-      ['blocking'],
-    );
-  });
-  return promise;
-}
-
-export async function openAuthPageMV3(url, redirectUri) {
-  try {
-    await updateSessionRules(
-      DNR_ID_IDENTITY,
-      {
-        urlFilter: '|' + redirectUri,
-        resourceTypes: ['main_frame', 'xmlhttprequest'],
-      },
-      {
-        type: 'redirect',
-        redirect: {
-          transform: {
-            host: chrome.identity.getRedirectURL().split('/')[2],
-            port: '',
-            scheme: 'https',
-          },
-        },
-      },
-    );
-    return await chrome.identity.launchWebAuthFlow({ interactive: true, url });
-  } catch (err) {
-    if (!isAuthWindowUnavailable(err)) throw err;
-  } finally {
-    await updateSessionRules([DNR_ID_IDENTITY]);
-  }
-  // Edge for Android exposes chrome.identity but can't open its auth window:
-  // https://github.com/microsoft/MicrosoftEdge-Extensions/issues/364
-  return openAuthTabMV3(url, redirectUri);
-}
-
-const isAuthWindowUnavailable = (err) =>
-  /couldn't create a browser window|not implemented/i.test(err?.message);
-
-/**
- * Fallback for openAuthPageMV3: shows the auth page in a regular tab and captures
- * the redirect with non-blocking webRequest events, since MV3 can't block them.
- * @return {Promise<string | null>} redirect URL, or null if the tab was closed or timed out
- */
-export async function openAuthTabMV3(url, redirectUri) {
-  const { promise, resolve } = Promise.withResolvers();
-  const { id: tabId } = await chrome.tabs.create({ url: 'about:blank' });
-  const filter = { urls: ['<all_urls>'], tabId, types: [kMainFrame] };
-  const onRequest = (info) => info.url.startsWith(redirectUri) && resolve(info.url);
-  const onRedirect = (info) => info.redirectUrl.startsWith(redirectUri) && resolve(info.redirectUrl);
-  const onRemoved = (id) => id === tabId && resolve(null);
-  const timer = setTimeout(resolve, 300_000, null);
-  try {
-    // Keep the auth code from reaching anything listening at the redirect URI, e.g. a loopback port
-    await updateSessionRules(
-      DNR_ID_IDENTITY,
-      { urlFilter: '|' + redirectUri, resourceTypes: [kMainFrame], tabIds: [tabId] },
-      { type: 'block' },
-    );
-    chrome.webRequest.onBeforeRequest.addListener(onRequest, filter);
-    chrome.webRequest.onBeforeRedirect.addListener(onRedirect, filter);
-    chrome.tabs.onRemoved.addListener(onRemoved);
-    await chrome.tabs.update(tabId, { url });
-    return await keepAlive(promise);
-  } finally {
-    clearTimeout(timer);
-    chrome.webRequest.onBeforeRequest.removeListener(onRequest);
-    chrome.webRequest.onBeforeRedirect.removeListener(onRedirect);
-    chrome.tabs.onRemoved.removeListener(onRemoved);
-    await updateSessionRules([DNR_ID_IDENTITY]);
-    chrome.tabs.remove(tabId).catch(noop);
-  }
-}
-
 // --- createSyncService factory ---
 
 export function createSyncService({
@@ -428,7 +313,7 @@ export function createSyncService({
       const url = await authorizer.buildAuthUrl();
       const redirectUrl = await (__.MV3 ? openAuthPageMV3 : openAuthPage)(
         url,
-        providerConfig.redirect_uri,
+        providerConfig.redirect_uri.replace(/:\d+/, ''),
       );
       if (!redirectUrl) throw new Error('Authorization timed out');
       await authorizer.finishAuth(new URL(redirectUrl));
