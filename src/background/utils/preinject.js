@@ -5,7 +5,7 @@ import { sendTabCmd } from '@/common/messaging';
 import { deepCopy } from '@/common/object';
 import { getScriptsByURL } from './db';
 import { setBadge } from './icon';
-import { addOwnCommands, addPublicCommands, inIncognitoContext } from './init';
+import { addOwnCommands, addPublicCommands } from './init';
 import { clearNotifications } from './notifications';
 import { addMenuConfig, setMenus } from './page-menu-commands';
 import { popupTabs } from './popup-tracker';
@@ -58,7 +58,8 @@ addPublicCommands({
       delete skippedTabs[tabId]; // deleting the phantom as we're in a new page
       if (__.MV3) flushSession(SKIP_SCRIPTS, skippedTabs);
     }
-    const area = (isTop ? AREA_TOP : 0) + (incognito ? AREA_INCOGNITO : 0); // bit mask
+    const area = (isTop ? AREA_TOP : 0) +
+      (!__.MV3 && /* separate incognito bg */ incognito ? AREA_INCOGNITO : 0);
     const bagKey = area === AREA_TOP ? url : area + url;
     const bagP = cache.get(bagKey) || prepare(bagKey, url, area, true);
     const bag = bagP[INJECT] ? bagP : await bagP[PROMISE];
@@ -180,7 +181,7 @@ onStorageChanged((keys, data) => {
 export async function reloadAndSkipScripts(tab) {
   if (!tab) tab = await getActiveTab();
   const tabId = tab.id;
-  const incognito = __.MV3 ? inIncognitoContext : IS_FIREFOX && tab.incognito;
+  const incognito = __.MV3 ? 0 /* separate incognito bg */ : IS_FIREFOX && tab.incognito;
   const bag = cache.get(getKey(tab.url, AREA_TOP + (incognito && AREA_INCOGNITO)));
   const reg = (__.MV3 ? chrome.userScripts : contentScriptsAPI) && bag && unregisterScript(bag);
   skippedTabs[tabId] = 1;

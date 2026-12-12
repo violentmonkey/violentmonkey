@@ -10,7 +10,6 @@ import { sendTabCmd } from '@/common/messaging';
 import { forEachEntry, objectSet } from '@/common/object';
 import { kGmDownloadViaApi, kPageMenuCommands } from '@/common/options-defaults';
 import { revokeBlobRules } from './dnr';
-import { inIncognitoContext } from './init';
 import { markFailed } from './mcp-observe';
 import { clearNotifications } from './notifications';
 import { getOption, hookOptionsInit } from './options';
@@ -88,9 +87,9 @@ const resolveDataCodeStr = `(${(global, key, data) => {
  *  | browser.webRequest._OnSendHeadersDetails
  *  | browser.webRequest._OnHeadersReceivedDetails } info */
 export const getArea = info =>
-  AREA_TOP * (!info.frameId || info.frameType === 'outermost_frame') +
+  (!info.frameId || info.frameType === 'outermost_frame' ? AREA_TOP : 0) +
   // TODO: implement support for incognito tabs in MV2 Chromium
-  AREA_INCOGNITO * (__.MV3 ? inIncognitoContext : IS_FIREFOX && info.incognito || 0);
+  (__.MV3 ? 0 /* separate incognito bg */ : IS_FIREFOX && info.incognito ? AREA_INCOGNITO : 0);
 export const getKey = (url, area) => area === AREA_TOP ? url : area + url;
 
 const OPT_HANDLERS = {
