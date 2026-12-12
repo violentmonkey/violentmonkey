@@ -43,7 +43,7 @@ export default function initCache({
     },
     /**
      * @param {string} key
-     * @param {any} def
+     * @param {any} [def]
      * @param {boolean} [shouldHit]
      * @return {*}
      */
@@ -74,7 +74,7 @@ export default function initCache({
     },
     /**
      * @param {string} key
-     * @param {any} def
+     * @param {any} [def]
      * @return {*}
      */
     pop(key, def) {

@@ -377,7 +377,7 @@ async function save() {
     codeDirty.value = canSave.value = frozenNote.value = false;
     newScript.$cache = scr.$cache; // retains kStorageSize, the rest will be updated in initScript later
     onScript(newScript);
-    if (newId && !id) history.replaceState(null, scriptName.value, `${ROUTE_SCRIPTS}/${newId}`);
+    if (newId && !id) history.replaceState(null, scriptName.value, `#${TAB_SCRIPTS}/${newId}`);
     fatal.value = null;
   } catch (err) {
     fatal.value = err.message.split('\n');

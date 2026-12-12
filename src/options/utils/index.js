@@ -9,7 +9,6 @@ export const filtersShowAllSites = ref();
 /**
  * @typedef {} VMOptionsStore
  * @prop {?Promise | false} [batch]
- * @prop {?number} [busyId]
  * @prop {{}} [cache]
  * @prop {boolean} [downloads]
  * @prop {boolean} [incognito] - whether incognito is allowed
@@ -17,6 +16,7 @@ export const filtersShowAllSites = ref();
  * @prop {boolean} [needRefresh] - whether removed scripts need to be filtered from `store.scripts`
  * @prop {boolean | 'all'} [loaded]
  * @prop {number} [now]
+ * @prop {{}} [numbers]
  * @prop {UIScript[]} scripts
  * @prop {UIScript[]} removedScripts
  * @prop {{}[]} [sync]

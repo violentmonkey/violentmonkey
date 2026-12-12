@@ -1,8 +1,10 @@
 import { i18n } from '@/common';
 import browser from '@/common/browser';
+import { pgPopup } from '@/common/consts';
 import handlers from '@/common/handlers';
 import { loadCommandIcon, loadScriptIcon } from '@/common/load-script-icon';
 import { sendCmdDirectly } from '@/common/messaging';
+import { bgData } from '@/common/options';
 import { getScriptName } from '@/common/script';
 import { render } from '@/common/ui';
 import '@/common/ui/style';
@@ -60,7 +62,7 @@ async function setPopup(data, { [kFrameId]: frameId, url }) {
     const { grantless } = data;
     /** @type {UIScriptPopup[]} */
     const metas = data[SCRIPTS]?.filter(({ props: { id } }) => ids.includes(id))
-      || Object.assign(data, await sendCmdDirectly('GetData', { ids, sizes: true }))[SCRIPTS];
+      || Object.assign(data, await sendCmdDirectly('GetData', { ids }))[SCRIPTS];
     metas.forEach((script, iMeta) => {
       const { id } = script.props;
       const state = idMap[id];
@@ -136,7 +138,7 @@ async function initialize() {
   idMapMain = {};
   idMapFrames = {};
   Object.assign(store, emptyStore());
-  let [cached, data, [failure, reason, reason2]] = BGDATA.popup
+  let [cached, data, [failure, reason, reason2]] = bgData[pgPopup]
     || await sendCmdDirectly('InitPopup');
   if (!reason) {
     failure = '';

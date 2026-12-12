@@ -486,7 +486,7 @@ async function installScript(evt, parsedMeta) {
         + (infoVal.ff >= 68 ? ' ' + i18n('installOptionTrackTooltip') : '');
       trackLocalFile();
     } else if (btnId === '+edit') {
-      location.href = extensionOptionsPage + ROUTE_SCRIPTS + '/' + lastScriptId;
+      location.href = `${extensionOptionsPage}#${TAB_SCRIPTS}/${lastScriptId}`;
     } else if (btnId === '+close') {
       closeTab();
     }

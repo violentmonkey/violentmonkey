@@ -1,4 +1,5 @@
 import { i18n, initHooks } from '.';
+import { BGDATA } from './consts';
 import handlers from './handlers';
 import { sendCmdDirectly } from './messaging';
 import { deepEqual, forEachEntry, objectGet, objectSet } from './object';
@@ -7,23 +8,26 @@ import defaults from './options-defaults';
 let options = {};
 /** @type {{[key]: string]: Set<function>}} */
 let onReady = { __proto__: null };
+export const bgData = __.MV3 && global[BGDATA] || {};
 const get = key => options[key] ?? objectGet(options, key) ?? objectGet(defaults, key);
 const { hook, fire } = initHooks();
 const ready = (async () => {
   if (__.TEST) return;
-  let res, ver, vBG;
+  let res, ver, bgVer;
   if (__.MV3 && (
-    res = BGDATA.opts
+    res = bgData.cfg
   )) {
     await 0; // let the app attach its hooks
   } else {
     res = await sendCmdDirectly('GetAllOptions', null, { retry: true });
   }
   if (res) {
-    [vBG, options] = !__.MV3 || Array.isArray(res) ? res : ['*', res];
+    [options, res, bgVer] = !__.MV3 || Array.isArray(res) ? res : [res, '*'];
+    options = { ...defaults, ...options }; // bg options omits default values
+    IS_FIREFOX_MV2 = res || NaN; // eslint-disable-line no-global-assign
     if (__.MV3
-    && vBG !== (ver = __.VM_VER + __.VM_VER_COMMIT)
-    && confirm(i18n('msgRestartToUpdate', [vBG, ver]))) {
+    && bgVer !== (ver = __.VM_VER + __.VM_VER_COMMIT)
+    && confirm(i18n('msgRestartToUpdate', [bgVer, ver]))) {
       chrome.runtime.reload();
       close();
     }

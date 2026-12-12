@@ -9,7 +9,7 @@ import {
   getScriptUpdateUrl, isGmStorageGranted,
 } from '@/common/script';
 import { trueJoin } from '@/common/string';
-import { dataUri2text } from '@/common/util';
+import { dataUri2text, makeOptionsTabNumbers } from '@/common/util';
 import pluginEvents from '../plugin/events';
 import broadcast from './broadcast';
 import {
@@ -482,18 +482,20 @@ export function notifyToOpenScripts(title, text, ids) {
 /**
  * @desc Get data for dashboard.
  */
-export async function getData({ id, ids, sizes, sync }) {
-  if (id) ids = [id];
+export async function getData({ id, ids, num, sync }) {
   const res = {};
-  const scripts = getScriptsByIdsOrAll(ids);
-  scripts.forEach(inferScriptProps);
+  if (num) {
+    res.numbers = makeOptionsTabNumbers(aliveScripts, removedScripts);
+  } else {
+    const scripts = res[SCRIPTS] = getScriptsByIdsOrAll(ids || +id && [+id]);
+    scripts.forEach(inferScriptProps);
+    // Sizes are matched to scripts by index, so they have to come from the same list
+    res.sizes = scripts.map(getScriptSize);
+    res.cache = scripts.length && await getIconCache(scripts);
+  }
   res[kDownloads] = permissionDownloads;
   res[INCOGNITO] = incognitoAllowed;
-  res[SCRIPTS] = scripts;
-  // Sizes are matched to scripts by index, so they have to come from the same list
-  if (sizes) res.sizes = scripts.map(getScriptSize);
-  if (!id) res.cache = await getIconCache(scripts);
-  if (sync) res.sync = commands.SyncGetStates();
+  res.sync = sync && commands.SyncGetStates();
   return res;
 }
 

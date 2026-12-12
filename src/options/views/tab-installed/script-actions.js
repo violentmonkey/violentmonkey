@@ -70,7 +70,7 @@ export const SCRIPT_EVENTS = {
   [SCROLL_DELTA]: handleSmoothScroll,
   [CLICK_TAG]: handleClickTag,
 };
-export const handleNewScript = () => handleEditScript('_new');
+export const handleNewScript = () => handleEditScript(ROUTE_NEW_SCRIPT);
 
 export function handleNewScriptFromFile() {
   /** @type {HTMLInputElement} */
@@ -134,7 +134,7 @@ export function handleOrderChange(e) {
   options.set('filters.sort', e.target.value);
 }
 export function handleEditScript(id) {
-  const pathname = [showRecycle.value ? TAB_RECYCLE : id && SCRIPTS, id]::trueJoin('/');
+  const pathname = [showRecycle.value ? TAB_RECYCLE : id && TAB_SCRIPTS, id]::trueJoin('/');
   if (!id && pathname === lastRoute().pathname) {
     window.history.back();
   } else {

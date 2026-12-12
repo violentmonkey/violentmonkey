@@ -11,7 +11,7 @@ import { vetUrl } from './url';
 
 const openerTabIdSupported = !IS_FIREFOX // supported in Chrome
   || !!(global.AbortSignal && browserWindows); // and FF57+ except mobile
-const EDITOR_ROUTE = extensionOptionsPage + ROUTE_SCRIPTS + '/'; // followed by id
+const EDITOR_ROUTE = `${extensionOptionsPage}#${ROUTE_SCRIPTS}/`; // followed by id
 export const NEWTAB_URL_RE = regex`
 ^(
   about:(home|newtab) # Firefox
@@ -73,8 +73,8 @@ addOwnCommands({
    * @param {VMMessageSender} [src]
    */
   async OpenEditor(pathId, src) {
-    return openDashboard(`${SCRIPTS}/${
-      pathId || `_new/${src?.tab?.id || (await getActiveTab()).id}`
+    return openDashboard(`${TAB_SCRIPTS}/${
+      pathId || `${ROUTE_NEW_SCRIPT}/${src?.tab?.id || (await getActiveTab()).id}`
     }`, src);
   },
   OpenDashboard: openDashboard,
@@ -139,7 +139,7 @@ export async function openDashboard(route, src) {
   for (const tab of await browser.tabs.query({ url: extensionOptionsPage })) {
     const tabUrl = tab.url;
     // query() can't handle #hash so it returns tabs both with #hash and without it
-    if (tabUrl === url || !route && tabUrl === url + ROUTE_SCRIPTS) {
+    if (tabUrl === url || !route && tabUrl === `${url}#${TAB_SCRIPTS}`) {
       browserWindows?.update(tab[kWindowId], { focused: true });
       return browser.tabs.update(tab.id, { active: true });
     }

@@ -11,8 +11,9 @@ import storage from './storage';
 let changes;
 
 export const getAllOptions = () => [
+  options,
+  IS_FIREFOX_MV2,
   __.MV3 && (__.VM_VER + __.VM_VER_COMMIT),
-  { ...defaults, ...options },
 ];
 const options = {};
 export const kOptions = 'options';

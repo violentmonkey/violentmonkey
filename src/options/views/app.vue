@@ -37,6 +37,7 @@ import { i18n } from '@/common';
 import { keyboardService, handleTabNavigation, isMacintosh } from '@/common/keyboard';
 import { sendCmdDirectly } from '@/common/messaging';
 import { route } from '@/common/router';
+import { makeOptionsTabNumbers } from '@/common/util';
 import { setLocationHash, store } from '../utils';
 import Installed from './tab-installed';
 import Settings from './tab-settings';
@@ -46,7 +47,7 @@ const kTabRecycle = TAB_RECYCLE; // exposing an implicit global for template
 const i18nSettings = i18n('sideMenuSettings');
 const tabs = [
   {
-    name: SCRIPTS, comp: Installed,
+    name: TAB_SCRIPTS, comp: Installed,
     label: [
       i18n('sideMenuInstalled'),
       i18n('sideMenuScripts'),
@@ -74,14 +75,13 @@ const $banner = __.MV3 && ref();
 const bannerClosed = __.MV3 && ref();
 // Hidden in the editor, which fills the whole page
 const showBanner = __.MV3 && computed(() => store.error && !store.title && !bannerClosed.value);
-
-const numbers = computed(() => ({
-  [SCRIPTS]: store.scripts.length,
-  [TAB_RECYCLE]: store.removedScripts.length,
-}));
+const numbers = computed(() =>
+  store.numbers ||
+  makeOptionsTabNumbers(store.scripts, store.removedScripts)
+);
 
 function updateContext() {
-  const isScriptsTab = current.value.name === SCRIPTS;
+  const isScriptsTab = current.value.name === TAB_SCRIPTS;
   const { paths } = route;
   keyboardService.setContext('editScript', isScriptsTab && paths[1]);
   keyboardService.setContext('showRecycle', current.value.name === TAB_RECYCLE);
@@ -128,7 +128,7 @@ addEventListener('dragover', evt => {
 // Speedup and deflicker for initial page load:
 // skip rendering the aside when starting in the editor for a new script.
 const [name, tabFunc] = route.paths;
-const canRenderAside = ref(name !== SCRIPTS || (tabFunc !== '_new' && !Number(tabFunc)));
+const canRenderAside = ref(name !== TAB_SCRIPTS || tabFunc !== ROUTE_NEW_SCRIPT && !+tabFunc);
 
 watchEffect(() => {
   const { title } = store;

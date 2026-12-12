@@ -125,3 +125,9 @@ export const kSortUpdate = 'update';
 export const kSortVisit = 'visit';
 
 export const kDiscard = 'discard';
+
+export const pgConfirm = 'confirm';
+export const pgOptions = 'options';
+export const pgPopup = 'popup';
+
+export const BGDATA = 'BGDATA';

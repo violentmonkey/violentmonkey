@@ -37,7 +37,7 @@ export const TOGGLE_OFF = 'toggle-off';
 export const UNDO = 'undo';
 export const UPDATE = 'update';
 /** Speedup and deflicker initial page load by not rendering an invisible script list */
-export const canRenderScripts = ref([SCRIPTS, TAB_RECYCLE, ''].includes(route.hash));
+export const canRenderScripts = ref([TAB_SCRIPTS, TAB_RECYCLE, ''].includes(route.hash));
 export const filteredScripts = ref([]);
 export const showHotkeys = ref();
 export const viewTable = ref();

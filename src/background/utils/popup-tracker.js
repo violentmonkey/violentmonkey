@@ -81,7 +81,7 @@ async function augmentSetPopup(data, src, key) {
   const ids = data[IDS];
   const moreIds = getScriptsByURL(src.url, !!src[kTop] + 2 * inIncognitoContext, null, ids);
   Object.assign(ids, moreIds);
-  Object.assign(data, await getData({ [IDS]: Object.keys(ids), sizes: true }));
+  Object.assign(data, await getData({ ids: Object.keys(ids) }));
   data = [data, src];
   if (!key) return data;
   (cache.get(key) || cache.put(key, {}))[src[kFrameId]] = data;

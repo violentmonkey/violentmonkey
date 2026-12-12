@@ -1,9 +1,12 @@
 import { makePause } from '@/common';
 import { getLocaleString, trueJoin } from '@/common/string';
-import { FMT_SIZE_KB_MB, FMT_SIZE_TIGHT, INFERRED, kOrigTag, kTag } from '@/common/consts';
+import {
+  FMT_SIZE_KB_MB, FMT_SIZE_TIGHT, INFERRED, kOrigTag, kTag, pgOptions,
+} from '@/common/consts';
 import handlers from '@/common/handlers';
 import { loadScriptIcon } from '@/common/load-script-icon';
 import { sendCmdDirectly } from '@/common/messaging';
+import { bgData } from '@/common/options';
 import { route } from '@/common/router';
 import {
   getScriptsTags, getScriptTags, getScriptUpdateUrl, isAllSitesScript,
@@ -11,7 +14,7 @@ import {
 import { render } from '@/common/ui';
 import '@/common/ui/favicon';
 import '@/common/ui/style';
-import { formatByteLength } from '@/common/util';
+import { formatByteLength, makeOptionsDataQuery } from '@/common/util';
 import {
   filtersShowAllSites, formatSizesStr, kComment, kDescription, kName, kStorageSize, SIZE_TITLES,
   store, updateTags,
@@ -20,7 +23,8 @@ import App from './views/app';
 
 const NON_WS_RE = /\S/;
 let updateThrottle;
-let allData = BGDATA.options; // pops from Proxy to free up memory if unused
+let allData = bgData[pgOptions];
+delete bgData[pgOptions];
 
 loadData();
 render(App);
@@ -68,27 +72,27 @@ function initScript(script, sizes, code, showAllSites = filtersShowAllSites.valu
 }
 
 export function loadData(id) {
-  id ??= (!__.MV3 || !store.busyId) && route.paths[1];
-  return id === '_new' ? allData = null : (
-    (id = +id || 0) ||
-    store.loaded !== 'all'
-  ) && requestData(id).catch(id && (() => requestData()));
+  id ||= +route.paths[1];
+  return (id || store.loaded !== 'all')
+    && requestData(id).catch(id && (() => requestData()));
   /* Catching in order to retry without an id if the id is invalid.
    * Errors will be shown in showUnhandledError. */
 }
 
-/** @return {Promise<?VMScript>} */
+/** @return {Promise<VMScript|void>} */
 async function requestData(id) {
   let res;
-  store.busyId = id || 0;
+  const query = makeOptionsDataQuery(route.paths[0], id);
   const data = allData ||
-    await sendCmdDirectly('GetData', { id, sizes: true, sync: true }, { retry: true });
+    await sendCmdDirectly('GetData', query, { retry: true });
   const { [SCRIPTS]: allScripts, sizes, ...auxData } = data;
   const tags = [];
   const scripts = [];
   const removedScripts = [];
   const showAllSites = filtersShowAllSites.value;
   Object.assign(store, auxData); // initScripts needs `cache` in store
+  allData = null;
+  if (!allScripts) return;
   // modifying scripts without triggering reactivity
   for (let i = 0; i < allScripts.length; i++) {
     const script = allScripts[i];
@@ -104,7 +108,7 @@ async function requestData(id) {
   if (store.loaded !== 'all') store.loaded = !!id || 'all';
   store.scripts = scripts;
   store.removedScripts = removedScripts;
-  allData = store.busyId = null;
+  if (!query.num) delete store.numbers;
   return res;
 }
 

@@ -20,7 +20,9 @@ export const CHROME = !IS_FIREFOX ? parseFloat(uaVer) || 1 : undefined;
 /** @type {number|void} DANGER! Until init is done the only sure thing about this value
  * is whether it's truthy, because UA can be overridden by about:config.
  * Using `void` for numeric comparisons like FIREFOX < 100 to be false in Chrome */
-export let FIREFOX = IS_FIREFOX ? parseFloat(uaVer) || 1 : undefined;
+export let FIREFOX = IS_FIREFOX_MV2 = IS_FIREFOX // eslint-disable-line no-global-assign
+  ? parseFloat(uaVer) || 1
+  : undefined;
 
 addOwnCommands({
   UA: () => ua,

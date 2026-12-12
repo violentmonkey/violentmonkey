@@ -72,7 +72,7 @@ const blacklistRe = regex('i')`^https?://(
   ((greas|sleaz)yfork|openuserjs)\.(org|cc)
 )/`;
 export const resolveVirtualUrl = url => (
-  `${extensionOptionsPage}${ROUTE_SCRIPTS}/${+url.split('#')[1]}`
+  `${extensionOptionsPage}#${TAB_SCRIPTS}/${+url.split('#')[1]}`
 );
 // FF can't intercept virtual .user.js URL via webRequest, so we redirect it explicitly
 const virtualUrlRe = IS_FIREFOX && new RegExp((

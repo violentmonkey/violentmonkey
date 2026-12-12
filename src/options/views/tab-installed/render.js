@@ -50,9 +50,8 @@ export function onUpdate(onlyReorder) {
 
 export async function onHashChange(skipRender) {
   const [tab, id, tabId] = route.paths;
-  if (__.MV3 && id) store.busyId = id;
   const newScriptCode = newScriptCodeHolder.pop();
-  const _new = id === '_new' && await sendCmdDirectly('NewScript', {
+  const _new = id === ROUTE_NEW_SCRIPT && await sendCmdDirectly('NewScript', {
     code: newScriptCode,
     .../^\d+$/.test(tabId) && { tabId: +tabId },
   });
@@ -72,7 +71,6 @@ export async function onHashChange(skipRender) {
     if (_new) delete script.code;
     state.script = script;
   }
-  if (__.MV3 && id) store.busyId = 0;
   if (script) return EDIT;
   // Strip the invalid id from the URL so |App| can render the aside,
   // which was hidden to avoid flicker on initial page load directly into the editor.
