@@ -495,7 +495,7 @@ export async function getData({ id, ids, num, sync }) {
   }
   res[kDownloads] = permissionDownloads;
   res[INCOGNITO] = incognitoAllowed;
-  res.sync = sync && commands.SyncGetStates();
+  if (sync) res.sync = commands.SyncGetStates();
   return res;
 }
 

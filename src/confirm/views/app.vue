@@ -229,8 +229,7 @@ onMounted(async () => {
   Object.defineProperty(window, 'fsh', { set: loadNewFileHandle });
   infoVal = info.value = fileHandle
     ? { url: fileHandle._url || DROP_PREFIX + fileHandle.name }
-    : Object.fromEntries(new URLSearchParams(location.hash.slice(1)))
-      || false/* for `info.XXX` in the template */;
+    : Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
   if (!infoVal) {
     closeTab();
     return;

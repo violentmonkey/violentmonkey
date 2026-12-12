@@ -24,7 +24,10 @@ const GET_DATA_URL = extensionRoot + 'get-data.js';
 const makeDataResponse = async (page, { clientId }) => {
   const isOptionsPage = page === pgOptions;
   const route = (isOptionsPage || init) && (/**@type{[WindowClient]}*/
-    await Promise.all([init, isOptionsPage && clients.get(clientId)])
+    await Promise.all([
+      init,
+      isOptionsPage && clients.get(clientId),
+    ])
   )[1]?.url?.split('#')[1]?.split('/', 2) || [];
   const res = {
     cfg: getAllOptions(),
