@@ -1,3 +1,5 @@
+import { DEFAULT_UPDATE_CRON } from '@/common/options-defaults';
+
 const FIELD_RANGES = [
   [0, 59],
   [0, 23],
@@ -6,8 +8,6 @@ const FIELD_RANGES = [
   [0, 7],
 ];
 const SEARCH_DAYS = 366 * 9;
-
-export const DEFAULT_UPDATE_CRON = '0 12 * * *';
 
 export function parseCron(expression) {
   if (typeof expression !== 'string') throw new Error('Invalid cron expression');

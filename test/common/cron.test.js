@@ -1,5 +1,4 @@
 import {
-  DEFAULT_UPDATE_CRON,
   getCronOccurrence,
   getNextCronTime,
   isCronOccurrence,
@@ -7,6 +6,7 @@ import {
   migrateAutoUpdate,
   normalizeUpdateCron,
 } from '@/common/cron';
+import { DEFAULT_UPDATE_CRON } from '@/common/options-defaults';
 
 const localTime = (year, month, day, hour, minute) => new Date(year, month - 1, day, hour, minute).getTime();
 const localTimeWithSeconds = (year, month, day, hour, minute, second) => (

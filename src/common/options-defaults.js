@@ -1,6 +1,6 @@
 import { BLACKLIST, BLACKLIST_NET, FILE_GLOB_ALL, kSortExec } from '@/common/consts';
-import { DEFAULT_UPDATE_CRON } from './cron';
 
+export const DEFAULT_UPDATE_CRON = '0 12 * * *';
 export const kAutocompleteOnTyping = 'autocompleteOnTyping';
 export const kEditAsString = 'editAsString';
 export const kFiltersPopup = 'filtersPopup';

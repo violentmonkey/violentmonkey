@@ -159,7 +159,6 @@ const CAN_FAST_INJECT = __.MV3 || browser.contentScripts;
 
 <script setup>
 import { noop } from '@/common';
-import { DEFAULT_UPDATE_CRON } from '@/common/cron';
 import { onActivated, onDeactivated, reactive, ref, watch } from 'vue';
 import Tooltip from '@/common/ui/tooltip';
 import LocaleGroup from '@/common/ui/locale-group';
@@ -178,6 +177,7 @@ import VmDateInfo from './vm-date-info';
 import { kbdTypable } from '@/common/keyboard';
 import hookSetting from '@/common/hook-setting';
 import { sendCmdDirectly } from '@/common/messaging';
+import { DEFAULT_UPDATE_CRON } from '@/common/options-defaults';
 
 const $el = ref();
 const dlApi = ref();
