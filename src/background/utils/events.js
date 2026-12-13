@@ -34,7 +34,7 @@ chrome.runtime.onConnect.addListener(port => {
   const { name } = port;
   const i = name.indexOf(':');
   const cmd = ~i ? name.slice(0, i) : name;
-  const arg = ~i ? name.slice(i + 1, 0) : '';
+  const arg = ~i ? name.slice(i + 1) : '';
   const fn = onRuntimeConnect[cmd];
   fn?.(arg, port);
 });
