@@ -5,6 +5,7 @@ import { isTouch } from '@/common/ui/util';
 export const emptyStore = () => ({
   /** [top, frames] */
   [SCRIPTS]: [[], []],
+  cache: {},
   domain: '',
   injectionFailure: null,
   injectable: true,

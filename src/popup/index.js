@@ -61,8 +61,12 @@ async function setPopup(data, { [kFrameId]: frameId, url }) {
     const scope = store[SCRIPTS][isTop ? 0 : 1];
     const { grantless } = data;
     /** @type {UIScriptPopup[]} */
-    const metas = data[SCRIPTS]?.filter(({ props: { id } }) => ids.includes(id))
-      || Object.assign(data, await sendCmdDirectly('GetData', { ids }))[SCRIPTS];
+    const dataScripts = data[SCRIPTS];
+    /** @type {UIScriptPopup[]} */
+    const metas = dataScripts
+      ? dataScripts.filter(s => ids.includes(s.props.id))
+      : Object.assign(data, await sendCmdDirectly('GetData', { ids }))[SCRIPTS];
+    if (!dataScripts) Object.assign(store.cache, data.cache);
     metas.forEach((script, iMeta) => {
       const { id } = script.props;
       const state = idMap[id];
