@@ -27,8 +27,9 @@ const makePathTester = items => RegExp(
 const getBaseConfig = (page) => /** @type {import('webpack/types').Configuration} */({
   mode: isProd ? 'production' : 'development',
   target: 'browserslist:' + getBrowserTargets(),
-  devtool: (!isProd || +process.env.DEBUG)
-    && `${page.startsWith('injected') ? 'inline-' : ''}source-map`,
+  devtool: isProd && !+process.env.DEBUG
+    ? false
+    : `${page.startsWith('injected') ? 'inline-' : ''}source-map`,
   experiments: { css: !page, html: !page },
   infrastructureLogging: {
     progress: 'auto',
