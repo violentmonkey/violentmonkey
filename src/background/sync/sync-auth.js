@@ -7,6 +7,9 @@ import { tabOpen, tabsOnRemoved } from '../utils/tabs';
 const TIMEOUT = 5 * 60e3;
 const RESOURCE_TYPES = [kMainFrame, 'xmlhttprequest'];
 
+// Don't log the redirect URLs as they contain the auth code
+const log = (...args) => console.info('[sync] auth:', ...args);
+
 /** @return {chrome.webRequest.RequestFilter} */
 const getWRFilter = (redirectUri, tabId) => ({
   urls: [`${redirectUri}*`],
@@ -22,14 +25,21 @@ const getDNRFilter = (redirectUri, tabId) => ({
 
 /** Promise-based with timeout */
 export async function openAuthPage(url, redirectUri) {
+  log('opening a tab');
   const { promise, resolve } = promiseResolvers();
   // Not activating the tab at first because the server may redirect instantly without prompts
   const { id: tabId } = await tabOpen({ url: 'about:blank', active: false });
   const filter = getWRFilter(redirectUri, tabId);
   /** @param {chrome.webRequest.OnBeforeRequestDetails} info */
-  const onRequest = (info) => resolve(info.url);
+  const onRequest = (info) => {
+    log('onBeforeRequest');
+    resolve(info.url);
+  };
   /** @param {chrome.webRequest.OnBeforeRedirectDetails} info */
-  const onRedirect = (info) => resolve(info.redirectUrl);
+  const onRedirect = (info) => {
+    log('onBeforeRedirect');
+    resolve(info.redirectUrl);
+  };
   const onRemoved = (id) => id === tabId && resolve();
   const activate = () => browser.tabs.update(tabId, { active: true }).catch(noop);
   const timerActivate = setTimeout(activate, 1000);
@@ -58,6 +68,7 @@ export async function openAuthPage(url, redirectUri) {
 }
 
 export async function openAuthPageMV3(url, redirectUri) {
+  log('launchWebAuthFlow');
   try {
     await updateSessionRules(
       DNR_ID_IDENTITY,
@@ -75,6 +86,7 @@ export async function openAuthPageMV3(url, redirectUri) {
     );
     return await browser.identity.launchWebAuthFlow({ interactive: true, url });
   } catch (err) {
+    log('launchWebAuthFlow failed:', err?.message);
     // Retrying in a tab if the built-in API failed e.g. mobile Edge.
     if (!/couldn't create a browser window|not implemented/i.test(err?.message)) throw err;
     // WARNING! Awaiting to clean up the inner modification of DNR rule without racing it.
