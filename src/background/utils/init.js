@@ -1,6 +1,8 @@
 import sessionData from './session-data';
 import browser from '@/common/browser';
 
+/** Promisified explicitly on demand because it returns an id in Firefox and not a Promise */
+export const contextMenus = chrome.contextMenus;
 /** @type {Commands} */
 export const commands = {__proto__: null};
 export const addPublicCommands = obj => Object.assign(commands, obj);

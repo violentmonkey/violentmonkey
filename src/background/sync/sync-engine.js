@@ -1,6 +1,5 @@
 import { debounce, keepAlive, noop } from '@/common';
-import browser from '@/common/browser';
-import { kMainFrame, TIMEOUT_HOUR } from '@/common/consts';
+import { TIMEOUT_HOUR } from '@/common/consts';
 import {
   SYNC_MERGE,
   SYNC_PULL,
@@ -10,15 +9,14 @@ import {
 import { forEachEntry, normalizeKeys, objectSet } from '@/common/object';
 import { getScriptData, parseScriptData, serializeScriptData } from './script-format';
 import { getItemFilename, getURI } from './remote-name';
+import { openAuthPage, openAuthPageMV3 } from './sync-auth';
 import { getOption, setOption } from '../utils';
 import broadcast from '../utils/broadcast';
 import { sortScripts, updateScriptInfo } from '../utils/db';
-import { DNR_ID_IDENTITY, updateSessionRules } from '../utils/dnr';
 import { getNameURI, parseMeta } from '../utils/script';
 import { script as pluginScript } from '../plugin';
 import { parseXml } from '@usync/xml-parser';
 import sessionData from '../utils/session-data';
-import { tabOpen } from '../utils/tabs';
 import {
   events,
   getSyncState,
@@ -200,76 +198,6 @@ events.on('change', (state) => {
   logInfo('status:', state.status);
   onStateChange();
 });
-
-// --- openAuthPage (Promise-based with timeout) ---
-
-let unregister;
-let authResolve = null;
-let authTimer = null;
-
-export function openAuthPage(url, redirectUri) {
-  unregister?.();
-  let resolvePromise;
-  const promise = new Promise((resolve) => {
-    resolvePromise = resolve;
-  });
-  authResolve = resolvePromise;
-  authTimer = setTimeout(() => {
-    authResolve = null;
-    resolvePromise(null);
-  }, 300_000);
-  tabOpen({ url }).then((tab) => {
-    const tabId = tab?.id;
-    const handler = (info) => {
-      if (tabId != null) browser.tabs.remove(tabId);
-      setTimeout(unregister, 0);
-      if (authResolve) {
-        clearTimeout(authTimer);
-        authResolve(info.url);
-        authResolve = null;
-      }
-      return { cancel: true };
-    };
-    unregister = () => {
-      browser.webRequest.onBeforeRequest.removeListener(handler);
-    };
-    redirectUri = redirectUri.replace(/:\d+/, '');
-    browser.webRequest.onBeforeRequest.addListener(
-      handler,
-      {
-        urls: [`${redirectUri}*`],
-        types: [kMainFrame, 'xmlhttprequest'],
-      },
-      ['blocking'],
-    );
-  });
-  return promise;
-}
-
-export async function openAuthPageMV3(url, redirectUri) {
-  try {
-    await updateSessionRules(
-      DNR_ID_IDENTITY,
-      {
-        urlFilter: '|' + redirectUri,
-        resourceTypes: ['main_frame', 'xmlhttprequest'],
-      },
-      {
-        type: 'redirect',
-        redirect: {
-          transform: {
-            host: chrome.identity.getRedirectURL().split('/')[2],
-            port: '',
-            scheme: 'https',
-          },
-        },
-      },
-    );
-    return await chrome.identity.launchWebAuthFlow({ interactive: true, url });
-  } finally {
-    await updateSessionRules([DNR_ID_IDENTITY]);
-  }
-}
 
 // --- createSyncService factory ---
 

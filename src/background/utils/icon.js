@@ -4,7 +4,7 @@ import { registerInjector } from '@/common/browser-scripts-api';
 import { AREA_TOP, BLACKLIST } from '@/common/consts';
 import loadIconData from '@/common/load-icon-data';
 import { makeDataUri } from '@/common/string';
-import { addOwnCommands, commands, init } from './init';
+import { addOwnCommands, commands, contextMenus, init } from './init';
 import { installedOver } from './on-installed';
 import { getOption, hookOptions, setOption } from './options';
 import { popupTabs } from './popup-tracker';
@@ -13,7 +13,7 @@ import sessionData, { badges, flushSession, kBadges } from './session-data';
 import storage, { S_CACHE } from './storage';
 import { forEachTab, getTabUrl, injectableRe, openDashboard, tabsOnRemoved, tabsOnUpdated } from './tabs';
 import { testBlacklist } from './tester';
-import { CMD_PREFIX, contextMenus, handlePageMenuCommand } from './page-menu-commands';
+import { CMD_PREFIX, handlePageMenuCommand } from './page-menu-commands';
 import { FIREFOX, ua } from './ua';
 
 /** 1x + HiDPI 1.5x, 2x */
