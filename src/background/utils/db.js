@@ -491,7 +491,7 @@ export async function getData({ id, ids, num, sync }) {
     scripts.forEach(inferScriptProps);
     // Sizes are matched to scripts by index, so they have to come from the same list
     res.sizes = scripts.map(getScriptSize);
-    res.cache = scripts.length && await getIconCache(scripts);
+    if (scripts.length) res.cache = await getIconCache(scripts);
   }
   res[kDownloads] = permissionDownloads;
   res[INCOGNITO] = incognitoAllowed;
