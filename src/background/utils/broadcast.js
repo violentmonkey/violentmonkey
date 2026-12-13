@@ -31,10 +31,10 @@ if (__.SW) init.then(() => incognitoAllowed &&
     }
   }));
 
-function broadcastCmd(cmd, data) {
+function broadcastCmd(cmd, data, split = true) {
   data = { cmd, data };
   broadcaster.postMessage(data);
-  if (incognitoAllowed) chain = chain.finally(() => broadcastToSplit(data));
+  if (split && incognitoAllowed) chain = chain.finally(() => broadcastToSplit(data));
 }
 
 async function broadcastToSplit(msg) {

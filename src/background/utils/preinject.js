@@ -8,7 +8,7 @@ import { setBadge } from './icon';
 import { addOwnCommands, addPublicCommands } from './init';
 import { clearNotifications } from './notifications';
 import { addMenuConfig, setMenus } from './page-menu-commands';
-import { popupTabs } from './popup-tracker';
+import { popupPorts } from './popup-tracker';
 import {
   cache, clearFrameData, contentScriptsAPI, CSAPI_REG, downloadMode, getKey, injectContentRealm,
   isApplied, propsToClear, unregisterScript,
@@ -49,7 +49,7 @@ addPublicCommands({
       if (isTop) {
         skippedTabs[tabId] = -1; // keeping a phantom for future iframes in this page
       }
-      if (popupTabs[tabId]) sendPopupShown(tabId, frameDoc);
+      if (popupPorts.has(tabId)) sendPopupShown(tabId, frameDoc);
       return { [INJECT_INTO]: SKIP_SCRIPTS };
     }
     if (skip) {
@@ -80,7 +80,7 @@ addPublicCommands({
       inject.info.gmi[kDownloadMode] = downloadMode;
       inject.info.gmi.isIncognito = incognito;
     }
-    if (popupTabs[tabId]) {
+    if (popupPorts.has(tabId)) {
       sendPopupShown(tabId, frameDoc);
     }
     const res = isApplied

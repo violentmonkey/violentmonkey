@@ -7,7 +7,7 @@ import { makeDataUri } from '@/common/string';
 import { addOwnCommands, commands, contextMenus, init } from './init';
 import { installedOver } from './on-installed';
 import { getOption, hookOptions, setOption } from './options';
-import { popupTabs } from './popup-tracker';
+import { popupPorts } from './popup-tracker';
 import { clearFrameData } from './preinject-core';
 import sessionData, { badges } from './session-data';
 import storage, { S_CACHE } from './storage';
@@ -175,7 +175,7 @@ function resetBadgeData(tabId, isInjected) {
   data[kFrameId] = undefined;
   data[INJECT] = isInjected;
   // Notify popup about non-injectable tab
-  if (__.MV3) flushSession(kBadges, badges);
+  if (!isInjected) popupPorts.get(tabId)?.postMessage(null);
   return data;
 }
 

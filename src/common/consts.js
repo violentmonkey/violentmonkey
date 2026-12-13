@@ -133,6 +133,7 @@ export const kNotifications = 'notifications';
 export const cmdFetchSelf = 'FetchSelf';
 export const cmdOffscreen = 'Offscreen';
 export const cmdPopup = 'Popup';
+export const cmdPopupPort = 'PopupPort';
 export const cmdUndoImport = 'UndoImport';
 
 export const pgConfirm = 'confirm';

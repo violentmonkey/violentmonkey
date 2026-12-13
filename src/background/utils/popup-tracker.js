@@ -1,19 +1,21 @@
 import { executeScript, extensionDetailsUrl, registerInjector } from '@/common/browser-scripts-api';
 import { getActiveTab, i18n, noop } from '@/common';
 import browser from '@/common/browser';
-import { kMainFrame, kDiscard } from '@/common/consts';
+import { cmdPopup, cmdPopupPort, kDiscard, kMainFrame } from '@/common/consts';
 import { sendTabCmd } from '@/common/messaging';
+import broadcast from './broadcast';
 import cache from './cache';
 import { getData, getScriptsByURL } from './db';
 import { onRuntimeConnect } from './events';
 import { getFailureReason } from './icon';
-import { addOwnCommands, addPublicCommands, commands, inIncognitoContext } from './init';
+import { addOwnCommands, addPublicCommands, commands, init } from './init';
 import { setMenus } from './page-menu-commands';
-import { badges } from './session-data';
+import { badges, popupTabs } from './session-data';
 import { getFrameArea } from './tabs';
 
-/** @type {{[tabId: string]: chrome.runtime.Port}} */
-export const popupTabs = {};
+const pending = {};
+/** @type {Map<number,chrome.runtime.Port>} */
+export const popupPorts = new Map();
 const getCacheKey = tabId => 'SetPopup' + tabId;
 
 export async function initPopup() {
@@ -21,12 +23,15 @@ export async function initPopup() {
   const { url = '', id: tabId } = tab;
   const data = commands.GetTabDomain(url);
   const badgeData = badges[tabId] || {};
+  const cacheKey = getCacheKey(tabId);
   let failure = getFailureReason(url, badgeData, '');
   // FF injects content scripts after update/install/reload
   let reset = !IS_FIREFOX && !failure[0] && badgeData[INJECT] === undefined;
-  let cachedSetPopup = cache.pop(getCacheKey(tabId));
+  let cachedSetPopup = cache.pop(cacheKey)
+    || pending[tabId] && (await pending[tabId], cache.pop(cacheKey));
   if (reset && (cachedSetPopup ? !cachedSetPopup[0] : cachedSetPopup = {})) {
     cachedSetPopup[0] = await augmentSetPopup(
+      tabId,
       { [IDS]: {}, menus: {} },
       { tab, url, [kFrameId]: 0, [kTop]: 1 },
     );
@@ -65,10 +70,10 @@ addPublicCommands({
     const tabId = src.tab.id;
     const key = getCacheKey(tabId);
     setMenus(data.menus, src);
-    if (popupTabs[tabId]) {
+    if (popupPorts.has(tabId)) {
       return; // allowing the visible popup's onMessage to handle this message
     }
-    augmentSetPopup(data, src, key);
+    pending[tabId] = augmentSetPopup(tabId, data, src, key);
   }
 });
 
@@ -77,25 +82,37 @@ browser.webRequest.onBeforeRequest.addListener(prefetchSetPopup, {
   types: [kMainFrame],
 });
 
-async function augmentSetPopup(data, src, key) {
+if (__.MV3) init.then(() => broadcast(cmdPopupPort, /*cached=*/true, /*split=*/false));
+
+/**
+ * @param {number} tabId
+ * @param {{}} data
+ * @param {chrome.runtime.MessageSender} src
+ * @param {string} [key] */
+async function augmentSetPopup(tabId, data, src, key) {
   data[MORE] = true;
   const ids = data[IDS];
   const area = getFrameArea(src.tab, src[kTop]);
   const moreIds = getScriptsByURL(src.url, area, null, ids);
   Object.assign(ids, moreIds);
   Object.assign(data, await getData({ ids: Object.keys(ids) }));
+  delete pending[tabId];
   data = [data, src];
-  if (!key) return data;
-  (cache.get(key) || cache.put(key, {}))[src[kFrameId]] = data;
+  return key
+    ? Object.assign(cache.get(key) || cache.put(key, {}), { [src[kFrameId]]: data })
+    : data;
 }
 
-onRuntimeConnect.Popup = (arg, port) => {
-  const [cached, tabId] = arg.split(':');
-  if (!cached) notifyTab(+tabId, true);
-  popupTabs[tabId] = port;
+onRuntimeConnect[cmdPopup] = (arg, port) => {
+  let [tabId, cached] = arg.split(':');
+  tabId = +tabId;
+  if (!cached) notifyTab(tabId, true);
+  if (__.MV3) popupTabs[tabId] ||= 1;
+  popupPorts.set(tabId, port);
   port.onDisconnect.addListener(() => {
-    delete popupTabs[tabId];
-    notifyTab(+tabId, false);
+    if (__.MV3) delete popupTabs[tabId];
+    popupPorts.delete(tabId);
+    notifyTab(tabId, false);
   });
 };
 
@@ -104,7 +121,7 @@ function prefetchSetPopup() {
 }
 
 function notifyTab(tabId, data) {
-  if (badges[tabId]) {
+  if (init || badges[tabId]) {
     sendTabCmd(tabId, 'PopupShown', data);
   }
 }

@@ -1,6 +1,6 @@
 import { i18n } from '@/common';
 import browser from '@/common/browser';
-import { cmdPopup, pgPopup } from '@/common/consts';
+import { cmdPopup, cmdPopupPort, pgPopup } from '@/common/consts';
 import handlers from '@/common/handlers';
 import { loadCommandIcon, loadScriptIcon } from '@/common/load-script-icon';
 import { sendCmdDirectly } from '@/common/messaging';
@@ -15,6 +15,7 @@ const CMD_FRAME_IDS = Symbol('frameIds'); // a Symbol doesn't clash with user-sp
 let idMapMain, idMapFrames;
 let mutex, mutexResolve, port;
 let resized;
+let tabId;
 
 window.onresize = onResize;
 initialize();
@@ -34,6 +35,7 @@ Object.assign(handlers, {
       return setPopup(data, src);
     }
   },
+  [cmdPopupPort]: connectPort,
 });
 
 async function setPopup(data, { [kFrameId]: frameId, url }) {
@@ -157,6 +159,7 @@ async function initialize() {
   } else { // custom reason
     data[reason] = reason2;
   }
+  tabId = data.tab?.id;
   Object.assign(store, data, {
     failure: reason,
     failureText: failure,
@@ -165,14 +168,20 @@ async function initialize() {
     for (const id in cached) setPopup(...cached[id]);
   }
   if (!port) {
-    port = browser.runtime.connect({ name: cmdPopup + `:${cached ? 'C' : ''}:${data.tab.id}` });
-    port.onMessage.addListener(initialize); // for non-injectable tab
+    connectPort(cached);
   }
+}
+
+function connectPort(cached/*, messageSender*/) {
+  port = browser.runtime.connect({
+    name: cmdPopup + `:${tabId}:${+!!cached}`,
+  });
+  port.onMessage.addListener(initialize); // for non-injectable tab
 }
 
 function isMyTab(tab) {
   // No `tab` is a FF bug when it sends messages from removed iframes
-  return tab && (!store.tab || store.tab.id === tab.id);
+  return tab && (tabId == null || tabId === tab.id);
 }
 
 /** Checks if the popup is auto-sized which happens both on desktop & mobile (Vivaldi etc.) */
