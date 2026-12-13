@@ -313,7 +313,7 @@ export function createSyncService({
       const url = await authorizer.buildAuthUrl();
       const redirectUrl = await (__.MV3 ? openAuthPageMV3 : openAuthPage)(
         url,
-        providerConfig.redirect_uri.replace(/:\d+/, ''),
+        providerConfig.redirect_uri,
       );
       if (!redirectUrl) throw new Error('Authorization timed out');
       await authorizer.finishAuth(new URL(redirectUrl));

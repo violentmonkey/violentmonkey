@@ -10,13 +10,19 @@ const RESOURCE_TYPES = [kMainFrame, 'xmlhttprequest'];
 // Don't log the redirect URLs as they contain the auth code
 const log = (...args) => console.info('[sync] auth:', ...args);
 
-/** @return {chrome.webRequest.RequestFilter} */
+/**
+ * Match patterns can't have a port in Firefox, and without it they match any port.
+ * @return {chrome.webRequest.RequestFilter}
+ */
 const getWRFilter = (redirectUri, tabId) => ({
-  urls: [`${redirectUri}*`],
+  urls: [`${redirectUri.replace(/:\d+/, '')}*`],
   types: RESOURCE_TYPES,
   tabId,
 });
-/** @return {chrome.declarativeNetRequest.RuleCondition} */
+/**
+ * Unlike a webRequest pattern, `urlFilter` is matched literally so it must include the port.
+ * @return {chrome.declarativeNetRequest.RuleCondition}
+ */
 const getDNRFilter = (redirectUri, tabId) => ({
   urlFilter: '|' + redirectUri,
   resourceTypes: RESOURCE_TYPES,
@@ -34,6 +40,7 @@ export async function openAuthPage(url, redirectUri) {
   const onRequest = (info) => {
     log('onBeforeRequest');
     resolve(info.url);
+    if (!__.MV3) return { cancel: true }; // MV3 uses a DNR rule instead
   };
   /** @param {chrome.webRequest.OnBeforeRedirectDetails} info */
   const onRedirect = (info) => {
