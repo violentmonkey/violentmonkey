@@ -11,7 +11,7 @@ import { vetUrl } from './url';
 
 const openerTabIdSupported = !IS_FIREFOX // supported in Chrome
   || !!(global.AbortSignal && browserWindows); // and FF57+ except mobile
-const EDITOR_ROUTE = `${extensionOptionsPage}#${ROUTE_SCRIPTS}/`; // followed by id
+const EDITOR_ROUTE = `${extensionOptionsPage}#${TAB_SCRIPTS}/`; // followed by id
 export const NEWTAB_URL_RE = regex`
 ^(
   about:(home|newtab) # Firefox

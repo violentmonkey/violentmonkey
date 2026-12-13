@@ -38,7 +38,6 @@ export const TAB_SETTINGS = 'settings';
 export const TAB_ABOUT = 'about';
 export const TAB_RECYCLE = 'recycleBin';
 export const ROUTE_NEW_SCRIPT = '_new';
-export const ROUTE_SCRIPTS = '#' + TAB_SCRIPTS;
 export const BROWSER_ACTION = __.MV3 ? 'action' : 'browser_action';
 export const kDocumentId = 'documentId';
 export const kFrameId = 'frameId';
