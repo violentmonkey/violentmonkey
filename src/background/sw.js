@@ -1,5 +1,7 @@
 import { registerInjector } from '@/common/browser-scripts-api';
-import { BGDATA, pgOptions, pgPopup } from '@/common/consts';
+import {
+  BGDATA, kAlarmRemove, kAlarmSync, kAlarmUpdate, kNotifications, pgOptions, pgPopup,
+} from '@/common/consts';
 import { onClientMessage } from '@/common/messaging-sw';
 import { makeOptionsDataQuery } from '@/common/util';
 import { autoSync } from './sync/sync-engine';
@@ -8,7 +10,6 @@ import { addOwnCommands, init } from './utils/init';
 import { removeNotification } from './utils/notifications';
 import { getAllOptions } from './utils/options';
 import { initPopup } from './utils/popup-tracker';
-import { kAlarmRemove, kAlarmSync, kAlarmUpdate, kNotifications } from './utils/session-data';
 import { resolveVirtualUrl } from './utils/tab-redirector';
 import { getDomain } from './utils/tld';
 import { autoUpdate } from './utils/update';

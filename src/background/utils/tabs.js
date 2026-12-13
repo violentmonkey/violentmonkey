@@ -3,7 +3,7 @@ import browser from '@/common/browser';
 import { sendTabCmd } from '@/common/messaging';
 import { addOwnCommands, addPublicCommands, commands, init } from './init';
 import { getOption } from './options';
-import sessionData, { flushSession, kTabOpeners, tabOpeners } from './session-data';
+import sessionData, { tabOpeners } from './session-data';
 import { testScript } from './tester';
 import { getDomain } from './tld';
 import { CHROME } from './ua';
@@ -100,7 +100,6 @@ tabsOnRemoved.addListener(async (id) => {
   if (openerId >= 0) {
     sendTabCmd(openerId, 'TabClosed', id);
     delete tabOpeners[id];
-    if (__.MV3) flushSession(kTabOpeners, tabOpeners);
   }
 });
 
@@ -262,7 +261,6 @@ export async function tabOpen({
   }
   if (!isInternal && newTab.id != null && srcTab.id != null) {
     tabOpeners[newTab.id] = srcTab.id;
-    if (__.MV3) flushSession(kTabOpeners, tabOpeners);
   }
   return isInternal ? newTab : { id: newTab.id };
 }

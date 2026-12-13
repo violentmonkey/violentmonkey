@@ -124,7 +124,11 @@ export const kSortSize = 'size';
 export const kSortUpdate = 'update';
 export const kSortVisit = 'visit';
 
+export const kAlarmRemove = 'remove';
+export const kAlarmSync = 'sync';
+export const kAlarmUpdate = 'update';
 export const kDiscard = 'discard';
+export const kNotifications = 'notifications';
 
 export const cmdFetchSelf = 'FetchSelf';
 export const cmdOffscreen = 'Offscreen';

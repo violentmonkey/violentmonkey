@@ -1,8 +1,7 @@
 import { isEmpty } from '@/common';
 import browser from '@/common/browser';
-import { kDownloads } from '@/common/consts';
 import { FORBIDDEN_HEADER_RE, requests } from './requests-core';
-import { downloads, flushSession } from './session-data';
+import { downloads } from './session-data';
 import { FIREFOX } from './ua';
 
 const reReferer = /^referer$/i; // allowed since Firefox 70
@@ -59,7 +58,6 @@ async function onDownloadChanged({ id, error, state } = {}) {
     if (req.dlEvents.progress) req.timer = setInterval(queryDownload, 1000, id, reqId, req);
   } else {
     delete downloads[id];
-    if (__.MV3) flushSession(kDownloads, downloads);
     if (req.timer) clearInterval(req.timer);
     if (isEmpty(downloads)) browser.downloads.onChanged.removeListener(onDownloadChanged);
   }

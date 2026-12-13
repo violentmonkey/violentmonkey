@@ -1,9 +1,8 @@
 import { registerInjector } from '@/common/browser-scripts-api';
-import { kContentType, kMainFrame } from '@/common/consts';
+import { kAlarmRemove, kContentType, kMainFrame } from '@/common/consts';
 import { DNR, DNR_ID_INSTALL } from './dnr';
 import { inIncognitoContext } from './init';
 import { setOption } from './options';
-import { kAlarmRemove } from './session-data';
 import { CHROME } from './ua';
 import { autoUpdate } from './update';
 

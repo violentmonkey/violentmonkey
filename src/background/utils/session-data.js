@@ -1,48 +1,87 @@
 import { makePause } from '@/common';
-import { kDownloads } from '@/common/consts';
 
-export const kAlarmRemove = 'remove';
-export const kAlarmSync = 'sync';
-export const kAlarmUpdate = 'update';
-export const kBadges = 'badges';
-export const kNotifications = 'notifications';
-export const kScriptSizes = 'scriptSizes';
-export const kTabOpeners = 'tabOpeners';
+// prefixes
+const pBadges = 'b';
+const pDownloads = 'd';
+const pNotifications = 'n';
+const pScriptSizes = 'z';
+const pSkippedTabs = 's';
+const pTabOpeners = 'o';
 
-/** @type {{ [tabId: string]: VMBadgeData }}*/
-export let badges = {};
-export let downloads = {};
-export let notifications = {};
-/** @type {{ [url:string]: number }} */
-export let scriptSizes = {};
-export let skippedTabs = {};
-export let tabOpeners = {};
+const INIT_KEY = 'init';
+const PREFIX = Symbol();
+const proxyHandler = {
+  deleteProperty: flushSession,
+  set: flushSession,
+};
+const makeProxy = prefix => new Proxy({ [PREFIX]: prefix }, proxyHandler);
 
-let flushing;
-let sessionData = __.MV3 && chrome.storage.session.get().then(data => (
-  badges = data[kBadges] || badges,
-  downloads = data[kDownloads] || downloads,
-  notifications = data[kNotifications] || notifications,
-  scriptSizes = data[kScriptSizes] || scriptSizes,
-  skippedTabs = data[SKIP_SCRIPTS] || skippedTabs,
-  tabOpeners = data[kTabOpeners] || tabOpeners,
-  !data.init && chrome.storage.session.set({ init: 1 }),
-  sessionData = data
-));
+export const badges = /** @type {{ [tabId: string]: VMBadgeData }}*/
+  (__.MV3 ? makeProxy(pBadges) : {});
+export const downloads = __.MV3 ? makeProxy(pDownloads) : {};
+export const notifications = __.MV3 ? makeProxy(pNotifications) : {};
+export let scriptSizes = /** @type {{ [url:string]: number }} */
+  (__.MV3 ? makeProxy(pScriptSizes) : {});
+export const skippedTabs = __.MV3 ? makeProxy(pSkippedTabs) : {};
+export const tabOpeners = __.MV3 ? makeProxy(pTabOpeners) : {};
+
+let flushing, removing;
+let sessionData = __.MV3 && chrome.storage.session.get().then(data => {
+  if (!data[INIT_KEY]) chrome.storage.session.set({ [INIT_KEY]: 1 });
+  for (const key in data) {
+    const val = data[key];
+    const type = key[0];
+    const obj =
+      type === pBadges ? badges :
+      type === pDownloads ? downloads :
+      type === pNotifications ? notifications :
+      type === pScriptSizes ? scriptSizes :
+      type === pSkippedTabs ? skippedTabs :
+      type === pTabOpeners && tabOpeners;
+    if (obj) obj[key.slice(1)] = val;
+    else if (__.DEV && key !== INIT_KEY) console.warn('Unknown key in sessionData', key, val);
+  }
+  sessionData = data;
+  return data;
+});
 
 export { sessionData as default };
 
-export async function flushSession(key, val) {
-  if (flushing) {
-    flushing[key] = val;
-  } else {
-    flushing = { [key]: val };
-    await makePause(1000);
-    chrome.storage.session.set(flushing);
-    flushing = null;
+function flushSession(obj, key, val) {
+  if (!flushing) {
+    flushing = {};
+    makePause(1000).then(delayedWrite);
   }
+  const prefix = obj[PREFIX];
+  if (!key) {
+    for (key in obj) {
+      flushing[prefix + key] = obj[key];
+      if (removing) delete removing[prefix + key];
+    }
+  } else if (val === undefined) {
+    delete obj[key];
+    key = prefix + key;
+    delete flushing[key];
+    (removing ||= {})[key] = 1;
+  } else {
+    obj[key] = val;
+    flushing[key = prefix + key] = val;
+    if (removing) delete removing[key];
+  }
+  return true;
+}
+
+function delayedWrite() {
+  chrome.storage.session.set(flushing);
+  if (removing) chrome.storage.session.remove(Object.keys(removing));
+  flushing = removing = null;
 }
 
 export function setScriptSizes(val) {
+  if (__.MV3) {
+    val[PREFIX] = pScriptSizes;
+    val = new Proxy(val, proxyHandler);
+    flushSession(val);
+  }
   scriptSizes = val;
 }

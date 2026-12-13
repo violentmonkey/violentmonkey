@@ -8,7 +8,7 @@ import { dbKeys, initializeDatabase, sizesPrefixRe } from './db';
 import { onRuntimeConnect } from './events';
 import { incognitoAllowed, init } from './init';
 import { scriptSiteVisited, updateScriptMap } from './script';
-import { flushSession, kScriptSizes, scriptSizes } from './session-data';
+import { scriptSizes } from './session-data';
 import storage, {
   fireStorageChanged, S_MOD_PRE, S_SCRIPT_PRE, S_VALUE, S_VALUE_PRE,
 } from './storage';
@@ -221,7 +221,6 @@ async function updateScriptSizeContributor(key, val) {
     if (size === 2 && area[0] === S_VALUE_PRE) {
       scriptSizes[key] = 0; // don't count an empty {}
     }
-    if (__.MV3) flushSession(kScriptSizes, scriptSizes);
   }
 }
 

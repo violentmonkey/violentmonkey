@@ -1,6 +1,6 @@
+import { kAlarmSync } from '@/common/consts';
 import { SYNC_MERGE } from '@/common/consts-sync';
 import { addOwnCommands, hookOptionsInit } from '../utils';
-import { kAlarmSync } from '../utils/session-data';
 import { onStorageChanged, S_CODE_PRE, S_SCRIPT_PRE } from '../utils/storage';
 import {
   authorize,

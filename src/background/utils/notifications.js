@@ -1,9 +1,10 @@
 import { i18n, defaultImage } from '@/common';
 import browser from '@/common/browser';
+import { kNotifications } from '@/common/consts';
 import { sendTabCmd } from '@/common/messaging';
 import { trueJoin } from '@/common/string';
 import { addPublicCommands, commands, init } from './init';
-import sessionData, { flushSession, kNotifications, notifications } from './session-data';
+import sessionData, { notifications } from './session-data';
 import { tabOpen } from './tabs';
 import { vetUrl } from './url';
 
@@ -41,10 +42,8 @@ addPublicCommands({
       };
       if (+zombieTimeout > 0) op[kZombieTimeout] = +zombieTimeout;
       if (zombieUrl != null) op[kZombieUrl] = vetUrl(zombieUrl, src.url);
-      if (__.MV3) flushSession(kNotifications, notifications);
     } else if (onclick) {
       notifications[notificationId] = onclick;
-      if (__.MV3) flushSession(kNotifications, notifications);
     }
     return notificationId;
   },
@@ -79,7 +78,6 @@ async function notifyOpener(id, isClick) {
     removeNotification(id); // Chrome doesn't auto-remove it on click
   } else {
     delete notifications[id];
-    if (__.MV3) flushSession(kNotifications, notifications);
   }
 }
 
@@ -110,6 +108,5 @@ function clearZombieTimer(op) {
 export function removeNotification(nid) {
   if (!notifications[nid]) return;
   delete notifications[nid];
-  if (__.MV3) flushSession(kNotifications, notifications);
   return browser.notifications.clear(nid);
 }

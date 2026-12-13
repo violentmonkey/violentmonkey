@@ -20,7 +20,7 @@ jest.mock('@/background/utils/script', () => ({
 }));
 jest.mock('@/background/utils/session-data', () => ({
   flushSession: jest.fn(),
-  kScriptSizes: 'scriptSizes',
+  kScriptSizes: 'z',
   scriptSizes: {},
 }));
 jest.mock('@/background/utils/values', () => ({

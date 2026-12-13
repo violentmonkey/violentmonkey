@@ -1,6 +1,6 @@
 import { i18n } from '@/common';
 import {
-  __CODE, FETCH_OPTS, METABLOCK_RE, NO_CACHE, TIMEOUT_MAX,
+  __CODE, FETCH_OPTS, kAlarmUpdate, METABLOCK_RE, NO_CACHE, TIMEOUT_MAX,
 } from '@/common/consts';
 import {
   getMissedCronTime, getNextCronTime, normalizeUpdateCron,
@@ -13,7 +13,6 @@ import broadcast from './broadcast';
 import { fetchResources, getScriptById, getScripts, notifyToOpenScripts, parseScript } from './db';
 import { addOwnCommands, init } from './init';
 import { parseMeta } from './script';
-import { kAlarmUpdate } from './session-data';
 import { getOption, hookOptions, setOption } from './options';
 import { requestNewer } from './storage-fetch';
 
