@@ -1,7 +1,7 @@
 import { browserWindows, getTab, i18n, isRemote, noop } from '@/common';
 import browser from '@/common/browser';
 import { executeScript } from '@/common/browser-scripts-api';
-import { CONFIRM_URL_BASE, FILE_GLOB_ALL, kMainFrame, NO_CACHE } from '@/common/consts';
+import { FILE_GLOB_ALL, kMainFrame, NO_CACHE, pgConfirm } from '@/common/consts';
 import { sendTabCmd } from '@/common/messaging';
 import cache from './cache';
 import { addPublicCommands } from './init';
@@ -57,6 +57,7 @@ async function confirmInstall({ code, from, url, fs, parsed }, { tab = {} }) {
   }
 }
 
+export const CONFIRM_URL_BASE = `${extensionRoot}${pgConfirm}/index.html`;
 const whitelistRe = regex('i')`^https://(
   (greas|sleaz)yfork\.(org|cc)/scripts/[^\/]*/code|
   update\.(greas|sleaz)yfork\.(org|cc)/scripts(/\d+)?| # old version part is optional
