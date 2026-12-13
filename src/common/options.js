@@ -22,12 +22,14 @@ const ready = (async () => {
     res = await sendCmdDirectly('GetAllOptions', null, { retry: true });
   }
   if (res) {
-    [options, res, bgVer] = !__.MV3 || Array.isArray(res) ? res : [res, '*'];
+    // MV3 may fail to restart an SW on update, crbug.com/578562493, so we check explicitly, also
+    // checking for array as the user may have had an old VM that sent just the `options` object.
+    [options, res, bgVer] = __.MV3 && !Array.isArray(res) ? [res] : res;
     options = { ...defaults, ...options }; // bg options omits default values
     IS_FIREFOX_MV2 = res || NaN; // eslint-disable-line no-global-assign
     if (__.MV3
     && bgVer !== (ver = __.VM_VER + __.VM_VER_COMMIT)
-    && confirm(i18n('msgRestartToUpdate', [bgVer, ver]))) {
+    && confirm(i18n('msgRestartToUpdate', [bgVer || '?', ver]))) {
       chrome.runtime.reload();
       close();
     }
