@@ -8,10 +8,12 @@ import { addOwnCommands, commands, contextMenus, init } from './init';
 import { installedOver } from './on-installed';
 import { getOption, hookOptions, setOption } from './options';
 import { popupTabs } from './popup-tracker';
-import { clearFrameData, getArea } from './preinject-core';
+import { clearFrameData } from './preinject-core';
 import sessionData, { badges } from './session-data';
 import storage, { S_CACHE } from './storage';
-import { forEachTab, getTabUrl, injectableRe, openDashboard, tabsOnRemoved, tabsOnUpdated } from './tabs';
+import {
+  forEachTab, getArea, getTabUrl, injectableRe, openDashboard, tabsOnRemoved, tabsOnUpdated,
+} from './tabs';
 import { testBlacklist } from './tester';
 import { CMD_PREFIX, handlePageMenuCommand } from './page-menu-commands';
 import { FIREFOX, ua } from './ua';

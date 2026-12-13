@@ -31,7 +31,7 @@ import storage, {
   getStorageKeys,
 } from './storage';
 import { storageCacheHas, storageChanging } from './storage-cache';
-import { reloadTabForScript } from './tabs';
+import { getFrameArea, reloadTabForScript } from './tabs';
 import { vetUrl } from './url';
 
 let maxScriptId = 0;
@@ -62,9 +62,8 @@ addOwnCommands({
   CheckRemove: checkRemove,
   RemoveScripts: removeScripts,
   GetData: getData,
-  GetMoreIds({ url, [kTop]: isTop, [IDS]: ids }) {
-    return getScriptsByURL(url, isTop, null, ids);
-  },
+  GetMoreIds: ({ url, [kTop]: isTop, [IDS]: ids }, src) =>
+    getScriptsByURL(url, getFrameArea(isTop, IS_FIREFOX && src.tab), null, ids),
   /** @return {VMScript} */
   GetScript: getScript,
   GetSizes: getSizes,

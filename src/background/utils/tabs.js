@@ -1,5 +1,6 @@
 import { browserWindows, getActiveTab, i18n, makePause, noop } from '@/common';
 import browser from '@/common/browser';
+import { AREA_INCOGNITO, AREA_TOP } from '@/common/consts';
 import { sendTabCmd } from '@/common/messaging';
 import { addOwnCommands, addPublicCommands, commands, init } from './init';
 import { getOption } from './options';
@@ -22,6 +23,20 @@ export const NEWTAB_URL_RE = regex`
   )
 )$
 `;
+// TODO: implement support for incognito tabs in MV2 which uses spanning incoginito mode
+/** @param {
+ *  | chrome.webNavigation.WebNavigationTransitionCallbackDetails
+ *  | chrome.webRequest.WebRequestDetails
+ *  | browser.webRequest._OnSendHeadersDetails
+ *  | browser.webRequest._OnHeadersReceivedDetails } info */
+export const getArea = info =>
+  (!info.frameId || info.frameType === 'outermost_frame' ? AREA_TOP : 0) +
+  (IS_FIREFOX && info.incognito ? AREA_INCOGNITO : 0);
+/** @param {boolean} isTop
+ *  @param {chrome.tabs.Tab} tab */
+export const getFrameArea = (tab, isTop) =>
+  (isTop ? AREA_TOP : 0) +
+  (IS_FIREFOX && tab.incognito ? AREA_INCOGNITO : 0);
 /** @returns {string|number} documentId for a pre-rendered top page, frameId otherwise */
 export const getFrameDocId = (isTop, docId, frameId) => (
   isTop === 2 && docId || frameId

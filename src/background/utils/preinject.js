@@ -10,8 +10,7 @@ import { clearNotifications } from './notifications';
 import { addMenuConfig, setMenus } from './page-menu-commands';
 import { popupTabs } from './popup-tracker';
 import {
-  cache, clearFrameData, contentScriptsAPI, CSAPI_REG, downloadMode, getArea, getKey,
-  injectContentRealm,
+  cache, clearFrameData, contentScriptsAPI, CSAPI_REG, downloadMode, getKey, injectContentRealm,
   isApplied, propsToClear, unregisterScript,
 } from './preinject-core';
 import { prepare, prepareScripts, triageRealms } from './preinject-prepare';
@@ -21,7 +20,7 @@ import { skippedTabs } from './session-data';
 import {
   onStorageChanged, S_CACHE, S_REQUIRE_PRE, S_SCRIPT_PRE, S_VALUE, S_VALUE_PRE,
 } from './storage';
-import { getFrameDocId, getFrameDocIdAsObj } from './tabs';
+import { getFrameArea, getFrameDocId, getFrameDocIdAsObj } from './tabs';
 import { addValueOpener, reifyValueOpener } from './values';
 import { recordScripts, markRun, startLoad, active as mcpActive } from './mcp-observe';
 import { hasGrant } from './mcp-grants';
@@ -106,7 +105,7 @@ addPublicCommands({
     if (!moreKey) return;
     if (!url) url = src.url || tab.url;
     const env = cache.get(moreKey)
-      || cache.put(moreKey, getScriptsByURL(url, (isTop && AREA_TOP) | getArea(tab)))
+      || cache.put(moreKey, getScriptsByURL(url, getFrameArea(tab, isTop)))
       || { [SCRIPTS]: [] }; // scripts got removed or the url got blacklisted after GetInjected
     const envCache = (env[PROMISE] ? await env[PROMISE] : env)[S_CACHE];
     const scripts = prepareScripts(env);

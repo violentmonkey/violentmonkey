@@ -10,6 +10,7 @@ import { getFailureReason } from './icon';
 import { addOwnCommands, addPublicCommands, commands, inIncognitoContext } from './init';
 import { setMenus } from './page-menu-commands';
 import { badges } from './session-data';
+import { getFrameArea } from './tabs';
 
 /** @type {{[tabId: string]: chrome.runtime.Port}} */
 export const popupTabs = {};
@@ -79,7 +80,8 @@ browser.webRequest.onBeforeRequest.addListener(prefetchSetPopup, {
 async function augmentSetPopup(data, src, key) {
   data[MORE] = true;
   const ids = data[IDS];
-  const moreIds = getScriptsByURL(src.url, !!src[kTop] + 2 * inIncognitoContext, null, ids);
+  const area = getFrameArea(src.tab, src[kTop]);
+  const moreIds = getScriptsByURL(src.url, area, null, ids);
   Object.assign(ids, moreIds);
   Object.assign(data, await getData({ ids: Object.keys(ids) }));
   data = [data, src];

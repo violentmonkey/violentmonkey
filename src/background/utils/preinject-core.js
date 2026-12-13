@@ -3,8 +3,8 @@ import browser from '@/common/browser';
 import { executeScript, INJECTED_API_ID, INJECTED_DATA_ID } from '@/common/browser-scripts-api';
 import initCache from '@/common/cache';
 import {
-  __CODE, AREA_INCOGNITO, AREA_TOP, BLACKLIST, CACHE_KEYS, GLOB_ALL, kDownloadMode, kMainFrame,
-  kSubFrame, REQ_KEYS, UNWRAP, VALUE_IDS, XHR_COOKIE_RE,
+  __CODE, AREA_TOP, BLACKLIST, CACHE_KEYS, GLOB_ALL, kDownloadMode, kMainFrame, kSubFrame, REQ_KEYS,
+  UNWRAP, VALUE_IDS, XHR_COOKIE_RE,
 } from '@/common/consts';
 import { sendTabCmd } from '@/common/messaging';
 import { forEachEntry, objectSet } from '@/common/object';
@@ -21,7 +21,7 @@ import { kSetCookie } from './requests-core';
 import { skippedTabs } from './session-data';
 import { S_CACHE_PRE, S_CODE_PRE, S_REQUIRE_PRE, S_SCRIPT_PRE, S_VALUE_PRE } from './storage';
 import { clearStorageCache } from './storage-cache';
-import { forEachTab, tabsOnRemoved } from './tabs';
+import { forEachTab, getArea, tabsOnRemoved } from './tabs';
 import { clearValueOpener } from './values';
 
 export let isApplied;
@@ -81,15 +81,6 @@ const resolveDataCodeStr = `(${(global, key, data) => {
     global[key] = data;
   }
 }})`;
-/** @param {
- *  | chrome.webNavigation.WebNavigationTransitionCallbackDetails
- *  | chrome.webRequest.WebRequestDetails
- *  | browser.webRequest._OnSendHeadersDetails
- *  | browser.webRequest._OnHeadersReceivedDetails } info */
-export const getArea = info =>
-  (!info.frameId || info.frameType === 'outermost_frame' ? AREA_TOP : 0) +
-  // TODO: implement support for incognito tabs in MV2 Chromium
-  (__.MV3 ? 0 /* separate incognito bg */ : IS_FIREFOX && info.incognito ? AREA_INCOGNITO : 0);
 export const getKey = (url, area) => area === AREA_TOP ? url : area + url;
 
 const OPT_HANDLERS = {
