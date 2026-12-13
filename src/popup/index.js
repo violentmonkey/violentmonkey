@@ -146,6 +146,7 @@ async function initialize() {
   Object.assign(store, emptyStore());
   let [cached, data, [failure, reason, reason2]] = bgData[pgPopup]
     || await sendCmdDirectly('InitPopup');
+  delete bgData[pgPopup];
   if (!reason) {
     failure = '';
   } else if (reason === INJECT_INTO) {
