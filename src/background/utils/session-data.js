@@ -40,7 +40,6 @@ const sessionDataPromise = __.MV3 && (async () => {
       type === pSkippedTabs ? skippedTabs :
       type === pTabOpeners && tabOpeners;
     if (obj) obj[key.slice(1)] = val;
-    else if (__.DEV && key !== INIT_KEY) console.warn('Unknown key in sessionData', key, val);
   }
 })();
 export default sessionDataPromise;
