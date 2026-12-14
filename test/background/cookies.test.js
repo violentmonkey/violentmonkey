@@ -41,3 +41,31 @@ test('list by domain of a subdomain the script does not match is refused', async
   await expect(commands.CookieList({ domain: 'admin.example.com', scriptId: 1 }, src))
     .rejects.toMatch('Script must match');
 });
+
+test('list by domain ignores cookie path and tests the host root', async () => {
+  scriptMap[1].meta.match.push('https://admin.example.com/');
+  browser.cookies.getAll = jest.fn(async () => [
+    { name: 'e', domain: 'admin.example.com', path: '/deep/' },
+  ]);
+  const res = await commands.CookieList({ domain: 'example.com', scriptId: 1 }, src);
+  expect(res.map(c => c.name)).toEqual(['e']);
+});
+
+test('list by domain keeps a non-secure cookie when the script matches only http', async () => {
+  scriptMap[1].meta.match.push('http://admin.example.com/*');
+  browser.cookies.getAll = jest.fn(async () => [
+    { name: 'f', domain: 'admin.example.com', path: '/' },
+    { name: 'g', domain: 'admin.example.com', path: '/', secure: true },
+  ]);
+  const res = await commands.CookieList({ domain: 'example.com', scriptId: 1 }, src);
+  expect(res.map(c => c.name)).toEqual(['f']);
+});
+
+test('list by domain keeps a domain cookie of the requested domain', async () => {
+  browser.cookies.getAll = jest.fn(async () => [
+    { name: 'h', domain: '.example.com', path: '/', hostOnly: false, secure: true },
+    { name: 'i', domain: '.www.example.com', path: '/', hostOnly: false },
+  ]);
+  const res = await commands.CookieList({ domain: 'example.com', scriptId: 1 }, src);
+  expect(res.map(c => c.name)).toEqual(['h']);
+});

@@ -22,7 +22,7 @@ addPublicCommands({
     // `domain` also returns cookies of its subdomains, so each one must match the script too
     const byDomain = !data.url && data.domain;
     return res.filter(c => (httpOnlyEnabled || !c.httpOnly)
-      && (!byDomain || testScript(`https://${c.domain.replace(/^\./, '')}${c.path}`, script)));
+      && (!byDomain || isCookieHostMatched(c, script)));
   },
 
   /**
@@ -51,6 +51,19 @@ addPublicCommands({
     await browser.cookies.remove(data);
   },
 });
+
+/**
+ * Path is not checked: a script can read any path's cookies via a same-origin iframe.
+ * A non-secure cookie is also sent to http pages, so either scheme is enough.
+ * @param {browser.cookies.Cookie} c
+ * @param {VMScript} script
+ * @return {boolean}
+ */
+function isCookieHostMatched(c, script) {
+  const host = c.domain.replace(/^\./, '');
+  return testScript(`https://${host}/`, script)
+    || !c.secure && testScript(`http://${host}/`, script);
+}
 
 /**
  * @param {Object} data
