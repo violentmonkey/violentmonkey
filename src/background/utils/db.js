@@ -24,7 +24,7 @@ import {
 import { installedOver, NEW_INSTALL } from './on-installed';
 import { permissionDownloads } from './permissions';
 import { initOptions, kVersion, setOption } from './options';
-import sessionData, { scriptSizes, setScriptSizes } from './session-data';
+import sessionData, { isNewSession, scriptSizes, setScriptSizes } from './session-data';
 import storage, {
   S_CACHE, S_CODE, S_REQUIRE, S_SCRIPT, S_VALUE,
   S_CACHE_PRE, S_CODE_PRE, S_MOD_PRE, S_REQUIRE_PRE, S_SCRIPT_PRE, S_VALUE_PRE,
@@ -207,7 +207,7 @@ export async function initializeDatabase(reset) {
       aliveScripts, removedScripts, maxScriptId, maxScriptPosition, scriptMap, scriptSizes,
     });
   }
-  if (!__.MV3 || !sessionData.init) {
+  if (!__.MV3 || isNewSession) {
     if (allKeys?.length) {
       const set = new Set(keys); // much faster lookup
       const data2 = await storage.api.get(allKeys.filter(k => !set.has(k)));

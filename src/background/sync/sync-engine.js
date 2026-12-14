@@ -16,7 +16,7 @@ import { sortScripts, updateScriptInfo } from '../utils/db';
 import { getNameURI, parseMeta } from '../utils/script';
 import { script as pluginScript } from '../plugin';
 import { parseXml } from '@usync/xml-parser';
-import sessionData from '../utils/session-data';
+import { isNewSession } from '../utils/session-data';
 import {
   events,
   getSyncState,
@@ -1012,7 +1012,7 @@ export function initialize() {
     });
   }
   resetSyncState();
-  if (!__.MV3 || !sessionData.init) {
+  if (!__.MV3 || isNewSession) {
     syncOrRefresh();
   }
   return !!getService();

@@ -9,7 +9,7 @@ import { installedOver } from './on-installed';
 import { getOption, hookOptions, setOption } from './options';
 import { popupPorts } from './popup-tracker';
 import { clearFrameData } from './preinject-core';
-import sessionData, { badges } from './session-data';
+import { badges, isNewSession } from './session-data';
 import storage, { S_CACHE } from './storage';
 import {
   forEachTab, getArea, getTabUrl, injectableRe, openDashboard, tabsOnRemoved, tabsOnUpdated,
@@ -82,7 +82,7 @@ init.then(async () => {
   showBadge = getOption(KEY_SHOW_BADGE);
   badgeColor = getOption(KEY_BADGE_COLOR);
   badgeColorBlocked = getOption(KEY_BADGE_COLOR_BLOCKED);
-  if (!sessionData.init) {
+  if (isNewSession) {
     forEachTab(updateState);
     if (!isApplied) setIcon(); // sets the dimmed icon as default
   }
