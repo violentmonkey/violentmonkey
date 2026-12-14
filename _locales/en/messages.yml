@@ -454,10 +454,6 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: Advanced
-labelAllSites:
-  description: NEW_LOCALE_ITEM
-  message: ''
-  touched: false
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Allow update
@@ -1458,7 +1454,7 @@ visitWebsite:
   message: Visit Website
   touched: false
 vivaldiRuntimeBug:
-  description: NEW_LOCALE_ITEM
+  description: The "discard" term refers to the browser's built-in feature to unload tabs.
   message: >-
     Please discard the tab manually or click "Reload tab" below because the tab
     wasn't injected due to a browser bug.

@@ -10,7 +10,7 @@ import { onRuntimeConnect } from './events';
 import { getFailureReason } from './icon';
 import { addOwnCommands, addPublicCommands, commands, init } from './init';
 import { setMenus } from './page-menu-commands';
-import { badges, popupTabs } from './session-data';
+import { badges } from './session-data';
 import { getFrameArea } from './tabs';
 
 const pending = {};
@@ -107,10 +107,8 @@ onRuntimeConnect[cmdPopup] = (arg, port) => {
   let [tabId, cached] = arg.split(':');
   tabId = +tabId;
   if (!+cached) notifyTab(tabId, true);
-  if (__.MV3) popupTabs[tabId] ||= 1;
   popupPorts.set(tabId, port);
   port.onDisconnect.addListener(() => {
-    if (__.MV3) delete popupTabs[tabId];
     popupPorts.delete(tabId);
     notifyTab(tabId, false);
   });

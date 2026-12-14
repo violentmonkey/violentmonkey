@@ -4,7 +4,6 @@ import { makePause } from '@/common';
 const pBadges = 'b';
 const pDownloads = 'd';
 const pNotifications = 'n';
-const pPopupTabs = 'p';
 const pScriptSizes = 'z';
 const pSkippedTabs = 's';
 const pTabOpeners = 'o';
@@ -21,7 +20,6 @@ export const badges = /** @type {{ [tabId: string]: VMBadgeData }}*/
   (__.MV3 ? makeProxy(pBadges) : {});
 export const downloads = __.MV3 ? makeProxy(pDownloads) : {};
 export const notifications = __.MV3 ? makeProxy(pNotifications) : {};
-export const popupTabs = (__.MV3 ? makeProxy(pPopupTabs) : {});
 export let scriptSizes = /** @type {{ [url:string]: number }} */
   (__.MV3 ? makeProxy(pScriptSizes) : {});
 export const skippedTabs = __.MV3 ? makeProxy(pSkippedTabs) : {};
@@ -37,7 +35,6 @@ let sessionData = __.MV3 && chrome.storage.session.get().then(data => {
       type === pBadges ? badges :
       type === pDownloads ? downloads :
       type === pNotifications ? notifications :
-      type === pPopupTabs ? popupTabs :
       type === pScriptSizes ? scriptSizes :
       type === pSkippedTabs ? skippedTabs :
       type === pTabOpeners && tabOpeners;
