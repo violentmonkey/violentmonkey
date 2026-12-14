@@ -1,3 +1,16 @@
+allSitesOption:
+  description: Option in the dashboard, $1 is replaced with the translation for
+  message: ''
+allSitesOptionHint:
+  description: >-
+    Tooltip of the option in the dashboard, "$1" is replaced with a translation
+    for "Keep original" option.
+  message: ''
+allSitesTag:
+  description: >-
+    All-lowercase hyphenated tag shown in the dashboard as "#tag" without
+    quotes.
+  message: ''
 batchActionDisable:
   description: Tooltip for batch disable (first click).
   message: ''
@@ -433,6 +446,7 @@ labelAdvanced:
 labelAllSites:
   description: NEW_LOCALE_ITEM
   message: ''
+  touched: false
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Frissítés engedélyezése
@@ -661,6 +675,9 @@ labelMcpGrantTitle:
 labelMcpGuide:
   description: Link text pointing to the MCP setup guide.
   message: ''
+labelMcpHideTabTitle:
+  description: Checkbox in the MCP section in settings.
+  message: ''
 labelMcpNoRequests:
   description: Shown when no MCP server is connected and no request is pending.
   message: ''
@@ -671,6 +688,37 @@ labelMcpNoTabs:
   message: ''
 labelMcpPending:
   description: Shown when an MCP server requests a connection. $1 is the port number.
+  message: ''
+labelMcpPrivacy:
+  description: Title of a collapsible group of options in the MCP section in settings.
+  message: ''
+labelMcpTabId:
+  description: >-
+    Column header of the tab ID in the MCP tab list. The user tells this number
+    to the AI agent to point at a tab.
+  message: ''
+labelMcpTabUrl:
+  description: >-
+    Label of radio buttons in the MCP section in settings. Values: hidden, path
+    only, without fragment, full.
+  message: ''
+labelMcpTabUrlFull:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
+  message: ''
+labelMcpTabUrlHidden:
+  description: Name of an option for tab URLs sent to an AI agent.
+  message: ''
+labelMcpTabUrlPath:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
+  message: ''
+labelMcpTabUrlQuery:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
   message: ''
 labelMcpTabs:
   description: Column header of the tab title in the MCP tab list.
@@ -750,9 +798,6 @@ labelSearchScript:
 labelSettings:
   description: Label shown on the top of settings page
   message: Beállítások
-labelShowAllSites:
-  description: NEW_LOCALE_ITEM
-  message: ''
 labelShowOrder:
   description: Label for option in dashboard -> script list
   message: Futtatási sorrend számozásának mutatása
@@ -791,14 +836,11 @@ labelSyncGitCreateMethod:
     Label for the Git file-creation-method select, matching the createMethod
     option key.
   message: ''
-labelSyncGitOwner:
-  description: Label for the Git repository owner input.
-  message: ''
 labelSyncGitPathPrefix:
   description: Label for the Git path-prefix input (folder within the repo).
   message: ''
-labelSyncGitRepo:
-  description: Label for the Git repository name input.
+labelSyncGitRepoUrl:
+  description: Label for the Git repository URL input.
   message: ''
 labelSyncGitToken:
   description: Label for the Git access token input.
@@ -951,6 +993,7 @@ menuFindScriptsShort:
     Short label in popup menu before script search site favicons. Don't forget
     the space after ":" if the translated language separates words with spaces.
   message: ''
+  touched: false
 menuInjectionFailed:
   description: Injection error.
   message: Néhány szkript injektálása nem sikerült.
@@ -1273,9 +1316,6 @@ sortOrder:
 stopTracking:
   description: Button in a script installation dialog when actually tracking local file.
   message: Nyomon követés leállítása
-titleAllSites:
-  description: Tooltip of the "All sites" badge.
-  message: ''
 titleBadgeColor:
   description: Tooltip for option to set badge color.
   message: Normál jelvény szín
@@ -1319,6 +1359,9 @@ titleSearchHintV2:
 
     * Reguláris kifejezések: <code>/\w+?/</code>, <code>/\w+?/gi</code>,
     <code>name:/\w+?/</code>, <code>name+re:"\w+? szóközzel elválasztva"</code>
+titleSyncGitApiBase:
+  description: Hover title for the Git API base URL input.
+  message: ''
 titleSyncGitCreateMethod:
   description: >-
     Hover title for the Git file-creation-method select, explaining when to

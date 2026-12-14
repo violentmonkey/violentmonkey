@@ -1,3 +1,18 @@
+allSitesOption:
+  description: Option in the dashboard, $1 is replaced with the translation for
+  message: إظهار وسم $1 للنصوص البرمجية العامة.
+allSitesOptionHint:
+  description: >-
+    Tooltip of the option in the dashboard, "$1" is replaced with a translation
+    for "Keep original" option.
+  message: >-
+    نص برمجي عام يعمل في كل مكان. يمكنك تقييده بمواقع محددة في إعداداته (إلغاء
+    تحديد "$1") لتحسين الأداء.
+allSitesTag:
+  description: >-
+    All-lowercase hyphenated tag shown in the dashboard as "#tag" without
+    quotes.
+  message: جميع المواقع
 batchActionDisable:
   description: Tooltip for batch disable (first click).
   message: تعطيل جميع السكربتات
@@ -66,7 +81,7 @@ buttonEditClickHint:
     السكربت.
 buttonEditClickHintTouch:
   description: Tooltip for the Edit button in popup on a touch device.
-  message: ''
+  message: يمكنك أيضًا الضغط مطولًا على اسم النص البرمجي.
 buttonEmptyRecycleBin:
   description: Button to empty the recycle bin.
   message: أفرغ سلة المحذوفات الآن!
@@ -106,7 +121,7 @@ buttonOpenExtensionDetails:
   description: >-
     Button in the dashboard banner that opens the extension details page in
     chrome://extensions.
-  message: ''
+  message: افتح تفاصيل الإضافة.
 buttonRecycleBin:
   description: Button to list scripts in recycle bin.
   message: سلة المحذوفات
@@ -133,7 +148,7 @@ buttonRestore:
   message: استعادة
 buttonRetry:
   description: Button to try a failed action again.
-  message: ''
+  message: إعادة المحاولة
 buttonSave:
   description: Button to save modifications of a script.
   message: حفظ
@@ -229,7 +244,7 @@ descEditorOptionsVM:
     كنقاط.
 descFindUrls:
   description: Description of the script search sources setting.
-  message: ''
+  message: قالب رابط واحد في كل سطر. يتم استبدال <%s> باسم الموقع مثل <youtube.com>.
 descScriptTemplate:
   description: Description of script template section.
   message: >-
@@ -418,7 +433,7 @@ hintUseDownloadURL:
   message: استخدم @downloadURL
 hintUserScriptsBanner:
   description: Title of the dashboard banner shown when the browser blocks userscripts.
-  message: ''
+  message: سكربتات المستخدم الخاصة بك لا تعمل
 hintVacuum:
   description: Hint for vacuuming data.
   message: تجاهل الزوائد ومحاولة إعادة تحميل الموارد المفقودة من الذاكرة المؤقتة.
@@ -447,6 +462,7 @@ labelAdvanced:
 labelAllSites:
   description: NEW_LOCALE_ITEM
   message: ''
+  touched: false
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: السماح بالتحديث
@@ -684,6 +700,9 @@ labelMcpGrantTitle:
 labelMcpGuide:
   description: Link text pointing to the MCP setup guide.
   message: تعرّف على كيفية توصيل وكيل ذكاء اصطناعي
+labelMcpHideTabTitle:
+  description: Checkbox in the MCP section in settings.
+  message: إخفاء عناوين علامات التبويب عن الوكيل
 labelMcpNoRequests:
   description: Shown when no MCP server is connected and no request is pending.
   message: لا توجد طلبات معلقة.
@@ -697,6 +716,37 @@ labelMcpPending:
   message: >-
     يرغب خادم MCP على المنفذ $1 في قراءة نصوصك البرمجية وتعديلها. لا تمنح
     الموافقة إلا إذا كنت أنت من قمت بتشغيله.
+labelMcpPrivacy:
+  description: Title of a collapsible group of options in the MCP section in settings.
+  message: خيارات الخصوصية
+labelMcpTabId:
+  description: >-
+    Column header of the tab ID in the MCP tab list. The user tells this number
+    to the AI agent to point at a tab.
+  message: بطاقة تعريف
+labelMcpTabUrl:
+  description: >-
+    Label of radio buttons in the MCP section in settings. Values: hidden, path
+    only, without fragment, full.
+  message: 'عناوين URL لعلامات التبويب المرسلة إلى الوكيل:'
+labelMcpTabUrlFull:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
+  message: كامل
+labelMcpTabUrlHidden:
+  description: Name of an option for tab URLs sent to an AI agent.
+  message: مخفي
+labelMcpTabUrlPath:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
+  message: المسار فقط
+labelMcpTabUrlQuery:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
+  message: بدون الجزء اللاحق (موصى به)
 labelMcpTabs:
   description: Column header of the tab title in the MCP tab list.
   message: علامات التبويب
@@ -704,7 +754,7 @@ labelMcpUnreachable:
   description: >-
     Shown when Violentmonkey stopped retrying to reach the MCP server. $1 is the
     port number.
-  message: ''
+  message: 'خادم MCP على المنفذ $1: غير قابل للوصول.'
 labelName:
   description: Label of script name.
   message: 'الاسم:'
@@ -773,9 +823,6 @@ labelSearchScript:
 labelSettings:
   description: Label shown on the top of settings page
   message: الإعدادات
-labelShowAllSites:
-  description: NEW_LOCALE_ITEM
-  message: ''
 labelShowOrder:
   description: Label for option in dashboard -> script list
   message: عرض مواضع ترتيب التنفيذ
@@ -814,15 +861,12 @@ labelSyncGitCreateMethod:
     Label for the Git file-creation-method select, matching the createMethod
     option key.
   message: 'طريقة إنشاء الملف:'
-labelSyncGitOwner:
-  description: Label for the Git repository owner input.
-  message: 'المالك:'
 labelSyncGitPathPrefix:
   description: Label for the Git path-prefix input (folder within the repo).
   message: 'بادئة المسار: '
-labelSyncGitRepo:
-  description: Label for the Git repository name input.
-  message: 'المستودع:'
+labelSyncGitRepoUrl:
+  description: Label for the Git repository URL input.
+  message: 'عنوان URL للمستودع:'
 labelSyncGitToken:
   description: Label for the Git access token input.
   message: 'رمز الوصول:'
@@ -970,7 +1014,8 @@ menuFindScriptsShort:
   description: >-
     Short label in popup menu before script search site favicons. Don't forget
     the space after ":" if the translated language separates words with spaces.
-  message: ''
+  message: 'البحث عن النصوص البرمجية:'
+  touched: false
 menuInjectionFailed:
   description: Injection error.
   message: تعذّر حقن بعض السكربتات.
@@ -1227,7 +1272,7 @@ popupSettingsHint:
   message: 'النقر بزر الماوس الأيمن: إعدادات النافذة المنبثقة'
 popupSettingsHintTouch:
   description: Hint for the config button in the popup on a touch device
-  message: ''
+  message: 'الضغط المطول: إعدادات النافذة المنبثقة'
 readonly:
   description: Text in the editor's header for non-editable scripts.
   message: للقراءة فقط
@@ -1293,9 +1338,6 @@ sortOrder:
 stopTracking:
   description: Button in a script installation dialog when actually tracking local file.
   message: إيقاف التتبع
-titleAllSites:
-  description: Tooltip of the "All sites" badge.
-  message: ''
 titleBadgeColor:
   description: Tooltip for option to set badge color.
   message: لون الشارة العادي
@@ -1304,7 +1346,7 @@ titleBadgeColorBlocked:
   message: لون الشارة عندما يكون الموقع غير قابل للحقن (في قائمة الحظر أو غير مدعوم)
 titleLargeScript:
   description: Tooltip of the size of a large script. $1 is the size, e.g. 3.5 MB.
-  message: ''
+  message: نص برمجي كبير ($1). يقوم المتصفح بتحميله في كل صفحة يعمل فيها.
 titleSearchHint:
   description: Hover title for search icon in dashboard.
   message: ''
@@ -1325,6 +1367,11 @@ titleSearchHintV2:
     code:"awesome code".* البحث الاستبعادي (negative search): !#tag2
     !name:"unwanted".* التعبيرات النمطية (regular expressions): /\w+?/,
     /\w+?/gi, name:/\w+?/, name+re:"\w+? with space".
+titleSyncGitApiBase:
+  description: Hover title for the Git API base URL input.
+  message: >-
+    عنوان URL الأساسي لواجهة برمجة التطبيقات (API) لهذا الخادم. يجب أن يكون على
+    مضيف المستودع أو نطاق فرعي منه.
 titleSyncGitCreateMethod:
   description: >-
     Hover title for the Git file-creation-method select, explaining when to

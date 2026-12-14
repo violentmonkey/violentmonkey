@@ -1,3 +1,16 @@
+allSitesOption:
+  description: Option in the dashboard, $1 is replaced with the translation for
+  message: ''
+allSitesOptionHint:
+  description: >-
+    Tooltip of the option in the dashboard, "$1" is replaced with a translation
+    for "Keep original" option.
+  message: ''
+allSitesTag:
+  description: >-
+    All-lowercase hyphenated tag shown in the dashboard as "#tag" without
+    quotes.
+  message: ''
 batchActionDisable:
   description: Tooltip for batch disable (first click).
   message: Tüm betikleri devre dışı bırak
@@ -455,6 +468,7 @@ labelAdvanced:
 labelAllSites:
   description: NEW_LOCALE_ITEM
   message: ''
+  touched: false
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Güncellemeye izin ver
@@ -700,6 +714,9 @@ labelMcpGrantTitle:
 labelMcpGuide:
   description: Link text pointing to the MCP setup guide.
   message: Bir YZ ajanı nasıl bağlanacağını öğrenin
+labelMcpHideTabTitle:
+  description: Checkbox in the MCP section in settings.
+  message: ''
 labelMcpNoRequests:
   description: Shown when no MCP server is connected and no request is pending.
   message: Bekleyen istek yok.
@@ -713,6 +730,37 @@ labelMcpPending:
   message: >-
     $1 numaralı bağlantı noktasındaki bir MCP sunucusu, komut dosyalarınızı
     okumak ve düzenlemek istiyor. Yalnızca siz başlatmışsanız onaylayın.
+labelMcpPrivacy:
+  description: Title of a collapsible group of options in the MCP section in settings.
+  message: ''
+labelMcpTabId:
+  description: >-
+    Column header of the tab ID in the MCP tab list. The user tells this number
+    to the AI agent to point at a tab.
+  message: ''
+labelMcpTabUrl:
+  description: >-
+    Label of radio buttons in the MCP section in settings. Values: hidden, path
+    only, without fragment, full.
+  message: ''
+labelMcpTabUrlFull:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
+  message: ''
+labelMcpTabUrlHidden:
+  description: Name of an option for tab URLs sent to an AI agent.
+  message: ''
+labelMcpTabUrlPath:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
+  message: ''
+labelMcpTabUrlQuery:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
+  message: ''
 labelMcpTabs:
   description: Column header of the tab title in the MCP tab list.
   message: Sekmeler
@@ -789,9 +837,6 @@ labelSearchScript:
 labelSettings:
   description: Label shown on the top of settings page
   message: Ayarlar
-labelShowAllSites:
-  description: NEW_LOCALE_ITEM
-  message: ''
 labelShowOrder:
   description: Label for option in dashboard -> script list
   message: Çalıştırma sıralarını göster
@@ -830,15 +875,12 @@ labelSyncGitCreateMethod:
     Label for the Git file-creation-method select, matching the createMethod
     option key.
   message: 'Dosya oluşturma yöntemi:'
-labelSyncGitOwner:
-  description: Label for the Git repository owner input.
-  message: 'Sahibi:'
 labelSyncGitPathPrefix:
   description: Label for the Git path-prefix input (folder within the repo).
   message: 'Yol ön eki:'
-labelSyncGitRepo:
-  description: Label for the Git repository name input.
-  message: 'Depo:'
+labelSyncGitRepoUrl:
+  description: Label for the Git repository URL input.
+  message: ''
 labelSyncGitToken:
   description: Label for the Git access token input.
   message: 'Erişim token''ı:'
@@ -989,6 +1031,7 @@ menuFindScriptsShort:
     Short label in popup menu before script search site favicons. Don't forget
     the space after ":" if the translated language separates words with spaces.
   message: ''
+  touched: false
 menuInjectionFailed:
   description: Injection error.
   message: Bazı betikler enjekte edilemedi.
@@ -1312,9 +1355,6 @@ sortOrder:
 stopTracking:
   description: Button in a script installation dialog when actually tracking local file.
   message: İzlemeyi durdur
-titleAllSites:
-  description: Tooltip of the "All sites" badge.
-  message: ''
 titleBadgeColor:
   description: Tooltip for option to set badge color.
   message: Normal rozet rengi
@@ -1359,6 +1399,9 @@ titleSearchHintV2:
 
     * Düzenli ifadeler: <code>/\w+?/</code>, <code>/\w+?/gi</code>,
     <code>name:/\w+?/</code>, <code>name+re:"\w+? boşluklu"</code>
+titleSyncGitApiBase:
+  description: Hover title for the Git API base URL input.
+  message: ''
 titleSyncGitCreateMethod:
   description: >-
     Hover title for the Git file-creation-method select, explaining when to

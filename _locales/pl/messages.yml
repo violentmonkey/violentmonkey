@@ -1,3 +1,16 @@
+allSitesOption:
+  description: Option in the dashboard, $1 is replaced with the translation for
+  message: Pokaż tag $1 dla skryptów globalnych
+allSitesOptionHint:
+  description: >-
+    Tooltip of the option in the dashboard, "$1" is replaced with a translation
+    for "Keep original" option.
+  message: "Skrypt globalny działa wszędzie. W\_jego ustawieniach możesz ograniczyć go do określonych witryn (odznacz „$1”), co pozwoli poprawić wydajność."
+allSitesTag:
+  description: >-
+    All-lowercase hyphenated tag shown in the dashboard as "#tag" without
+    quotes.
+  message: wszystkie-witryny
 batchActionDisable:
   description: Tooltip for batch disable (first click).
   message: Wyłącz wszystkie skrypty
@@ -225,7 +238,7 @@ descEditorOptionsVM:
     <code>showTrailingSpace</code> pokazuje końcowe spacje jako kropki.
 descFindUrls:
   description: Description of the script search sources setting.
-  message: ''
+  message: "Jeden szablon adresu URL w\_każdym wierszu. Symbol <%s> jest zastępowany nazwą witryny, na przykład <youtube.com>."
 descScriptTemplate:
   description: Description of script template section.
   message: >-
@@ -450,6 +463,7 @@ labelAdvanced:
 labelAllSites:
   description: NEW_LOCALE_ITEM
   message: ''
+  touched: false
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Zezwalaj na aktualizację
@@ -690,6 +704,9 @@ labelMcpGrantTitle:
 labelMcpGuide:
   description: Link text pointing to the MCP setup guide.
   message: Dowiedz się, jak połączyć agenta AI
+labelMcpHideTabTitle:
+  description: Checkbox in the MCP section in settings.
+  message: Ukryj tytuły kart przed agentem
 labelMcpNoRequests:
   description: Shown when no MCP server is connected and no request is pending.
   message: Brak oczekujących żądań.
@@ -701,6 +718,37 @@ labelMcpNoTabs:
 labelMcpPending:
   description: Shown when an MCP server requests a connection. $1 is the port number.
   message: "Serwer MCP na porcie $1 chce odczytać i\_edytować Twoje skrypty. Zatwierdź tylko wtedy, gdy to Ty go uruchomiłeś."
+labelMcpPrivacy:
+  description: Title of a collapsible group of options in the MCP section in settings.
+  message: Opcje prywatności
+labelMcpTabId:
+  description: >-
+    Column header of the tab ID in the MCP tab list. The user tells this number
+    to the AI agent to point at a tab.
+  message: Identyfikator
+labelMcpTabUrl:
+  description: >-
+    Label of radio buttons in the MCP section in settings. Values: hidden, path
+    only, without fragment, full.
+  message: 'Adresy URL kart przesłane do agenta:'
+labelMcpTabUrlFull:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
+  message: pełne
+labelMcpTabUrlHidden:
+  description: Name of an option for tab URLs sent to an AI agent.
+  message: ukryte
+labelMcpTabUrlPath:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
+  message: tylko ścieżka
+labelMcpTabUrlQuery:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
+  message: bez fragmentu (zalecane)
 labelMcpTabs:
   description: Column header of the tab title in the MCP tab list.
   message: Karty
@@ -777,9 +825,6 @@ labelSearchScript:
 labelSettings:
   description: Label shown on the top of settings page
   message: Ustawienia
-labelShowAllSites:
-  description: NEW_LOCALE_ITEM
-  message: ''
 labelShowOrder:
   description: Label for option in dashboard -> script list
   message: Pokaż kolejność wykonywania
@@ -818,15 +863,12 @@ labelSyncGitCreateMethod:
     Label for the Git file-creation-method select, matching the createMethod
     option key.
   message: 'Metoda tworzenia pliku:'
-labelSyncGitOwner:
-  description: Label for the Git repository owner input.
-  message: 'Właściciel:'
 labelSyncGitPathPrefix:
   description: Label for the Git path-prefix input (folder within the repo).
   message: 'Prefiks ścieżki:'
-labelSyncGitRepo:
-  description: Label for the Git repository name input.
-  message: 'Repozytorium:'
+labelSyncGitRepoUrl:
+  description: Label for the Git repository URL input.
+  message: 'Adres URL repozytorium:'
 labelSyncGitToken:
   description: Label for the Git access token input.
   message: 'Token dostępu:'
@@ -968,7 +1010,8 @@ menuFindScriptsShort:
   description: >-
     Short label in popup menu before script search site favicons. Don't forget
     the space after ":" if the translated language separates words with spaces.
-  message: ''
+  message: 'Znajdź skrypty: '
+  touched: false
 menuInjectionFailed:
   description: Injection error.
   message: Nie można wstrzyknąć niektórych skryptów.
@@ -1284,9 +1327,6 @@ sortOrder:
 stopTracking:
   description: Button in a script installation dialog when actually tracking local file.
   message: Przestań śledzić
-titleAllSites:
-  description: Tooltip of the "All sites" badge.
-  message: "Działa w\_każdej witrynie internetowej. Ogranicz swoje witryny w\_ustawieniach skryptu, jeśli nie potrzebujesz ich wszędzie."
 titleBadgeColor:
   description: Tooltip for option to set badge color.
   message: Kolor normalnej plakietki
@@ -1311,6 +1351,9 @@ titleSearchHintV2:
     Hover title for search icon in dashboard. Do not translate content between
     <code>...</code>.
   message: "* Warunki są oddzielone spacjami\n* Wszystkie warunki muszą zostać spełnione\n* Wielkość liter nie ma znaczenia w\_przypadku warunków zapisanych małymi literami (bez cudzysłowów) lub poprzedzonych przedrostkiem <code>re:</code>\n* Wielkość liter ma znaczenie w\_przypadku zapisów mieszanych, tekstów ujętych w\_cudzysłów oraz wyrażeń typu <code>/re/</code> (bez flagi „i”)\n* Wyszukiwanie według metadanych: <code>\"Awesome Script\" \"Description\"</code>\n* Wyszukiwanie według tagów: <code>tag1 #tag2</code>\n* Wyszukiwanie według nazwy skryptu: <code>name:\"awesome name\"</code>\n* Wyszukiwanie według kodu skryptu: <code>code:\"awesome code\"</code>\n* Wyszukiwanie negatywne: <code>!#tag2 !name:\"unwanted\"</code>\n* Wyrażenia regularne: <code>/\\w+?/</code>, <code>/\\w+?/gi</code>, <code>name:/\\w+?/</code>, <code>name+re:\"\\w+? with space\"</code>"
+titleSyncGitApiBase:
+  description: Hover title for the Git API base URL input.
+  message: "Bazowy adres URL API tego serwera. Musi on znajdować się w\_domenie hosta repozytorium lub w\_jej poddomenie."
 titleSyncGitCreateMethod:
   description: >-
     Hover title for the Git file-creation-method select, explaining when to

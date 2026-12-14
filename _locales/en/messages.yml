@@ -1,13 +1,17 @@
 allSitesOption:
-  description: Option in the dashboard, $1 is replaced with the translation for #all-sites.
+  description: Option in the dashboard, $1 is replaced with the translation for
   message: Show $1 tag for global scripts
 allSitesOptionHint:
-  description: Tooltip of the option in the dashboard, "$1" is replaced with a translation for "Keep original" option.
+  description: >-
+    Tooltip of the option in the dashboard, "$1" is replaced with a translation
+    for "Keep original" option.
   message: >-
     A global script runs everywhere. You can limit it to specific sites in its
     settings (uncheck "$1") to improve performance.
 allSitesTag:
-  description: All-lowercase hyphenated tag shown in the dashboard as "#tag" without quotes.
+  description: >-
+    All-lowercase hyphenated tag shown in the dashboard as "#tag" without
+    quotes.
   message: all-sites
 batchActionDisable:
   description: Tooltip for batch disable (first click).
@@ -453,6 +457,7 @@ labelAdvanced:
 labelAllSites:
   description: NEW_LOCALE_ITEM
   message: ''
+  touched: false
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Allow update
@@ -715,9 +720,6 @@ labelMcpTabId:
     Column header of the tab ID in the MCP tab list. The user tells this number
     to the AI agent to point at a tab.
   message: ID
-labelMcpTabs:
-  description: Column header of the tab title in the MCP tab list.
-  message: Tabs
 labelMcpTabUrl:
   description: >-
     Label of radio buttons in the MCP section in settings. Values: hidden, path
@@ -725,22 +727,25 @@ labelMcpTabUrl:
   message: 'Tab URLs sent to the agent:'
 labelMcpTabUrlFull:
   description: >-
-    Name of an option for tab URLs sent to an AI agent. An example
-    URL is shown after it.
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
   message: full
 labelMcpTabUrlHidden:
   description: Name of an option for tab URLs sent to an AI agent.
   message: hidden
 labelMcpTabUrlPath:
   description: >-
-    Name of an option for tab URLs sent to an AI agent. An example
-    URL is shown after it.
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
   message: path only
 labelMcpTabUrlQuery:
   description: >-
-    Name of an option for tab URLs sent to an AI agent. An example
-    URL is shown after it.
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
   message: without fragment (recommended)
+labelMcpTabs:
+  description: Column header of the tab title in the MCP tab list.
+  message: Tabs
 labelMcpUnreachable:
   description: >-
     Shown when Violentmonkey stopped retrying to reach the MCP server. $1 is the
@@ -1005,6 +1010,7 @@ menuFindScriptsShort:
     Short label in popup menu before script search site favicons. Don't forget
     the space after ":" if the translated language separates words with spaces.
   message: 'Find scripts: '
+  touched: false
 menuInjectionFailed:
   description: Injection error.
   message: Could not inject some scripts.

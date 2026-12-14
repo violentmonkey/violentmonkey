@@ -1,3 +1,18 @@
+allSitesOption:
+  description: Option in the dashboard, $1 is replaced with the translation for
+  message: הצג תגית $1 עבור סקריפטים גלובליים
+allSitesOptionHint:
+  description: >-
+    Tooltip of the option in the dashboard, "$1" is replaced with a translation
+    for "Keep original" option.
+  message: >-
+    סקריפט גלובלי פועל בכל מקום. ניתן להגביל אותו לאתרים מסוימים בהגדרות שלו
+    (בטל סימון "$1") כדי לשפר ביצועים.
+allSitesTag:
+  description: >-
+    All-lowercase hyphenated tag shown in the dashboard as "#tag" without
+    quotes.
+  message: כל-האתרים
 batchActionDisable:
   description: Tooltip for batch disable (first click).
   message: השבת את כל הסקריפטים
@@ -64,7 +79,7 @@ buttonEditClickHint:
   message: ניתן גם ללחוץ לחיצה ימנית, Ctrl+לחיצה או לחיצה בגלגלת על שם הסקריפט.
 buttonEditClickHintTouch:
   description: Tooltip for the Edit button in popup on a touch device.
-  message: ''
+  message: ניתן גם ללחוץ לחיצה ארוכה על שם הסקריפט.
 buttonEmptyRecycleBin:
   description: Button to empty the recycle bin.
   message: רוקן את סל המיחזור כעת!
@@ -104,7 +119,7 @@ buttonOpenExtensionDetails:
   description: >-
     Button in the dashboard banner that opens the extension details page in
     chrome://extensions.
-  message: ''
+  message: פתח פרטי תוסף
 buttonRecycleBin:
   description: Button to list scripts in recycle bin.
   message: סל המיחזור
@@ -131,7 +146,7 @@ buttonRestore:
   message: שחזר
 buttonRetry:
   description: Button to try a failed action again.
-  message: ''
+  message: נסה שוב
 buttonSave:
   description: Button to save modifications of a script.
   message: שמור
@@ -222,7 +237,7 @@ descEditorOptionsVM:
     בעת השמירה, <code>showTrailingSpace</code> מציג רווחים נגררים כנקודות.
 descFindUrls:
   description: Description of the script search sources setting.
-  message: ''
+  message: תבנית כתובת URL אחת בשורה. <%s> מוחלף בשם האתר, כמו <youtube.com>.
 descScriptTemplate:
   description: Description of script template section.
   message: >-
@@ -404,7 +419,7 @@ hintUseDownloadURL:
   message: השתמש ב-@downloadURL
 hintUserScriptsBanner:
   description: Title of the dashboard banner shown when the browser blocks userscripts.
-  message: ''
+  message: סקריפטי המשתמש שלך אינם פועלים
 hintVacuum:
   description: Hint for vacuuming data.
   message: מחק משאבים מיותרים ונסה לטעון מחדש משאבים חסרים במטמון.
@@ -433,6 +448,7 @@ labelAdvanced:
 labelAllSites:
   description: NEW_LOCALE_ITEM
   message: ''
+  touched: false
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: אפשר עדכון
@@ -667,6 +683,9 @@ labelMcpGrantTitle:
 labelMcpGuide:
   description: Link text pointing to the MCP setup guide.
   message: למד כיצד לחבר סוכן AI
+labelMcpHideTabTitle:
+  description: Checkbox in the MCP section in settings.
+  message: הסתר כותרות כרטיסיות מהסוכן
 labelMcpNoRequests:
   description: Shown when no MCP server is connected and no request is pending.
   message: אין בקשות ממתינות.
@@ -680,6 +699,37 @@ labelMcpPending:
   message: >-
     שרת MCP ביציאה $1 מבקש לקרוא ולערוך את הסקריפטים שלך. אשר רק אם אתה הפעלת
     אותו.
+labelMcpPrivacy:
+  description: Title of a collapsible group of options in the MCP section in settings.
+  message: אפשרויות פרטיות
+labelMcpTabId:
+  description: >-
+    Column header of the tab ID in the MCP tab list. The user tells this number
+    to the AI agent to point at a tab.
+  message: מזהה
+labelMcpTabUrl:
+  description: >-
+    Label of radio buttons in the MCP section in settings. Values: hidden, path
+    only, without fragment, full.
+  message: 'כתובות URL של כרטיסיות הנשלחות לסוכן:'
+labelMcpTabUrlFull:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
+  message: מלא
+labelMcpTabUrlHidden:
+  description: Name of an option for tab URLs sent to an AI agent.
+  message: מוסתר
+labelMcpTabUrlPath:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
+  message: נתיב בלבד
+labelMcpTabUrlQuery:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
+  message: ללא מקטע (מומלץ)
 labelMcpTabs:
   description: Column header of the tab title in the MCP tab list.
   message: כרטיסיות
@@ -687,7 +737,7 @@ labelMcpUnreachable:
   description: >-
     Shown when Violentmonkey stopped retrying to reach the MCP server. $1 is the
     port number.
-  message: ''
+  message: 'שרת MCP ביציאה $1: לא זמין'
 labelName:
   description: Label of script name.
   message: 'שם:'
@@ -756,9 +806,6 @@ labelSearchScript:
 labelSettings:
   description: Label shown on the top of settings page
   message: הגדרות
-labelShowAllSites:
-  description: NEW_LOCALE_ITEM
-  message: ''
 labelShowOrder:
   description: Label for option in dashboard -> script list
   message: הצג מיקומים בסדר ההרצה
@@ -797,15 +844,12 @@ labelSyncGitCreateMethod:
     Label for the Git file-creation-method select, matching the createMethod
     option key.
   message: 'שיטת יצירת קבצים: '
-labelSyncGitOwner:
-  description: Label for the Git repository owner input.
-  message: 'בעלים: '
 labelSyncGitPathPrefix:
   description: Label for the Git path-prefix input (folder within the repo).
   message: 'קידומת נתיב: '
-labelSyncGitRepo:
-  description: Label for the Git repository name input.
-  message: 'מאגר: '
+labelSyncGitRepoUrl:
+  description: Label for the Git repository URL input.
+  message: 'כתובת מאגר: '
 labelSyncGitToken:
   description: Label for the Git access token input.
   message: 'אסימון גישה: '
@@ -859,7 +903,7 @@ labelTopLevelAwait:
   description: >-
     Label of a script setting in custom meta data editor, $1 is replaced with
     <await>
-  message: ''
+  message: '$1 ברמה עליונה: '
 labelTranslator:
   description: Label of translator.
   message: ''
@@ -948,7 +992,8 @@ menuFindScriptsShort:
   description: >-
     Short label in popup menu before script search site favicons. Don't forget
     the space after ":" if the translated language separates words with spaces.
-  message: ''
+  message: 'מצא סקריפטים: '
+  touched: false
 menuInjectionFailed:
   description: Injection error.
   message: לא ניתן היה להזריק חלק מהסקריפטים.
@@ -1201,7 +1246,7 @@ popupSettingsHint:
   message: 'לחיצה ימנית: הגדרות תפריט קופץ'
 popupSettingsHintTouch:
   description: Hint for the config button in the popup on a touch device
-  message: ''
+  message: 'לחיצה ארוכה: הגדרות תפריט קופץ'
 readonly:
   description: Text in the editor's header for non-editable scripts.
   message: לקריאה בלבד
@@ -1267,9 +1312,6 @@ sortOrder:
 stopTracking:
   description: Button in a script installation dialog when actually tracking local file.
   message: הפסק מעקב
-titleAllSites:
-  description: Tooltip of the "All sites" badge.
-  message: ''
 titleBadgeColor:
   description: Tooltip for option to set badge color.
   message: צבע תג רגיל
@@ -1278,7 +1320,7 @@ titleBadgeColorBlocked:
   message: צבע תג כאשר האתר אינו ניתן להזרקה (ברשימת חסימה או לא נתמך)
 titleLargeScript:
   description: Tooltip of the size of a large script. $1 is the size, e.g. 3.5 MB.
-  message: ''
+  message: סקריפט גדול ($1). הדפדפן טוען אותו בכל דף שבו הוא פועל.
 titleSearchHint:
   description: Hover title for search icon in dashboard.
   message: ''
@@ -1310,6 +1352,11 @@ titleSearchHintV2:
 
     * ביטויים רגולריים: <code>/\w+?/</code>, <code>/\w+?/gi</code>,
     <code>name:/\w+?/</code>, <code>name+re:"\w+? with space"</code>
+titleSyncGitApiBase:
+  description: Hover title for the Git API base URL input.
+  message: >-
+    כתובת בסיס ה-API של שרת זה. היא חייבת להיות במארח של המאגר או בתת-דומיין
+    שלו.
 titleSyncGitCreateMethod:
   description: >-
     Hover title for the Git file-creation-method select, explaining when to
@@ -1323,13 +1370,13 @@ titleSyncGitToken:
   message: דרושה גישת קריאה/כתיבה לתוכן המאגר (המאגר חייב להיות קיים מראש).
 toggleIncognito:
   description: Label of incognito mode icon.
-  message: ''
+  message: גלישה בסתר + מצב רגיל
 toggleIncognitoNot:
   description: Label of incognito mode icon.
-  message: ''
+  message: מצב רגיל בלבד
 toggleIncognitoOnly:
   description: Label of incognito mode icon.
-  message: ''
+  message: גלישה בסתר בלבד
 toggleInjection:
   description: Label for a keyboard shortcut.
   message: הפעל/כבה הזרקת סקריפטי משתמש
@@ -1385,4 +1432,6 @@ visitWebsite:
   touched: false
 vivaldiRuntimeBug:
   description: NEW_LOCALE_ITEM
-  message: ''
+  message: >-
+    אנא השלך את הכרטיסייה ידנית או לחץ על "טען כרטיסייה מחדש" למטה, מכיוון
+    שהכרטיסייה לא הוזרקה עקב באג בדפדפן.
