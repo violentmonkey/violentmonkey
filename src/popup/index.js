@@ -35,10 +35,11 @@ Object.assign(handlers, {
       return setPopup(data, src);
     }
   },
-  [cmdPopupPort]: connectPort,
 });
+if (__.MV3) handlers[cmdPopupPort] = connectPort;
 
-async function setPopup(data, { [kFrameId]: frameId, url }) {
+async function setPopup(data, src) {
+  const { [kFrameId]: frameId, url } = src;
   /* SetPopup from a sub-frame may come first so we need to wait for the main page
    * because we only show the iframe menu for unique scripts that don't run in the main page */
   const isTop = frameId === 0;
@@ -48,6 +49,7 @@ async function setPopup(data, { [kFrameId]: frameId, url }) {
       url,
       [kTop]: isTop,
       [IDS]: dataIds,
+      tab: IS_FIREFOX && src.tab,
     }));
   }
   if (!isTop) await mutex;
@@ -144,9 +146,9 @@ async function initialize() {
   idMapMain = {};
   idMapFrames = {};
   Object.assign(store, emptyStore());
-  let [cached, data, [failure, reason, reason2]] = bgData[pgPopup]
+  let [cached, data, [failure, reason, reason2]] = __.MV3 && bgData[pgPopup]
     || await sendCmdDirectly('InitPopup');
-  delete bgData[pgPopup];
+  if (__.MV3) delete bgData[pgPopup];
   if (!reason) {
     failure = '';
   } else if (reason === INJECT_INTO) {

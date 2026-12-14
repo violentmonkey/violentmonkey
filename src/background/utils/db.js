@@ -62,8 +62,8 @@ addOwnCommands({
   CheckRemove: checkRemove,
   RemoveScripts: removeScripts,
   GetData: getData,
-  GetMoreIds: ({ url, [kTop]: isTop, [IDS]: ids }, src) =>
-    getScriptsByURL(url, getFrameArea(isTop, IS_FIREFOX && src.tab), null, ids),
+  GetMoreIds: ({ url, [kTop]: isTop, [IDS]: ids, tab }) =>
+    getScriptsByURL(url, getFrameArea(isTop, tab), null, ids),
   /** @return {VMScript} */
   GetScript: getScript,
   GetSizes: getSizes,

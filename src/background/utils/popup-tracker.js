@@ -106,7 +106,7 @@ async function augmentSetPopup(tabId, data, src, key) {
 onRuntimeConnect[cmdPopup] = (arg, port) => {
   let [tabId, cached] = arg.split(':');
   tabId = +tabId;
-  if (!cached) notifyTab(tabId, true);
+  if (!+cached) notifyTab(tabId, true);
   if (__.MV3) popupTabs[tabId] ||= 1;
   popupPorts.set(tabId, port);
   port.onDisconnect.addListener(() => {
