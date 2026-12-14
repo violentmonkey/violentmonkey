@@ -17,9 +17,9 @@ import { getSortCollator } from './util';
 
 /** @type {{ [key:string]: SortMode }} */
 let items;
-export const popup = location.pathname.startsWith('/popup');
 
 export const getSortModes = (icons) => {
+  const popup = !icons;
   const collator = getSortCollator();
   const cmpName = popup ?
     /** @param {UIScriptPopup} a
