@@ -16,11 +16,13 @@ addPublicCommands({
    * @return {Promise<browser.cookies.Cookie[]>}
    */
   async CookieList(data, src) {
+    const script = scriptMap[data.scriptId];
     const httpOnlyEnabled = checkCookieOpts(data, src, FIRST_PARTY);
     const res = await browser.cookies.getAll(data);
-    return httpOnlyEnabled
-      ? res
-      : res.filter(c => !c.httpOnly);
+    // `domain` also returns cookies of its subdomains, so each one must match the script too
+    const byDomain = !data.url && data.domain;
+    return res.filter(c => (httpOnlyEnabled || !c.httpOnly)
+      && (!byDomain || testScript(`https://${c.domain.replace(/^\./, '')}${c.path}`, script)));
   },
 
   /**
