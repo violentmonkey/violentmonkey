@@ -1,3 +1,5 @@
+import { ICON_PREFIX } from '@/common/consts-ext';
+
 export const isHiDPI = matchMedia('screen and (min-resolution: 144dpi)').matches;
 
 if (IS_FIREFOX) { // Firefox doesn't show favicon

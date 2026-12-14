@@ -74,7 +74,7 @@ import 'codemirror/addon/hint/show-hint';
 import 'codemirror/addon/hint/javascript-hint';
 import 'codemirror/addon/hint/anyword-hint';
 import { debounce, getUniqId, i18n } from '@/common';
-import { ESC_STR_RE, GM4_ALIAS, GM_API_NAMES } from '@/common/consts';
+import { ESC_STR_RE, GM4_ALIAS } from '@/common/consts';
 import hookSetting from '@/common/hook-setting';
 import { sendCmdDirectly } from '@/common/messaging';
 import { deepEqual, forEachEntry, objectPick } from '@/common/object';
@@ -82,7 +82,7 @@ import './code-autocomplete';
 import CodeMirror from 'codemirror';
 import cmDefaults from './code-defaults';
 import './code-js-mixed-mode';
-import { getUserScriptMetaHint } from './code-userscript-hint';
+import { getUserScriptMetaHint, GM_API_NAMES } from './code-userscript-hint';
 import { killTrailingSpaces } from './code-trailing-spaces';
 
 const CTRL_OPEN = getUniqId('\x02', false, 32);

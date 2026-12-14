@@ -3,6 +3,7 @@ import Modal from './modal';
 import Message from './message';
 import { i18n } from '@/common';
 import { VM_HOME } from '@/common/consts';
+import { extensionRoot, VM_PAGE } from '@/common/consts-ext';
 import { trueJoin } from '@/common/string';
 
 /** Showing unexpected errors in UI so that the users can notify us */
@@ -212,7 +213,7 @@ if (getAsFileSystemHandle) {
     // Some apps provide the file's URL in a text dataTransfer item.
     const url = evt.dataTransfer.getData('text');
     const handle = await item::getAsFileSystemHandle();
-    const isNewWindow = hasKeyModifiers(evt) || location.pathname !== path;
+    const isNewWindow = VM_PAGE !== 'c' || hasKeyModifiers(evt);
     const wnd = isNewWindow ? window.open(path) : window;
     // Transfer the handle to the new window (required in some versions of Chrome)
     const structuredClone = isNewWindow && wnd.structuredClone; // Chrome 98+

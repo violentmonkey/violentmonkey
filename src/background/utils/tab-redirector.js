@@ -2,6 +2,7 @@ import { browserWindows, getTab, i18n, isRemote, noop } from '@/common';
 import browser from '@/common/browser';
 import { executeScript } from '@/common/browser-scripts-api';
 import { FILE_GLOB_ALL, kMainFrame, NO_CACHE, pgConfirm } from '@/common/consts';
+import { extensionOptionsPage, extensionRoot } from '@/common/consts-ext';
 import { sendTabCmd } from '@/common/messaging';
 import cache from './cache';
 import { addPublicCommands } from './init';

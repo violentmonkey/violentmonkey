@@ -2,6 +2,7 @@ import { CloseCode, ErrorCode, createClient, ToolCallError } from '@violentmonke
 import browser from '@/common/browser';
 import { i18n, keepAlive, tryUrl } from '@/common';
 import { VM_HOME } from '@/common/consts';
+import { extensionOptionsPage } from '@/common/consts-ext';
 import { kMcpHideTabTitle, kMcpTabUrl } from '@/common/options-defaults';
 import { getScriptRunAt } from '@/common/script';
 import {

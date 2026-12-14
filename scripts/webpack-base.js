@@ -9,8 +9,7 @@ const PUBLIC_LIB = '/public/lib';
 const sharedPlugins = [
   new InlineConstantExportsPlugin([
     RegExp(`src/(${[
-      'common/consts',
-      'common/consts-sync',
+      'common/consts[^.]*',
       'common/options-defaults',
       'background/utils/dnr',
       'background/utils/on-installed',

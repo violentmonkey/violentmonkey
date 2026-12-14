@@ -1,4 +1,5 @@
 import { ref } from 'vue';
+import { VM_PAGE } from '@/common/consts-ext';
 import options from '@/common/options';
 import { isTouch } from '../util';
 import './style.css';
@@ -78,8 +79,7 @@ customCssElem = setStyle(localStorage[CACHE_KEY] || '');
 
 options.hook((changes) => {
   let v;
-  if ((v = changes.editorTheme) != null
-  && !global.location.pathname.startsWith('/popup')) {
+  if (VM_PAGE !== 'p' && (v = changes.editorTheme) != null) {
     styleTheme = setStyle(v, styleTheme);
   }
   if ((v = changes.uiTheme) != null) {

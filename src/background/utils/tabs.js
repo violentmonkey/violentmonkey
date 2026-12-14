@@ -1,6 +1,7 @@
 import { browserWindows, getActiveTab, i18n, makePause, noop } from '@/common';
 import browser from '@/common/browser';
 import { AREA_INCOGNITO, AREA_TOP } from '@/common/consts';
+import { extensionOptionsPage, extensionRoot } from '@/common/consts-ext';
 import { sendTabCmd } from '@/common/messaging';
 import { addOwnCommands, addPublicCommands, commands, init } from './init';
 import { getOption } from './options';

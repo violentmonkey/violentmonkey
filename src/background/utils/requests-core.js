@@ -1,5 +1,6 @@
 import { isEmpty, noop } from '@/common';
 import browser from '@/common/browser';
+import { extensionOrigin } from '@/common/consts-ext';
 import { forEachEntry } from '@/common/object';
 import { buffer2string } from '@/common/util';
 import { CHROME } from './ua';

@@ -3,6 +3,7 @@
 import browser from './browser';
 import { memoize } from '@/common/util';
 import { U8_fromBase64 } from '@/common/consts';
+import { ICON_PREFIX } from '@/common/consts-ext';
 
 /** @type {typeof browser.windows} */
 export let browserWindows;

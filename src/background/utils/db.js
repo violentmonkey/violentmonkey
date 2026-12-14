@@ -3,6 +3,7 @@ import {
   AREA_INCOGNITO, AREA_TOP, CACHE_KEYS, FETCH_OPTS, INCOGNITO, INFERRED, kDownloads, kTag, PROMISE,
   REQ_KEYS, TIMEOUT_24HOURS, TIMEOUT_WEEK, TL_AWAIT, VALUE_IDS,
 } from '@/common/consts';
+import { ICON_PREFIX } from '@/common/consts-ext';
 import { deepCopy, deepSize, forEachEntry, forEachKey, forEachValue } from '@/common/object';
 import {
   getScriptHome, getScriptName, getScriptPrettyUrl, getScriptRunAt, getScriptsTags,

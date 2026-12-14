@@ -6,6 +6,7 @@ import {
   __CODE, AREA_TOP, BLACKLIST, CACHE_KEYS, GLOB_ALL, kDownloadMode, kMainFrame, kSubFrame, REQ_KEYS,
   UNWRAP, VALUE_IDS, XHR_COOKIE_RE,
 } from '@/common/consts';
+import { extensionRoot } from '@/common/consts-ext';
 import { sendTabCmd } from '@/common/messaging';
 import { forEachEntry, objectSet } from '@/common/object';
 import { kGmDownloadViaApi, kPageMenuCommands } from '@/common/options-defaults';

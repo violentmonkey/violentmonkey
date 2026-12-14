@@ -239,6 +239,7 @@
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import browser from '@/common/browser';
 import { kSortExec, kDiscard, VM_DOCS_INJECT_INTO, VM_DOCS_MATCHING } from '@/common/consts';
+import { extensionManifest } from '@/common/consts-ext';
 import options from '@/common/options';
 import optionsDefaults, {
   kFiltersPopup, kFindUrls, kPopupWidth, kUpdateEnabledScriptsOnly,

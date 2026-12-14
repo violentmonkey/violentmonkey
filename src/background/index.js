@@ -1,5 +1,6 @@
 import browser from '@/common/browser';
 import { getActiveTab, makePause } from '@/common';
+import { extensionOrigin, extensionRoot } from '@/common/consts-ext';
 import { deepCopy } from '@/common/object';
 import setClipboard from '@/common/clipboard';
 import { handleHotkeyOrMenu } from './utils/icon';

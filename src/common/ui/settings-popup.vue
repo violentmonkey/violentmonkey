@@ -77,6 +77,7 @@
 
 <script>
 import { browserWindows, debounce, i18n } from '@/common';
+import { VM_PAGE } from '@/common/consts-ext';
 import { mapEntry } from '@/common/object';
 import optionsDefaults, { kFindUrls, kPopupWidth } from '@/common/options-defaults';
 import { getActiveElement } from '@/common/ui';
@@ -119,12 +120,12 @@ import { computed, onMounted, reactive, ref, watch } from 'vue';
 import Icon from '@/common/ui/icon.vue';
 import Tooltip from '@/common/ui/tooltip';
 import SettingCheck from './setting-check.vue';
-import ScriptSortModes, { getSortModes, popup } from './script-sort-modes.vue';
+import ScriptSortModes, { getSortModes } from './script-sort-modes.vue';
 import SettingText from './setting-text.vue';
 
 let popupWidthDragging;
 
-const info = ref(!popup);
+const info = ref(VM_PAGE === 'o');
 const settings = reactive({});
 const popupWidth = ref();
 const $popupWidthNumber = ref();

@@ -2,6 +2,7 @@ import { executeScript, extensionDetailsUrl, registerInjector } from '@/common/b
 import { getActiveTab, i18n, noop } from '@/common';
 import browser from '@/common/browser';
 import { cmdPopup, cmdPopupPort, kDiscard, kMainFrame } from '@/common/consts';
+import { extensionManifestAction } from '@/common/consts-ext';
 import { sendTabCmd } from '@/common/messaging';
 import broadcast from './broadcast';
 import cache from './cache';
@@ -78,7 +79,7 @@ addPublicCommands({
 });
 
 browser.webRequest.onBeforeRequest.addListener(prefetchSetPopup, {
-  urls: [chrome.runtime.getURL(extensionManifest[BROWSER_ACTION].default_popup)],
+  urls: [chrome.runtime.getURL(extensionManifestAction.default_popup)],
   types: [kMainFrame],
 });
 

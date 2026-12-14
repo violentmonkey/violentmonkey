@@ -1,4 +1,5 @@
 import { isDataUri, isValidHttpUrl } from '@/common';
+import { ICON_PREFIX } from '@/common/consts-ext';
 import { sendCmdDirectly } from '@/common/messaging';
 
 // TODO: convert this into a component tag e.g. <safe-icon>

@@ -1,5 +1,6 @@
 import { isCdnUrlRe, isDataUri, isRemote, keepAlive, tryUrl, promiseResolvers } from '@/common';
 import { NO_CACHE, VM_HOME } from '@/common/consts';
+import { extensionOrigin, extensionRoot } from '@/common/consts-ext';
 import limitConcurrency from '@/common/limit-concurrency';
 import { makeRaw } from '@/common/string';
 import { addOwnCommands } from './init';

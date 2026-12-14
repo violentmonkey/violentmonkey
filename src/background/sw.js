@@ -2,6 +2,7 @@ import { registerInjector } from '@/common/browser-scripts-api';
 import {
   BGDATA, kAlarmRemove, kAlarmSync, kAlarmUpdate, kNotifications, pgOptions, pgPopup,
 } from '@/common/consts';
+import { extensionRoot } from '@/common/consts-ext';
 import { onClientMessage } from '@/common/messaging-sw';
 import { makeOptionsDataQuery } from '@/common/util';
 import { autoSync } from './sync/sync-engine';

@@ -1,5 +1,6 @@
 import { i18n, tryUrl } from '.';
 import { HOMEPAGE_URL, INFERRED, kTag, RUN_AT_RE, SUPPORT_URL } from './consts';
+import { extensionRoot } from './consts-ext';
 import { getLocaleString } from './string';
 
 /** Built-in tag of the scripts that run on all sites, shown when its option is on */

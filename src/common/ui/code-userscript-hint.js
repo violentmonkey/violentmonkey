@@ -1,12 +1,40 @@
 import { USERSCRIPT_META_HEADERS } from '@/common/userscript-meta';
 
+export const GM_API_NAMES = [
+  'GM',
+  'GM_addElement',
+  'GM_addStyle',
+  'GM_addValueChangeListener',
+  'GM_cookie',
+  'GM_deleteValue',
+  'GM_deleteValues',
+  'GM_download',
+  'GM_getResourceText',
+  'GM_getResourceURL',
+  'GM_getValue',
+  'GM_getValues',
+  'GM_info',
+  'GM_listValues',
+  'GM_log',
+  'GM_mcp',
+  'GM_notification',
+  'GM_openInTab',
+  'GM_registerMenuCommand',
+  'GM_removeValueChangeListener',
+  'GM_setClipboard',
+  'GM_setValue',
+  'GM_setValues',
+  'GM_unregisterMenuCommand',
+  'GM_xmlhttpRequest',
+  'unsafeWindow',
+];
 const USERSCRIPT_OPEN_RE = /^\s*\/\/[\x20\t]*==UserScript==\s*$/;
 const USERSCRIPT_CLOSE_RE = /^\s*\/\/[\x20\t]*==\/UserScript==/;
 
 /**
  * Last `// ==UserScript==` at or above `maxLine`.
- * @param {CodeMirror.Editor} cm 
- * @param {number} maxLine 
+ * @param {CodeMirror.Editor} cm
+ * @param {number} maxLine
  * @returns {number}
  */
 function getLastUserScriptOpenLine(cm, maxLine) {
@@ -20,8 +48,8 @@ function getLastUserScriptOpenLine(cm, maxLine) {
 }
 
 /**
- * @param {number} line 
- * @param {number} userScriptOpenLine 
+ * @param {number} line
+ * @param {number} userScriptOpenLine
  * @returns {boolean}
  */
 function isCursorBelowUserScriptOpen(line, userScriptOpenLine) {
@@ -29,9 +57,9 @@ function isCursorBelowUserScriptOpen(line, userScriptOpenLine) {
 }
 
 /**
- * @param {CodeMirror.Editor} cm 
- * @param {number} line 
- * @param {number} userScriptOpenLine 
+ * @param {CodeMirror.Editor} cm
+ * @param {number} line
+ * @param {number} userScriptOpenLine
  * @returns {boolean}
  */
 function isCursorAboveUserScriptClose(cm, line, userScriptOpenLine) {

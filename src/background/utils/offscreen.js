@@ -1,4 +1,5 @@
 import { cmdOffscreen } from '@/common/consts';
+import { extensionRoot } from '@/common/consts-ext';
 import { getClients, rejectPending, sendCmdTo } from '@/common/messaging-sw';
 
 /** @type {chrome.runtime.Port | Promise} */

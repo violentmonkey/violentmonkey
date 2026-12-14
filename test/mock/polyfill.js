@@ -21,7 +21,7 @@ global.browser = {
     getURL: path => path,
     getManifest: () => ({
       icons: { 16: '' },
-      options_ui: {},
+      options_ui: { page: 'a' },
     }),
     getPlatformInfo: async () => ({}),
   },

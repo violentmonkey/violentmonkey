@@ -25,23 +25,14 @@ export const { apply: safeApply } = Reflect;
 export const hasOwnProperty = /*@__PURE__*/safeApply.call.bind(({}).hasOwnProperty);
 export const safeCall = /*@__PURE__*/Object.call.bind(Object.call);
 export const IS_APPLIED = 'isApplied';
-export const extensionRoot = /*@__PURE__*/chrome.runtime.getURL('/');
-export const extensionOrigin = /*@__PURE__*/extensionRoot.slice(0, -1);
-export const extensionManifest = __.EXT && /*@__PURE__*/chrome.runtime.getManifest();
-// Using getURL because in Firefox manifest contains resolved (full) URLs
-export const extensionOptionsPage = __.EXT &&
-  /*@__PURE__*/chrome.runtime.getURL(extensionManifest.options_ui.page).split('#', 1)[0];
-export const ICON_PREFIX = __.EXT &&
-  /*@__PURE__*/chrome.runtime.getURL(extensionManifest.icons[16].replace('16.png', ''));
 export const TAB_SCRIPTS = SCRIPTS;
 export const TAB_SETTINGS = 'settings';
 export const TAB_ABOUT = 'about';
 export const TAB_RECYCLE = 'recycleBin';
 export const ROUTE_NEW_SCRIPT = '_new';
-export const BROWSER_ACTION = __.MV3 ? 'action' : 'browser_action';
 export const kDocumentId = 'documentId';
 export const kFrameId = 'frameId';
 export const INJECT = 'inject';
 export const MULTI = 'multi';
 export const kWindowId = 'windowId';
-export let IS_FIREFOX_MV2 = !__.MV3 && /*@__PURE__*/ +extensionRoot.startsWith('moz-');
+export let IS_FIREFOX_MV2 = !__.MV3 && location.protocol[0] === 'm'/*moz-extension*/;
