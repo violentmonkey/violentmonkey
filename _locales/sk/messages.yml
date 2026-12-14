@@ -1,3 +1,18 @@
+allSitesOption:
+  description: Option in the dashboard, $1 is replaced with the translation for
+  message: Zobraziť značku $1 pre globálne skripty
+allSitesOptionHint:
+  description: >-
+    Tooltip of the option in the dashboard, "$1" is replaced with a translation
+    for "Keep original" option.
+  message: >-
+    Globálny skript beží všade. V jeho nastaveniach ho môžete obmedziť na
+    konkrétne stránky (zrušte začiarknutie políčka "$1"“), čím zvýšite výkon.
+allSitesTag:
+  description: >-
+    All-lowercase hyphenated tag shown in the dashboard as "#tag" without
+    quotes.
+  message: vsetky-stranky
 batchActionDisable:
   description: Tooltip for batch disable (first click).
   message: Zakázať všetky skripty
@@ -229,7 +244,9 @@ descEditorOptionsVM:
     <code>showTrailingSpace</code> zobrazuje medzery na konci riadkov ako bodky.
 descFindUrls:
   description: Description of the script search sources setting.
-  message: ''
+  message: >-
+    Jedna šablóna URL na riadok. <%s> sa nahradí názvom stránky, napríklad
+    <youtube.com>.
 descScriptTemplate:
   description: Description of script template section.
   message: >-
@@ -455,6 +472,7 @@ labelAdvanced:
 labelAllSites:
   description: NEW_LOCALE_ITEM
   message: ''
+  touched: false
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Povoliť aktualizácie
@@ -697,6 +715,9 @@ labelMcpGrantTitle:
 labelMcpGuide:
   description: Link text pointing to the MCP setup guide.
   message: Zistite, ako pripojiť agenta AI
+labelMcpHideTabTitle:
+  description: Checkbox in the MCP section in settings.
+  message: Skryť názvy kariet pred agentom
 labelMcpNoRequests:
   description: Shown when no MCP server is connected and no request is pending.
   message: Žiadne čakajúce žiadosti.
@@ -710,6 +731,37 @@ labelMcpPending:
   message: >-
     Server MCP na porte $1 chce čítať a upravovať vaše skripty. Schváľte to len
     vtedy, ak ste ho spustili vy.
+labelMcpPrivacy:
+  description: Title of a collapsible group of options in the MCP section in settings.
+  message: Nastavenia ochrany súkromia
+labelMcpTabId:
+  description: >-
+    Column header of the tab ID in the MCP tab list. The user tells this number
+    to the AI agent to point at a tab.
+  message: ID
+labelMcpTabUrl:
+  description: >-
+    Label of radio buttons in the MCP section in settings. Values: hidden, path
+    only, without fragment, full.
+  message: 'URL adresy kariet odoslané agentovi:'
+labelMcpTabUrlFull:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
+  message: celé
+labelMcpTabUrlHidden:
+  description: Name of an option for tab URLs sent to an AI agent.
+  message: skryté
+labelMcpTabUrlPath:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
+  message: iba cesta
+labelMcpTabUrlQuery:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
+  message: bez fragmentu (odporúčané)
 labelMcpTabs:
   description: Column header of the tab title in the MCP tab list.
   message: Karty
@@ -786,9 +838,6 @@ labelSearchScript:
 labelSettings:
   description: Label shown on the top of settings page
   message: Nastavenia
-labelShowAllSites:
-  description: NEW_LOCALE_ITEM
-  message: ''
 labelShowOrder:
   description: Label for option in dashboard -> script list
   message: Zobraziť poradie vykonania príkazu
@@ -827,15 +876,12 @@ labelSyncGitCreateMethod:
     Label for the Git file-creation-method select, matching the createMethod
     option key.
   message: 'Spôsob vytvorenia súboru:'
-labelSyncGitOwner:
-  description: Label for the Git repository owner input.
-  message: 'Vlastník:'
 labelSyncGitPathPrefix:
   description: Label for the Git path-prefix input (folder within the repo).
   message: 'Predpona cesty:'
-labelSyncGitRepo:
-  description: Label for the Git repository name input.
-  message: 'Repozitár:'
+labelSyncGitRepoUrl:
+  description: Label for the Git repository URL input.
+  message: 'URL repozitára:'
 labelSyncGitToken:
   description: Label for the Git access token input.
   message: 'Prístupový token:'
@@ -983,7 +1029,8 @@ menuFindScriptsShort:
   description: >-
     Short label in popup menu before script search site favicons. Don't forget
     the space after ":" if the translated language separates words with spaces.
-  message: ''
+  message: 'Vyhľadať skripty:'
+  touched: false
 menuInjectionFailed:
   description: Injection error.
   message: Nepodarilo sa injektovať niektoré skripty.
@@ -1309,11 +1356,6 @@ sortOrder:
 stopTracking:
   description: Button in a script installation dialog when actually tracking local file.
   message: Zastaviť sledovanie
-titleAllSites:
-  description: Tooltip of the "All sites" badge.
-  message: >-
-    Spustí sa na každej webovej stránke. Ak ho nepotrebujete všade, obmedzte
-    jeho stránky v nastaveniach skriptu.
 titleBadgeColor:
   description: Tooltip for option to set badge color.
   message: Normálna farba odznaku
@@ -1361,6 +1403,11 @@ titleSearchHintV2:
 
     * Regulárne výrazy: <code>/\w+?/</code>, <code>/\w+?/gi</code>,
     <code>name:/\w+?/</code>, <code>name+re:„\w+? s medzerou“</code>
+titleSyncGitApiBase:
+  description: Hover title for the Git API base URL input.
+  message: >-
+    Základná adresa URL rozhrania API tohto servera. Musí byť na hostiteľovi
+    repozitára alebo na jeho subdoméne.
 titleSyncGitCreateMethod:
   description: >-
     Hover title for the Git file-creation-method select, explaining when to

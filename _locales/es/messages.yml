@@ -1,3 +1,18 @@
+allSitesOption:
+  description: Option in the dashboard, $1 is replaced with the translation for
+  message: Mostrar la etiqueta $1 para los scripts globales
+allSitesOptionHint:
+  description: >-
+    Tooltip of the option in the dashboard, "$1" is replaced with a translation
+    for "Keep original" option.
+  message: >-
+    Un script global se ejecuta en todos los sitios. Puedes limitarlo a sitios
+    específicos en su configuración (desmarca "$1") para mejorar el rendimiento.
+allSitesTag:
+  description: >-
+    All-lowercase hyphenated tag shown in the dashboard as "#tag" without
+    quotes.
+  message: ''
 batchActionDisable:
   description: Tooltip for batch disable (first click).
   message: Desactivar todos los scripts
@@ -66,7 +81,7 @@ buttonEditClickHint:
     o con la rueda del ratón en el nombre del script.
 buttonEditClickHintTouch:
   description: Tooltip for the Edit button in popup on a touch device.
-  message: ''
+  message: También puedes mantener presionado el nombre del script.
 buttonEmptyRecycleBin:
   description: Button to empty the recycle bin.
   message: ¡Vaciar la papelera de reciclaje ahora!
@@ -106,7 +121,7 @@ buttonOpenExtensionDetails:
   description: >-
     Button in the dashboard banner that opens the extension details page in
     chrome://extensions.
-  message: ''
+  message: Abrir detalles de la extensión
 buttonRecycleBin:
   description: Button to list scripts in recycle bin.
   message: Papelera de reciclaje
@@ -133,7 +148,7 @@ buttonRestore:
   message: Restaurar
 buttonRetry:
   description: Button to try a failed action again.
-  message: ''
+  message: Reintentar
 buttonSave:
   description: Button to save modifications of a script.
   message: Guardar
@@ -232,7 +247,9 @@ descEditorOptionsVM:
     <code>showTrailingSpace</code> muestra los espacios finales como puntos.
 descFindUrls:
   description: Description of the script search sources setting.
-  message: ''
+  message: >-
+    Una plantilla de URL por línea. <%s> se reemplaza por el nombre del sitio,
+    como <youtube.com>.
 descScriptTemplate:
   description: Description of script template section.
   message: >-
@@ -426,7 +443,7 @@ hintUseDownloadURL:
   message: Usar @downloadURL
 hintUserScriptsBanner:
   description: Title of the dashboard banner shown when the browser blocks userscripts.
-  message: ''
+  message: Tus userscripts no se están ejecutando
 hintVacuum:
   description: Hint for vacuuming data.
   message: >-
@@ -459,6 +476,7 @@ labelAdvanced:
 labelAllSites:
   description: NEW_LOCALE_ITEM
   message: ''
+  touched: false
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Permitir actualización
@@ -704,6 +722,9 @@ labelMcpGrantTitle:
 labelMcpGuide:
   description: Link text pointing to the MCP setup guide.
   message: Aprende a conectar un agente de IA
+labelMcpHideTabTitle:
+  description: Checkbox in the MCP section in settings.
+  message: ''
 labelMcpNoRequests:
   description: Shown when no MCP server is connected and no request is pending.
   message: No hay solicitudes pendientes.
@@ -717,6 +738,37 @@ labelMcpPending:
   message: >-
     Un servidor MCP en el puerto $1 quiere leer y editar tus scripts. Apruébalo
     solo si tú lo iniciaste.
+labelMcpPrivacy:
+  description: Title of a collapsible group of options in the MCP section in settings.
+  message: ''
+labelMcpTabId:
+  description: >-
+    Column header of the tab ID in the MCP tab list. The user tells this number
+    to the AI agent to point at a tab.
+  message: ''
+labelMcpTabUrl:
+  description: >-
+    Label of radio buttons in the MCP section in settings. Values: hidden, path
+    only, without fragment, full.
+  message: ''
+labelMcpTabUrlFull:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
+  message: ''
+labelMcpTabUrlHidden:
+  description: Name of an option for tab URLs sent to an AI agent.
+  message: ''
+labelMcpTabUrlPath:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
+  message: ''
+labelMcpTabUrlQuery:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
+  message: ''
 labelMcpTabs:
   description: Column header of the tab title in the MCP tab list.
   message: Pestañas
@@ -724,7 +776,7 @@ labelMcpUnreachable:
   description: >-
     Shown when Violentmonkey stopped retrying to reach the MCP server. $1 is the
     port number.
-  message: ''
+  message: 'Servidor MCP en el puerto $1: inaccesible'
 labelName:
   description: Label of script name.
   message: 'Nombre:'
@@ -793,9 +845,6 @@ labelSearchScript:
 labelSettings:
   description: Label shown on the top of settings page
   message: Configuración
-labelShowAllSites:
-  description: NEW_LOCALE_ITEM
-  message: ''
 labelShowOrder:
   description: Label for option in dashboard -> script list
   message: Mostrar posiciones de las órdenes de ejecución
@@ -834,15 +883,12 @@ labelSyncGitCreateMethod:
     Label for the Git file-creation-method select, matching the createMethod
     option key.
   message: 'Método de creación de archivos: '
-labelSyncGitOwner:
-  description: Label for the Git repository owner input.
-  message: 'Propietario: '
 labelSyncGitPathPrefix:
   description: Label for the Git path-prefix input (folder within the repo).
   message: 'Prefijo de ruta: '
-labelSyncGitRepo:
-  description: Label for the Git repository name input.
-  message: 'Repositorio: '
+labelSyncGitRepoUrl:
+  description: Label for the Git repository URL input.
+  message: 'URL del repositorio: '
 labelSyncGitToken:
   description: Label for the Git access token input.
   message: 'Token de acceso: '
@@ -991,7 +1037,8 @@ menuFindScriptsShort:
   description: >-
     Short label in popup menu before script search site favicons. Don't forget
     the space after ":" if the translated language separates words with spaces.
-  message: ''
+  message: 'Buscar scripts: '
+  touched: false
 menuInjectionFailed:
   description: Injection error.
   message: No se pudieron inyectar algunos scripts.
@@ -1253,7 +1300,7 @@ popupSettingsHint:
   message: 'Clic derecho: configuración del menú emergente'
 popupSettingsHintTouch:
   description: Hint for the config button in the popup on a touch device
-  message: ''
+  message: 'Mantener pulsado: configuración emergente'
 readonly:
   description: Text in the editor's header for non-editable scripts.
   message: Solo lectura
@@ -1319,9 +1366,6 @@ sortOrder:
 stopTracking:
   description: Button in a script installation dialog when actually tracking local file.
   message: Dejar de rastrear
-titleAllSites:
-  description: Tooltip of the "All sites" badge.
-  message: ''
 titleBadgeColor:
   description: Tooltip for option to set badge color.
   message: Color normal del icono
@@ -1332,7 +1376,9 @@ titleBadgeColorBlocked:
     soportado)
 titleLargeScript:
   description: Tooltip of the size of a large script. $1 is the size, e.g. 3.5 MB.
-  message: ''
+  message: >-
+    Script de gran tamaño ($1). El navegador lo carga en cada página donde se
+    ejecuta.
 titleSearchHint:
   description: Hover title for search icon in dashboard.
   message: |-
@@ -1362,6 +1408,11 @@ titleSearchHintV2:
 
     * Expresiones regulares: <code>/\w+?/</code>, <code>/\w+?/gi</code>,
     <code>name:/\w+?/</code>, <code>name+re:"\w+? with space"</code>
+titleSyncGitApiBase:
+  description: Hover title for the Git API base URL input.
+  message: >-
+    URL base de la API de este servidor. Debe estar en el host del repositorio o
+    en uno de sus subdominios.
 titleSyncGitCreateMethod:
   description: >-
     Hover title for the Git file-creation-method select, explaining when to

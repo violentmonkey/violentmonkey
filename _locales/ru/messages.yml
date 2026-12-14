@@ -1,3 +1,19 @@
+allSitesOption:
+  description: Option in the dashboard, $1 is replaced with the translation for
+  message: Показывать метку $1 для глобальных скриптов
+allSitesOptionHint:
+  description: >-
+    Tooltip of the option in the dashboard, "$1" is replaced with a translation
+    for "Keep original" option.
+  message: >-
+    Глобальный скрипт запускается везде. Вы можете ограничить его использование
+    определёнными сайтами в настройках (снимите флажок «$1»), чтобы повысить
+    производительность.
+allSitesTag:
+  description: >-
+    All-lowercase hyphenated tag shown in the dashboard as "#tag" without
+    quotes.
+  message: все-сайты
 batchActionDisable:
   description: Tooltip for batch disable (first click).
   message: Отключить все скрипты
@@ -227,7 +243,9 @@ descEditorOptionsVM:
     <code>showTrailingSpace</code> показывает пробелы в виде точек.
 descFindUrls:
   description: Description of the script search sources setting.
-  message: ''
+  message: >-
+    Один шаблон URL-адреса на строку. <%s> заменяется именем сайта, например
+    <vk.ru>.
 descScriptTemplate:
   description: Description of script template section.
   message: >-
@@ -448,6 +466,7 @@ labelAdvanced:
 labelAllSites:
   description: NEW_LOCALE_ITEM
   message: ''
+  touched: false
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Разрешить обновление
@@ -691,6 +710,9 @@ labelMcpGrantTitle:
 labelMcpGuide:
   description: Link text pointing to the MCP setup guide.
   message: Узнать, как подключить ИИ-агента
+labelMcpHideTabTitle:
+  description: Checkbox in the MCP section in settings.
+  message: Скрыть заголовки вкладок от агента
 labelMcpNoRequests:
   description: Shown when no MCP server is connected and no request is pending.
   message: Нет ожидающих запросов.
@@ -704,6 +726,37 @@ labelMcpPending:
   message: >-
     Сервер MCP на порту $1 хочет читать и изменять ваши скрипты. Подтверждайте
     только в том случае, если вы его запустили.
+labelMcpPrivacy:
+  description: Title of a collapsible group of options in the MCP section in settings.
+  message: Параметры конфиденциальности
+labelMcpTabId:
+  description: >-
+    Column header of the tab ID in the MCP tab list. The user tells this number
+    to the AI agent to point at a tab.
+  message: Идентификатор
+labelMcpTabUrl:
+  description: >-
+    Label of radio buttons in the MCP section in settings. Values: hidden, path
+    only, without fragment, full.
+  message: 'URL-адреса вкладок, отправленные агенту:'
+labelMcpTabUrlFull:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
+  message: полное
+labelMcpTabUrlHidden:
+  description: Name of an option for tab URLs sent to an AI agent.
+  message: скрытое
+labelMcpTabUrlPath:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
+  message: только путь
+labelMcpTabUrlQuery:
+  description: >-
+    Name of an option for tab URLs sent to an AI agent. An example URL is shown
+    after it.
+  message: без фрагмента (рекомендуется)
 labelMcpTabs:
   description: Column header of the tab title in the MCP tab list.
   message: Вкладки
@@ -780,9 +833,6 @@ labelSearchScript:
 labelSettings:
   description: Label shown on the top of settings page
   message: Настройки
-labelShowAllSites:
-  description: NEW_LOCALE_ITEM
-  message: ''
 labelShowOrder:
   description: Label for option in dashboard -> script list
   message: Показать номера порядка выполнения
@@ -821,15 +871,12 @@ labelSyncGitCreateMethod:
     Label for the Git file-creation-method select, matching the createMethod
     option key.
   message: 'Метод создания файлов: '
-labelSyncGitOwner:
-  description: Label for the Git repository owner input.
-  message: 'Владелец: '
 labelSyncGitPathPrefix:
   description: Label for the Git path-prefix input (folder within the repo).
   message: 'Префикс пути: '
-labelSyncGitRepo:
-  description: Label for the Git repository name input.
-  message: 'Репозиторий: '
+labelSyncGitRepoUrl:
+  description: Label for the Git repository URL input.
+  message: 'Адрес репозитория: '
 labelSyncGitToken:
   description: Label for the Git access token input.
   message: 'Токен доступа: '
@@ -976,7 +1023,8 @@ menuFindScriptsShort:
   description: >-
     Short label in popup menu before script search site favicons. Don't forget
     the space after ":" if the translated language separates words with spaces.
-  message: ''
+  message: 'Искать скрипты: '
+  touched: false
 menuInjectionFailed:
   description: Injection error.
   message: Не удалось внедрить некоторые скрипты.
@@ -1306,11 +1354,6 @@ sortOrder:
 stopTracking:
   description: Button in a script installation dialog when actually tracking local file.
   message: Прекратить отслеживание
-titleAllSites:
-  description: Tooltip of the "All sites" badge.
-  message: >-
-    Запускается на всех сайтах. Ограничьте его сайты в настройках скрипта, если
-    он вам не нужен везде.
 titleBadgeColor:
   description: Tooltip for option to set badge color.
   message: Цвет обычного значка
@@ -1357,6 +1400,11 @@ titleSearchHintV2:
 
     * Регулярные выражения: <code>/\w+?/</code>, <code>/\w+?/gi</code>,
     <code>name:/\w+?/</code>, <code>name+re:"\w+? with space"</code>
+titleSyncGitApiBase:
+  description: Hover title for the Git API base URL input.
+  message: >-
+    Базовый URL-адрес API этого сервера. Он должен находиться на хосте
+    репозитория или его поддомене.
 titleSyncGitCreateMethod:
   description: >-
     Hover title for the Git file-creation-method select, explaining when to
