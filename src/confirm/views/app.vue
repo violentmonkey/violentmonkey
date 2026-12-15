@@ -122,7 +122,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import Tooltip from '@/common/ui/tooltip';
 import { debounce, i18n, isRemote, makePause, noop } from '@/common';
 import browser from '@/common/browser';
-import { cmdFetchSelf, FMT_SIZE_KB_MB } from '@/common/consts';
+import { cmdFetchSelf, FMT_SIZE_KB_MB, TAB_SCRIPTS } from '@/common/consts';
 import { extensionOptionsPage } from '@/common/consts-ext';
 import { keyboardService, isMacintosh } from '@/common/keyboard';
 import initCache from '@/common/cache';

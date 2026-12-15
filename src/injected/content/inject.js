@@ -1,4 +1,7 @@
-import { bindEvents, CONSOLE_METHODS, fireBridgeEvent, META_STR } from '../util';
+import {
+  bindEvents, CONSOLE_METHODS, fireBridgeEvent, ID_BAD_REALM, ID_INJECTING, kLogCapture, kSessionId,
+  META_STR,
+} from '../util';
 import * as bridge from './bridge';
 import { Run } from './cmd-run';
 import { elemByTag, makeElem, nextTask, onElement, sendCmd } from './util';

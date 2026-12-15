@@ -1,7 +1,7 @@
 import { computed, reactive, ref } from 'vue';
 import { i18n } from '@/common';
 import {
-  kSortAlpha, kSortAuthor, kSortExec, kSortSize, kSortUpdate, kSortVisit,
+  kSortAlpha, kSortAuthor, kSortExec, kSortSize, kSortUpdate, kSortVisit, TAB_RECYCLE, TAB_SCRIPTS,
 } from '@/common/consts';
 import { defaultsFilters } from '@/common/options-defaults';
 import { route } from '@/common/router';

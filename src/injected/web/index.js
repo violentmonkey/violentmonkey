@@ -6,7 +6,7 @@ import { logCapture, reportLog, setLogCapture } from './logs';
 import './notifications';
 import './requests';
 import './tabs';
-import { addErrorStack, bindEvents, CONSOLE_METHODS } from '../util';
+import { addErrorStack, bindEvents, CONSOLE_METHODS, VALUES } from '../util';
 import { safeConcat } from './util';
 
 // Make sure to call safe::methods() in code that may run after userscripts

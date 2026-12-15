@@ -1,3 +1,4 @@
+import { ID_BAD_REALM } from '@/common/consts';
 import * as bridge from '@/injected/content/bridge';
 import { restoreMcp, setMcp } from '@/injected/content/mcp';
 import { sendCmd } from '@/injected/content/util';

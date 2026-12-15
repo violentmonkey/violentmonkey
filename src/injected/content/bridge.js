@@ -1,5 +1,6 @@
 import browser, { vivaldiRuntimeBug } from '@/common/browser'; // eslint-disable-line no-restricted-imports
 import { sendCmd } from './util';
+import { kUseMenu } from '../util';
 
 const handlers = createNullObj();
 const bgHandlers = createNullObj();

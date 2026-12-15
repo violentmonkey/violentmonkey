@@ -1,4 +1,4 @@
-import { U8_fromBase64, UA_PROPS, UPLOAD } from '../util';
+import { kFileName, kXhrType, U8_fromBase64, UA_PROPS, UPLOAD } from '../util';
 import * as bridge from './bridge';
 import { createObjectURL, makeElem, makeSafeBlob, revokeObjectURL, sendCmd } from './util';
 

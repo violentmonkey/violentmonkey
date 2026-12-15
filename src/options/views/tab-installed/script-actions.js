@@ -1,5 +1,5 @@
 import { i18n } from '@/common';
-import { INCOGNITO } from '@/common/consts';
+import { INCOGNITO, ROUTE_NEW_SCRIPT, TAB_RECYCLE, TAB_SCRIPTS } from '@/common/consts';
 import { sendCmdDirectly } from '@/common/messaging';
 import options from '@/common/options';
 import { lastRoute, setRoute } from '@/common/router';

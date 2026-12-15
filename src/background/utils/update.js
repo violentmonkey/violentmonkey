@@ -1,6 +1,6 @@
 import { i18n } from '@/common';
 import {
-  __CODE, FETCH_OPTS, kAlarmUpdate, METABLOCK_RE, NO_CACHE, TIMEOUT_MAX,
+  __CODE, FETCH_OPTS, kAlarmUpdate, METABLOCK_RE, MULTI, NO_CACHE, TIMEOUT_MAX,
 } from '@/common/consts';
 import {
   getMissedCronTime, getNextCronTime, normalizeUpdateCron,

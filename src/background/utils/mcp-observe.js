@@ -3,7 +3,7 @@
  * document received and what they logged. Memory only, dropped with the tab.
  */
 
-import { __CODE } from '@/common/consts';
+import { __CODE, ID_BAD_REALM } from '@/common/consts';
 
 /** @typedef {'injected' | 'failed' | 'pending'} McpScriptStatus */
 

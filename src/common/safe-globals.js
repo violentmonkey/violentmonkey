@@ -24,15 +24,9 @@ export const SafeError = Error; // alias used by browser.js
 export const { apply: safeApply } = Reflect;
 export const hasOwnProperty = /*@__PURE__*/safeApply.call.bind(({}).hasOwnProperty);
 export const safeCall = /*@__PURE__*/Object.call.bind(Object.call);
+export const INJECT = 'inject';
 export const IS_APPLIED = 'isApplied';
-export const TAB_SCRIPTS = SCRIPTS;
-export const TAB_SETTINGS = 'settings';
-export const TAB_ABOUT = 'about';
-export const TAB_RECYCLE = 'recycleBin';
-export const ROUTE_NEW_SCRIPT = '_new';
 export const kDocumentId = 'documentId';
 export const kFrameId = 'frameId';
-export const INJECT = 'inject';
-export const MULTI = 'multi';
 export const kWindowId = 'windowId';
 export let IS_FIREFOX_MV2 = !__.MV3 && location.protocol[0] === 'm'/*moz-extension*/;

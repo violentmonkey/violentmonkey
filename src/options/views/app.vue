@@ -31,6 +31,9 @@
 </template>
 
 <script setup>
+import {
+  ROUTE_NEW_SCRIPT, TAB_ABOUT, TAB_RECYCLE, TAB_SCRIPTS, TAB_SETTINGS,
+} from '@/common/consts';
 import { computed, onMounted, ref, watch, watchEffect } from 'vue';
 import { extensionDetailsUrl } from '@/common/browser-scripts-api';
 import { i18n } from '@/common';

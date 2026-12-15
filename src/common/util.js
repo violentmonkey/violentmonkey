@@ -1,6 +1,9 @@
 // SAFETY WARNING! Exports used by `injected` must make ::safe() calls and use __proto__:null
 import { makePause } from '.';
-import { BLOB_LIFE, FMT_SIZE_KB_MB, FMT_SIZE_TIGHT, U8_fromBase64 } from './consts';
+import {
+  BLOB_LIFE, FMT_SIZE_KB_MB, FMT_SIZE_TIGHT, ROUTE_NEW_SCRIPT, TAB_ABOUT, TAB_RECYCLE, TAB_SCRIPTS,
+  TAB_SETTINGS, U8_fromBase64,
+} from './consts';
 
 const HAS_BASE64_RE = /(^|;)\s*base64\s*(;|$)/;
 const NON_ASCII_RE = /[\x80-\xFF]/;

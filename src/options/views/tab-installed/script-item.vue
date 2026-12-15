@@ -179,7 +179,7 @@
 
 <script>
 import { i18n } from '@/common';
-import { INCOGNITO, INFERRED, kTag } from '@/common/consts';
+import { INCOGNITO, INFERRED, kTag, TAB_RECYCLE, TAB_SCRIPTS } from '@/common/consts';
 import { isInput, keyboardService, toggleTip } from '@/common/keyboard';
 import { ALL_SITES_TAG, getScriptHome, getScriptSupportUrl, isAllSitesScript } from '@/common/script';
 import { getLocaleString } from '@/common/string';

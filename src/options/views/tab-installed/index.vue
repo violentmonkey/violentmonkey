@@ -18,7 +18,7 @@
                   v-for="([text, props], i) in NEW_LINKS" :key="i" v-text="text" v-bind="props"/>
                 <a class="dropdown-menu-item" v-if="isEmpty"
                   v-text="`${i18n('buttonImportData')} / ${i18n('labelSync')}...`"
-                  @click="store.isEmpty = 1; setLocationHash(kTabSettings)"/>
+                  @click="store.isEmpty = 1; setLocationHash(TAB_SETTINGS)"/>
               </template>
             </Dropdown>
             <Tooltip :content="i18n('updateScriptsAll')" placement="bottom" align="start">
@@ -190,7 +190,7 @@ import { onActivated, onDeactivated, watch, watchEffect } from 'vue';
 import Dropdown from '@/common/ui/dropdown';
 import Tooltip from '@/common/ui/tooltip';
 import { i18n, debounce } from '@/common';
-import { kSortVisit } from '@/common/consts';
+import { kSortVisit, TAB_SETTINGS } from '@/common/consts';
 import hookSetting from '@/common/hook-setting';
 import { keyboardService } from '@/common/keyboard';
 import { sendCmdDirectly } from '@/common/messaging';
@@ -224,7 +224,6 @@ import {
 import ScriptItem from './script-item';
 import Edit from '../edit';
 
-const kTabSettings = TAB_SETTINGS; // exposing an implicit global for template
 const NEW_LINKS = [
   [i18n('buttonNew'),
     { tabIndex: 0, onclick: handleNewScript }],

@@ -22,7 +22,7 @@
 <script setup>
 import { getUniqId, i18n } from '@/common';
 import { listenOnce } from '@/common/browser';
-import { kOrigTag, kTag, cmdUndoImport, RUN_AT_RE } from '@/common/consts';
+import { kOrigTag, kTag, cmdUndoImport, RUN_AT_RE, TAB_SETTINGS } from '@/common/consts';
 import { sendCmdDirectly } from '@/common/messaging';
 import options from '@/common/options';
 import { route } from '@/common/router';

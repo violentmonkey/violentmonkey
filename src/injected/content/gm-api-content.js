@@ -1,6 +1,7 @@
 import * as bridge from './bridge';
 import { addNonceAttribute, injectedInfo, injectedRealms } from './inject';
 import { decodeResource, elemByTag, makeElem, nextTask, sendCmd } from './util';
+import { kUseMenu } from '../util';
 
 const menus = createNullObj();
 const HEAD_TAGS = ['script', 'style', 'link', 'meta'];

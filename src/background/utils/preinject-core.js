@@ -3,13 +3,14 @@ import browser from '@/common/browser';
 import { executeScript, INJECTED_API_ID, INJECTED_DATA_ID } from '@/common/browser-scripts-api';
 import initCache from '@/common/cache';
 import {
-  __CODE, AREA_TOP, BLACKLIST, CACHE_KEYS, GLOB_ALL, kDownloadMode, kMainFrame, kSubFrame, REQ_KEYS,
-  UNWRAP, VALUE_IDS, XHR_COOKIE_RE,
+  __CODE, AREA_TOP, BLACKLIST, GLOB_ALL, kDownloadMode, kMainFrame, kSubFrame, kUseMenu,
+  UNWRAP, XHR_COOKIE_RE,
 } from '@/common/consts';
 import { extensionRoot } from '@/common/consts-ext';
 import { sendTabCmd } from '@/common/messaging';
 import { forEachEntry, objectSet } from '@/common/object';
 import { kGmDownloadViaApi, kPageMenuCommands } from '@/common/options-defaults';
+import { CACHE_KEYS, REQ_KEYS, VALUE_IDS } from './db';
 import { revokeBlobRules } from './dnr';
 import { markFailed } from './mcp-observe';
 import { clearNotifications } from './notifications';

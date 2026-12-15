@@ -1,5 +1,5 @@
 import { isCdnUrlRe, isDataUri, isRemote } from '@/common';
-import { NO_CACHE } from '@/common/consts';
+import { MULTI, NO_CACHE } from '@/common/consts';
 import { makeRaw } from '@/common/string';
 import storage from './storage';
 import { request, requestLimited } from './url';

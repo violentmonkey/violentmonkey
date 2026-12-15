@@ -1,5 +1,5 @@
 import { browserWindows, getActiveTab, i18n, ignoreChromeErrors, isEmpty } from '@/common';
-import { FILE_GLOB_ALL, GLOB_ALL } from '@/common/consts';
+import { FILE_GLOB_ALL, GLOB_ALL, kUseMenu } from '@/common/consts';
 import { sendTabCmd } from '@/common/messaging';
 import { forEachEntry, forEachValue } from '@/common/object';
 import { kPageMenuCommands } from '@/common/options-defaults';

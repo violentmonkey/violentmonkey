@@ -2,7 +2,7 @@ import {
   addLogs, clear, dropTab, getLogs, getScripts, LOG_ENTRIES_MAX, LOG_ENTRY_MAX, LOG_LIMIT_MAX,
   markFailed, markRun, recordScripts, reserveLoad, setActive, startLoad,
 } from '@/background/utils/mcp-observe';
-import { __CODE } from '@/common/consts';
+import { __CODE, ID_BAD_REALM } from '@/common/consts';
 
 const TAB = 1;
 

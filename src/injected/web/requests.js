@@ -1,5 +1,5 @@
 import * as bridge from './bridge';
-import { UPLOAD } from '../util';
+import { kFileName, kXhrType, UPLOAD } from '../util';
 
 /** @type {Object<string,GMReq.Web>} */
 const idMap = createNullObj();

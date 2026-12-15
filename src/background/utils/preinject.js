@@ -1,9 +1,9 @@
 import { getActiveTab } from '@/common';
 import browser from '@/common/browser';
-import { AREA_INCOGNITO, AREA_TOP, CACHE_KEYS, kDownloadMode, PROMISE } from '@/common/consts';
+import { AREA_INCOGNITO, AREA_TOP, kDownloadMode, kLogCapture, VALUES } from '@/common/consts';
 import { sendTabCmd } from '@/common/messaging';
 import { deepCopy } from '@/common/object';
-import { getScriptsByURL } from './db';
+import { CACHE_KEYS, getScriptsByURL, PROMISE } from './db';
 import { setBadge } from './icon';
 import { addOwnCommands, addPublicCommands } from './init';
 import { clearNotifications } from './notifications';

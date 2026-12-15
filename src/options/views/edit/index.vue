@@ -105,7 +105,10 @@ import Icon from '@/common/ui/icon';
 import IconCopy from '~icons/mdi/content-copy';
 import IconPaste from '~icons/mdi/content-paste';
 import { browserWindows, debounce, getUniqId, i18n, isEmpty } from '@/common';
-import { ERR_BAD_PATTERN, INCOGNITO, VM_DOCS_MATCHING, VM_HOME, kOrigTag, kTag } from '@/common/consts';
+import {
+  ERR_BAD_PATTERN, FMT_SIZE_KB_MB, INCOGNITO, VM_DOCS_MATCHING, VM_HOME, kOrigTag, kTag,
+  TAB_SCRIPTS,
+} from '@/common/consts';
 import { deepCopy, deepEqual, objectPick } from '@/common/object';
 import { externalEditorInfoUrl, focusMe, getActiveElement, showMessage } from '@/common/ui';
 import { keyboardService } from '@/common/keyboard';
@@ -182,7 +185,6 @@ const reHASH = /#/;
 
 <script setup>
 import { computed, nextTick, onActivated, onDeactivated, onMounted, ref, watch } from 'vue';
-import { FMT_SIZE_KB_MB } from '@/common/consts';
 import { trueJoin } from '@/common/string';
 import VmCode from '@/common/ui/code';
 import VmExternals from '@/common/ui/externals';

@@ -8,7 +8,7 @@ import './notifications';
 import { download } from './requests';
 import './tabs';
 import { sendCmd } from './util';
-import { isEmpty, XHR_COOKIE_RE } from '../util';
+import { isEmpty, kLogCapture, kSessionId, XHR_COOKIE_RE } from '../util';
 import { Run, finish } from './cmd-run';
 
 // Make sure to call obj::method() in code that may run after CONTENT userscripts

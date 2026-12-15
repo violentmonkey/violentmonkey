@@ -1,9 +1,14 @@
 /* eslint-disable no-unused-vars */
 
 /**
- * This file is used first by the entire `src` including `injected`.
- * `global` is used instead of WebPack's polyfill which we disable in webpack.conf.js.
- * Not exporting NodeJS built-in globals as this file is imported in the test scripts.
+ * This file is used first by the entire `src` including `injected` for frequently used constants
+ * to avoid excessive verbosity of explicit import statements.
+ * ❗❗❗
+ * Don't use anything spoofable like access to props not guaranteed to be own.
+ * Only use literals, function definitions, and spec-defined unforgeables:
+ * document, location, top, window, undefined, Infinity, NaN.
+ * Object literals must have `__proto__: null` unless used with objectKeys(),
+ * hasOwnProperty(obj, key), setPrototypeOf(obj, null), or as a _source_ for assign().
  */
 
 const global = __.TEST ? globalThis : this; // eslint-disable-line no-undef
@@ -15,27 +20,19 @@ export const ERROR = 'error';
 export const EXPOSE = 'expose';
 export const FORCE_CONTENT = 'forceContent';
 export const IDS = 'ids';
-export const ID_BAD_REALM = -1;
-export const ID_INJECTING = 2;
 export const INJECT_INTO = 'injectInto';
 export const MORE = 'more';
 export const PAGE = 'page';
 export const RUN_AT = 'runAt';
 export const SCRIPTS = 'scripts';
-export const VALUES = 'values';
+export const SKIP_SCRIPTS = 'SkipScripts';
 export const kResponse = 'response';
 export const kResponseHeaders = 'responseHeaders';
 export const kResponseText = 'responseText';
 export const kResponseType = 'responseType';
-export const kSessionId = 'sessionId';
 export const kTop = 'top';
-export const kXhrType = 'xhrType';
-export const SKIP_SCRIPTS = 'SkipScripts';
 export const isFunction = val => typeof val === 'function';
 export const isObject = val => val != null && typeof val === 'object';
-export const kFileName = 'fileName';
-export const kLogCapture = 'logCapture';
-export const kUseMenu = 'useMenu';
 
 /**
  * @param {T} obj

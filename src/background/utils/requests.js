@@ -1,6 +1,6 @@
 import { keepAlive, noop } from '@/common';
 import browser from '@/common/browser';
-import { CHARSET_UTF8, FORM_URLENCODED, UA_PROPS, UPLOAD } from '@/common/consts';
+import { kFileName, kXhrType, UA_PROPS, UPLOAD } from '@/common/consts';
 import { sendTabCmd } from '@/common/messaging';
 import { deepEqual, forEachEntry, forEachValue } from '@/common/object';
 import { kGmDownloadViaApi } from '@/common/options-defaults';
@@ -273,7 +273,7 @@ function decodeBody([body, type, wasBlob]) {
     body = res;
     type = '';
   } else if (type === 'usp') {
-    type = FORM_URLENCODED + ';' + CHARSET_UTF8;
+    type = 'application/x-www-form-urlencoded;charset=UTF-8';
   } else if (type != null) {
     const res = string2uint8array(undefined, body.slice(body.indexOf(',') + 1));
     if (!wasBlob) {

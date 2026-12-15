@@ -1,4 +1,4 @@
-import { UPLOAD } from '@/common/consts';
+import { kFileName, UPLOAD } from '@/common/consts';
 import { downloadBlob } from '@/common/download';
 import { objectPick } from '@/common/object';
 import { blob2base64, leaseBlobUrl } from '@/common/util';

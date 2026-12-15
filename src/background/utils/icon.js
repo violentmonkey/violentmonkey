@@ -1,7 +1,7 @@
 import { i18n, ignoreChromeErrors, noop } from '@/common';
 import browser from '@/common/browser';
 import { registerInjector } from '@/common/browser-scripts-api';
-import { AREA_TOP, BLACKLIST } from '@/common/consts';
+import { AREA_TOP, BLACKLIST, TAB_SETTINGS } from '@/common/consts';
 import { BROWSER_ACTION, extensionManifestAction, ICON_PREFIX } from '@/common/consts-ext';
 import loadIconData from '@/common/load-icon-data';
 import { makeDataUri } from '@/common/string';

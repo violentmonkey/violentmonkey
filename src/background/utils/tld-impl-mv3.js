@@ -1,6 +1,5 @@
 // This module is bundled as tld.js for MV3 in webpack.conf.js
 import browser from '@/common/browser';
-import { TLDJS } from '@/common/consts';
 
 export const browserPublicSuffix = browser.publicSuffix;
 export let getDomainImpl = browserPublicSuffix?.getDomain || load;
@@ -11,6 +10,6 @@ function load(url, opts, isDomain) {
   ({
     getDomain: getDomainImpl,
     getPublicSuffix: getPublicSuffixImpl,
-  } = global.tld || (importScripts(TLDJS), global.tld));
+  } = global.tld || (importScripts(__.PUBLIC_LIB + 'tld.js'), global.tld));
   return (isDomain ? getDomainImpl : getPublicSuffixImpl)(url, opts);
 }

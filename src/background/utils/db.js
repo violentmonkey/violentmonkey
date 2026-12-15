@@ -1,7 +1,7 @@
 import { i18n, ignoreChromeErrors, isDataUri, isRemote, isValidHttpUrl, makePause } from '@/common';
 import {
-  AREA_INCOGNITO, AREA_TOP, CACHE_KEYS, FETCH_OPTS, INCOGNITO, INFERRED, kDownloads, kTag, PROMISE,
-  REQ_KEYS, TIMEOUT_24HOURS, TIMEOUT_WEEK, TL_AWAIT, VALUE_IDS,
+  AREA_INCOGNITO, AREA_TOP, FETCH_OPTS, INCOGNITO, INFERRED, kDownloads, kTag, TIMEOUT_24HOURS,
+  TIMEOUT_WEEK, TL_AWAIT,
 } from '@/common/consts';
 import { ICON_PREFIX } from '@/common/consts-ext';
 import { deepCopy, deepSize, forEachEntry, forEachKey, forEachValue } from '@/common/object';
@@ -37,17 +37,37 @@ import { vetUrl } from './url';
 
 let maxScriptId = 0;
 let maxScriptPosition = 0;
+let vacuuming;
 /** @type {Map<string,number>} */
 export let dbKeys = new Map(); // 1: exists, 0: known to be absent
 /** Ensuring slow icons don't prevent installation/update */
 const ICON_TIMEOUT = 1000;
 export const kTryVacuuming = 'Try vacuuming database in options.';
+export const CACHE_KEYS = 'cacheKeys';
+export const REQ_KEYS = 'reqKeys';
+export const VALUE_IDS = 'valueIds';
+export const PROMISE = 'promise';
+const STORAGE_ROUTES = {
+  [S_CACHE]: CACHE_KEYS,
+  [S_CODE]: IDS,
+  [S_REQUIRE]: REQ_KEYS,
+  [S_VALUE]: VALUE_IDS,
+};
+const STORAGE_ROUTES_ENTRIES = Object.entries(STORAGE_ROUTES);
+const notifiedBadScripts = new Set();
+/** Sizes of an id that no longer exists, e.g. hard-deleted while a UI still lists it */
+const NO_SIZES = [0, 0, 0, 0, 0];
 /** Same order as in SIZE_TITLES and getSizes */
 export const sizesPrefixRe = RegExp(
   `^(${S_CODE_PRE}|${S_SCRIPT_PRE}|${S_VALUE_PRE}|${S_REQUIRE_PRE}|${S_CACHE_PRE}${S_MOD_PRE})`);
 /** @type {{ [type: 'cache' | 'require']: { [url: string]: Promise<?> } }} */
 const pendingDeps = { [S_CACHE]: {}, [S_REQUIRE]: {} };
 const depsPorts = {};
+const makeEnv = () => ({
+  depsMap: {},
+  [RUN_AT]: {},
+  [SCRIPTS]: [],
+});
 
 addPublicCommands({
   GetScriptVer(opts) {
@@ -127,6 +147,8 @@ addOwnCommands({
   /** @return {Promise<number>} */
   Vacuum: vacuum,
 });
+
+initializeDatabase();
 
 export async function initializeDatabase(reset) {
   if (reset) {
@@ -224,8 +246,6 @@ export async function initializeDatabase(reset) {
   resolveInit();
 }
 
-initializeDatabase();
-
 /** @return {number} */
 function getInt(val) {
   return +val || 0;
@@ -301,20 +321,6 @@ export function getScript({ id, uri, meta, removed }) {
 export function getScripts() {
   return [...aliveScripts];
 }
-
-const makeEnv = () => ({
-  depsMap: {},
-  [RUN_AT]: {},
-  [SCRIPTS]: [],
-});
-const STORAGE_ROUTES = {
-  [S_CACHE]: CACHE_KEYS,
-  [S_CODE]: IDS,
-  [S_REQUIRE]: REQ_KEYS,
-  [S_VALUE]: VALUE_IDS,
-};
-const STORAGE_ROUTES_ENTRIES = Object.entries(STORAGE_ROUTES);
-const notifiedBadScripts = new Set();
 
 /**
  * @desc Get scripts to be injected to page with specific URL.
@@ -528,9 +534,6 @@ async function getIconCache(scripts) {
   }
   return res;
 }
-
-/** Sizes of an id that no longer exists, e.g. hard-deleted while a UI still lists it */
-const NO_SIZES = [0, 0, 0, 0, 0];
 
 /**
  * @param {number[]} [ids]
@@ -853,15 +856,14 @@ function formatHttpError(e) {
   return e && [e.status && `HTTP${e.status}`, e.url]::trueJoin(' ') || e;
 }
 
-let _vacuuming;
 /**
  * @param {Object} [data]
  * @return {Promise<{errors:string[], fixes:number}>}
  */
 export async function vacuum(data) {
-  if (_vacuuming) return _vacuuming;
+  if (vacuuming) return vacuuming;
   let resolveSelf;
-  _vacuuming = new Promise(r => { resolveSelf = r; });
+  vacuuming = new Promise(r => { resolveSelf = r; });
   const noFetch = data && [];
   const sizes = {};
   const result = {};
@@ -958,7 +960,7 @@ export async function vacuum(data) {
   if (noFetch && noFetch.length) {
     console.warn('Missing required resources. ' + kTryVacuuming, noFetch);
   }
-  _vacuuming = null;
+  vacuuming = null;
   result.fixes = toFetch.length + keysToRemove.length;
   resolveSelf(result);
   return result;

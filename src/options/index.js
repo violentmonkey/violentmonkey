@@ -1,7 +1,7 @@
 import { makePause } from '@/common';
 import { getLocaleString, trueJoin } from '@/common/string';
 import {
-  FMT_SIZE_KB_MB, FMT_SIZE_TIGHT, INFERRED, kOrigTag, kTag, pgOptions,
+  FMT_SIZE_KB_MB, FMT_SIZE_TIGHT, INFERRED, kOrigTag, kTag, pgOptions, ROUTE_NEW_SCRIPT,
 } from '@/common/consts';
 import handlers from '@/common/handlers';
 import { loadScriptIcon } from '@/common/load-script-icon';
@@ -105,7 +105,9 @@ async function requestData(id) {
   }
   if (!id) store.tags = getScriptsTags([], tags);
   // now we can render
-  if (store.loaded !== 'all') store.loaded = !!id || 'all';
+  if (store.loaded !== ALL) {
+    store.loaded = !!id || query.num || route.paths[1] === ROUTE_NEW_SCRIPT || ALL;
+  }
   store.scripts = scripts;
   store.removedScripts = removedScripts;
   if (!query.num) delete store.numbers;

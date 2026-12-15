@@ -7,6 +7,9 @@ require('./webpack-simplify-output');
 
 const PUBLIC_LIB = '/public/lib';
 const sharedPlugins = [
+  /* Inlining strings of any length (webpack's own hardcoded limit is a meagre 6 chars/digits)
+   * to avoid runtime getters in webpack runtime, which is wasteful conceptually and super annoying
+   * when debugging; moreover our strings are either rather short or used once per chunk anyway. */
   new InlineConstantExportsPlugin([
     RegExp(`src/(${[
       'common/consts[^.]*',

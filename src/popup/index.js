@@ -1,6 +1,6 @@
 import { i18n } from '@/common';
 import browser from '@/common/browser';
-import { cmdPopup, cmdPopupPort, pgPopup } from '@/common/consts';
+import { cmdPopup, cmdPopupPort, ID_BAD_REALM, ID_INJECTING, pgPopup } from '@/common/consts';
 import handlers from '@/common/handlers';
 import { loadCommandIcon, loadScriptIcon } from '@/common/load-script-icon';
 import { sendCmdDirectly } from '@/common/messaging';

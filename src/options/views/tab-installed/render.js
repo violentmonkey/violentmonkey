@@ -1,4 +1,5 @@
 import { nextTick, reactive } from 'vue';
+import { ROUTE_NEW_SCRIPT } from '@/common/consts';
 import { ALL, filtersShowAllSites, store } from '@/options/utils';
 import { sendCmdDirectly } from '@/common/messaging';
 import { route, setRoute } from '@/common/router';
