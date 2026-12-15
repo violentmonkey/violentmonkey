@@ -17,13 +17,12 @@ addPublicCommands({
    */
   async CookieList(data, src) {
     const script = scriptMap[data.scriptId];
-    // `domain` also returns cookies of its subdomains, so instead of requiring the script
-    // to match `domain` itself, each returned cookie must be visible to the script
+    // `domain` also returns cookies of its subdomains, so each one must match the script
     const byDomain = !data.url && !!data.domain;
-    const httpOnlyEnabled = checkCookieOpts(data, src, FIRST_PARTY, false, byDomain);
+    const httpOnlyEnabled = checkCookieOpts(data, src, FIRST_PARTY);
     const res = await browser.cookies.getAll(data);
     return res.filter(c => (httpOnlyEnabled || !c.httpOnly)
-      && (!byDomain || isCookieHostMatched(c, script, src.url)));
+      && (!byDomain || isCookieMatched(c, script)));
   },
 
   /**
@@ -55,33 +54,15 @@ addPublicCommands({
 
 /**
  * Path is not checked: a script can read any path's cookies via a same-origin iframe.
- * A non-secure cookie is also sent to http pages, so either scheme is enough.
- * A domain cookie (not hostOnly) is also sent to every subdomain, so it's visible
- * to the script's page when that page is under the cookie's domain,
- * e.g. `.google.com` for a script running on www.google.com.
+ * A domain cookie (not hostOnly) is sent to all subdomains, hence `*.`
  * @param {browser.cookies.Cookie} c
  * @param {VMScript} script
- * @param {string} [pageUrl]
  * @return {boolean}
  */
-function isCookieHostMatched(c, script, pageUrl) {
-  const host = c.domain.replace(/^\./, '');
-  if (testScript(`https://${host}/`, script)
-  || !c.secure && testScript(`http://${host}/`, script)) {
-    return true;
-  }
-  if (c.hostOnly !== false || !pageUrl) {
-    return false;
-  }
-  let page;
-  try {
-    page = new URL(pageUrl);
-  } catch (e) {
-    return false;
-  }
-  return (page.protocol === 'https:' || page.protocol === 'http:' && !c.secure)
-    && (page.hostname === host || page.hostname.endsWith(`.${host}`))
-    && testScript(page.href, script);
+function isCookieMatched(c, script) {
+  const host = (c.hostOnly ? '' : '*.') + c.domain.replace(/^\./, '');
+  return testScript(`https://${host}/`, script)
+    || !c.secure && testScript(`http://${host}/`, script);
 }
 
 /**
@@ -89,11 +70,9 @@ function isCookieHostMatched(c, script, pageUrl) {
  * @param {VMMessageSender} src
  * @param {boolean} [addFirstParty]
  * @param {boolean} [fallbackToSrcUrl]
- * @param {boolean} [filteredByDomain] - the caller filters the results per cookie,
- *   so `domain` itself doesn't have to match the script
  * @return {boolean}
  */
-function checkCookieOpts(data, src, addFirstParty, fallbackToSrcUrl, filteredByDomain) {
+function checkCookieOpts(data, src, addFirstParty, fallbackToSrcUrl) {
   const { url, domain, scriptId } = data;
   const script = scriptMap[scriptId];
   if (!script) {
@@ -107,11 +86,6 @@ function checkCookieOpts(data, src, addFirstParty, fallbackToSrcUrl, filteredByD
     targetUrl = vetUrl(targetUrl, src.url, true);
     if (!testScript(targetUrl, script)) {
       throw MUST_MATCH + targetUrl;
-    }
-  } else if (domain && !filteredByDomain) {
-    const checkUrl = `https://${domain.replace(/^\./, '')}/`;
-    if (!testScript(checkUrl, script)) {
-      throw MUST_MATCH + checkUrl;
     }
   }
   if (addFirstParty) data.firstPartyDomain ??= null;
