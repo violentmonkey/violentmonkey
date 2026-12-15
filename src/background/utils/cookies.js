@@ -54,13 +54,15 @@ addPublicCommands({
 
 /**
  * Path is not checked: a script can read any path's cookies via a same-origin iframe.
- * A domain cookie (not hostOnly) is sent to all subdomains, hence `*.`
+ * A domain cookie (not hostOnly) is tested against its bare domain: testScript can't take `*.`
+ * and @include can be a regex, so a script that matches only www.example.com doesn't get
+ * `.example.com` cookies, while `*://*.example.com/*` does as it also matches example.com.
  * @param {browser.cookies.Cookie} c
  * @param {VMScript} script
  * @return {boolean}
  */
 function isCookieMatched(c, script) {
-  const host = (c.hostOnly ? '' : '*.') + c.domain.replace(/^\./, '');
+  const host = c.domain.replace(/^\./, '');
   return testScript(`https://${host}/`, script)
     || !c.secure && testScript(`http://${host}/`, script);
 }

@@ -26,9 +26,9 @@ beforeEach(() => {
   browser.cookies = { getAll: jest.fn(async () => cookies) };
 });
 
-test('list by domain keeps only host cookies the script matches', async () => {
+test('list by domain keeps only cookies of hosts the script matches', async () => {
   const res = await commands.CookieList({ domain: 'example.com', scriptId: 1 }, src);
-  expect(res.map(c => c.name)).toEqual(['b']);
+  expect(res.map(c => c.name)).toEqual(['a', 'b']);
 });
 
 test('list by domain keeps domain cookies when the script matches all subdomains', async () => {
@@ -74,4 +74,16 @@ test('list by domain keeps a domain cookie for a script on any of its subdomains
   ]);
   const res = await commands.CookieList({ domain: 'example.com', scriptId: 1 }, src);
   expect(res.map(c => c.name)).toEqual(['h']);
+});
+
+test('list by domain keeps a domain cookie only when the script matches its bare domain', async () => {
+  browser.cookies.getAll = jest.fn(async () => [
+    { name: 'i', domain: '.example.com', path: '/', hostOnly: false },
+  ]);
+  scriptMap[1].meta.match = ['https://www.example.com/*'];
+  let res = await commands.CookieList({ domain: 'example.com', scriptId: 1 }, src);
+  expect(res).toEqual([]);
+  scriptMap[1].meta.match = ['https://*.example.com/*'];
+  res = await commands.CookieList({ domain: 'example.com', scriptId: 1 }, src);
+  expect(res.map(c => c.name)).toEqual(['i']);
 });
