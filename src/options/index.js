@@ -16,8 +16,8 @@ import '@/common/ui/favicon';
 import '@/common/ui/style';
 import { formatByteLength, makeOptionsDataQuery } from '@/common/util';
 import {
-  filtersShowAllSites, formatSizesStr, kComment, kDescription, kName, kStorageSize, SIZE_TITLES,
-  store, updateTags,
+  ALL, filtersShowAllSites, formatSizesStr, kComment, kDescription, kName, kStorageSize,
+  SIZE_TITLES, store, updateTags,
 } from './utils';
 import App from './views/app';
 
@@ -73,7 +73,7 @@ function initScript(script, sizes, code, showAllSites = filtersShowAllSites.valu
 
 export function loadData(id) {
   id ||= +route.paths[1];
-  return (id || store.loaded !== 'all')
+  return (id || store.loaded !== ALL)
     && requestData(id).catch(id && (() => requestData()));
   /* Catching in order to retry without an id if the id is invalid.
    * Errors will be shown in showUnhandledError. */
@@ -155,7 +155,7 @@ Object.assign(handlers, {
     // JS engines like V8 deoptimize when accessing an array element out of bounds
     const oldScript = i1 >= 0 ? store.scripts[i1] : i2 >= 0 ? store.removedScripts[i2] : null;
     const script = oldScript
-      || update.meta && store.loaded === 'all' && {}; // a new script was just saved or installed
+      || update.meta && store.loaded === ALL && {}; // a new script was just saved or installed
     if (!script) return; // We're in editor that doesn't have data for all scripts
     const removed = update.config?.removed;
     const oldTags = oldScript ? getUniqTags(oldScript) : '';
@@ -192,7 +192,7 @@ Object.assign(handlers, {
     store.removedScripts = store.removedScripts.filter(script => !ids.includes(script.props.id));
   },
   Visited(data) {
-    if (store.loaded !== 'all') return;
+    if (store.loaded !== ALL) return;
     let dirty;
     for (const list of [store.scripts, store.removedScripts]) {
       for (const /** @type {VMScript} */ scr of list) {

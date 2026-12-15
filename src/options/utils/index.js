@@ -30,6 +30,7 @@ export const store = /**@type{VMOptionsStore}*/ reactive({
   now: Date.now(),
 });
 
+export const ALL = 'all';
 export const kComment = 'comment';
 export const kInclude = 'include';
 export const kMatch = 'match';
@@ -98,7 +99,7 @@ export function toggleBoolean(event) {
 }
 
 export async function updateTags() {
-  store.tags = store.loaded !== 'all'
+  store.tags = store.loaded !== ALL
     ? await sendCmdDirectly('GetTags')
     : getScriptsTags(store.scripts);
 }

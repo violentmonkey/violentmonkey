@@ -1,5 +1,5 @@
 import { nextTick, reactive } from 'vue';
-import { store, filtersShowAllSites } from '@/options/utils';
+import { ALL, filtersShowAllSites, store } from '@/options/utils';
 import { sendCmdDirectly } from '@/common/messaging';
 import { route, setRoute } from '@/common/router';
 import { loadData } from '@/options';
@@ -58,7 +58,7 @@ export async function onHashChange(skipRender) {
   const scrollElem1 = scroller.value;
   const scrollElem2 = document.scrollingElement; // for compact layout
   let script = _new || +id && getCurrentList().find(s => s.props.id === +id);
-  if (!_new && store.loaded !== (!!id || 'all') && (!id || !script && +id)) {
+  if (!_new && store.loaded !== (!!id || ALL) && (!id || !script && +id)) {
     script = await loadData(+id);
   }
   if (script && !state.script) { // going into editor
