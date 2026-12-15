@@ -84,7 +84,7 @@ const ownWrappers = (getGlobals) => ({
 
 const buildConfig = (page, entry, globalsScope, wrap, init) => {
   const SW = page === pgSW ? 1 : 0;
-  const EXT = ['', pgBG, SW].includes(page);
+  const EXT = ['', pgBG, pgSW].includes(page);
   const vars = {
     ...defsObj,
     '__.BG': SW || page === pgBG,
