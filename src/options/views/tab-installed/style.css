@@ -1,8 +1,10 @@
+@import '../../vars.css';
 $iconSize: 2rem; // from .icon in ui/style.css
 $headerH: 4rem;
 $headerBorder: 1px solid var(--fill-5);
 $minSearchWidth: 5em;
 .tab.tab-installed {
+  display: contents; /* restores scrolling on <html> for simpler scrollPos tracking */
   height: 100vh;
   padding: 0;
   overflow: auto;
@@ -101,6 +103,9 @@ $minSearchWidth: 5em;
       .sorter {
         border: 1px solid transparent; /* to match btn-ghost class in narrow mode */
       }
+    }
+    > * {
+      margin-left: $asideWidth; /* due to `display:contents` on .tab-installed above */
     }
   }
 }

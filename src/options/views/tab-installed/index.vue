@@ -1,5 +1,5 @@
 <template>
-  <div class="tab-installed" ref="scroller">
+  <div class="tab tab-installed" v-show="!store.script">
     <template v-if="canRenderScripts">
       <header class="flex">
         <div v-if="!showRecycle">
@@ -142,7 +142,7 @@
       </div>
       <div v-else-if="message" class="hint mx-1 my-1 flex flex-col" v-text="message"></div>
       <div class="scripts"
-        v-focus="!state.script"
+        v-focus
         ref="refList"
         :style="{
           '--num-columns': state.numColumns,
@@ -169,10 +169,10 @@
       <!-- KeepAlive must be a direct parent of the component, not of teleport -->
       <KeepAlive max="5">
       <edit
-        v-if="state.script"
-        :key="state.script.props.id"
+        v-if="store.script"
+        :key="store.script.props.id"
         :dirty="state.dirty"
-        :initial="state.script"
+        :initial="store.script"
         :initial-code="state.code"
         @close="handleEditScript()"
       />
@@ -217,9 +217,8 @@ import toggleDragging from './script-dragging';
 import { handleFocus, hotkeyRegistrations } from './script-hotkeys';
 import {
   $menuNew, activeTags, canRenderScripts, collapseSorter, currentSort, draggable, draggableRaw,
-  filteredScripts, filters, getCurrentList, isEmpty, message, refList, refSearch, scroller,
+  EDIT, filteredScripts, filters, getCurrentList, isEmpty, message, refList, refSearch,
   selectedScript, showHotkeys, showRecycle, showVisit, sortedScripts, sortModes, state, viewTable,
-  EDIT,
 } from './vars';
 import ScriptItem from './script-item';
 import Edit from '../edit';
@@ -284,7 +283,7 @@ const startWatches = () => disposables.push(
   watch(() => canRenderScripts.value && refList.value && draggableRaw.value,
     dr => toggleDragging(refList.value, moveScript, dr)),
   watch(() => state.search.value, debouncedSearch),
-  watch(() => [filters.sort, filters.showEnabledFirst], lazyOrderUpdate),
+  watch(() => filters.sort + +filters.showEnabledFirst, lazyOrderUpdate),
   watch(filtersShowAllSites, () => state.search.rules.length && onUpdate()),
   watchEffect(adjustNarrowWidth),
   watch(getCurrentList, refreshUI),
@@ -347,7 +346,6 @@ const startWatches = () => disposables.push(
 function activate(force = initialized) {
   if (!force) return;
   startWatches();
-  adjustScriptWidth();
   for (const key in filters) {
     disposables.push(hookSetting(`filters.${key}`, (val) => {
       if (key === 'viewTable') viewTable.value = val;
@@ -378,8 +376,8 @@ watch(() => route.paths[1], async id => {
   if (await onHashChange(!initialized) === EDIT) {
     if (initialized) deactivate();
   } else {
-    resetList();
     if (id) activate(true); // bad id rejected by onHashChange
+    resetList();
   }
   initialized = true;
 }, { immediate: true });

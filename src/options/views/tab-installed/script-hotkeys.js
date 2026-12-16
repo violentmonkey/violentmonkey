@@ -1,6 +1,7 @@
 import { INCOGNITO } from '@/common/consts';
 import { kbdNavigatable, kbdTypable, keyboardService } from '@/common/keyboard';
 import { getActiveElement } from '@/common/ui';
+import { kShowRecycle } from '@/options/utils';
 import {
   handleActionRemove, handleActionRestore, handleActionToggle, handleActionUpdate, handleEditScript,
   selectScript,
@@ -23,7 +24,7 @@ const COND = 'condition';
 const CASE = 'caseSensitive';
 const isTypabale = kbdTypable;
 const notSearch = `!${kbdTypable}`;
-const isScriptFocused = `${notSearch} && selectedScript && !showRecycle`;
+const isScriptFocused = `${notSearch} && selectedScript && !${kShowRecycle}`;
 const optsIsHotkeys = { [COND]: `${notSearch} && selectedScript && showHotkeys` };
 const optsNotNavigatable = { [COND]: `!${kbdNavigatable}` };
 const optsNotSearch_CASE = { [COND]: notSearch, [CASE]: true };
@@ -93,7 +94,7 @@ export const hotkeyRegistrations = [
   [hotkeys[UPDATE], () => handleActionUpdate(selectedScript.value), optsScriptFocus_CASE],
   [hotkeys[TOGGLE], () => handleActionToggle(selectedScript.value), optsScriptFocus_CASE],
   [hotkeys[RESTORE], () => handleActionRestore(selectedScript.value),
-    { [COND]: `${notSearch} && selectedScript && showRecycle`, [CASE]: true }],
+    { [COND]: `${notSearch} && selectedScript && ${kShowRecycle}`, [CASE]: true }],
   ['?', () => showHotkeys.value = !showHotkeys.value, optsNotSearch_CASE],
 ];
 

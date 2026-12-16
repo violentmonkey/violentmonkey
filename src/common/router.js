@@ -3,11 +3,20 @@ import { i18n } from '.';
 import { showConfirmation } from '@/common/ui';
 import { loadQuery } from './string';
 
-const stack = [];
+const nav = window.navigation;
+const stack = !__.MV3 && !nav && [];
 export const route = /** @type {VMRoute} */reactive({});
-export const lastRoute = () => stack[stack.length - 1] || {};
+export const lastHash = () => stack
+  ? stack[stack.length - 1]
+  : nav.entries()[nav.currentEntry.index - 1]?.url.replace(/^[^#]+#?/, '');
 
 updateRoute();
+// ❗No events will fire if navigator.userActivation.hasBeenActive is false e.g. when the popup
+// opens an editor and the user presses Esc immediately without clicking/typing anything.
+// ❗popstate should be the first to ensure hashchange listeners see the correct lastHash.
+if (stack) addEventListener('popstate', () => stack.pop());
+addEventListener('hashchange', () => updateRoute(), false);
+addEventListener('pageshow', e => e.persisted && updateRoute());
 
 function updateRoute(noConfirm) {
   const hash = location.hash.slice(1);
@@ -24,7 +33,7 @@ function updateRoute(noConfirm) {
       hash,
       pathname,
       paths: pathname.split('/'),
-      query: loadQuery(search),
+      query: search ? loadQuery(search) : {},
     });
   } else if (route.hash !== hash) {
     // restore the pinned route
@@ -33,20 +42,14 @@ function updateRoute(noConfirm) {
   }
 }
 
-// popstate should be the first to ensure hashchange listeners see the correct lastRoute
-addEventListener('popstate', () => stack.pop());
-addEventListener('hashchange', () => updateRoute(), false);
-addEventListener('pageshow', e => e.persisted && updateRoute());
-
 export function setRoute(hash, replace, noConfirm) {
-  let url = `${hash}`;
-  url = !url ? location.href.split('#')[0]
-    : url[0] !== '#' ? `#${url}` : url;
+  if (!hash) hash = location.href.split('#')[0];
+  else if (hash[0] !== '#') hash = '#' + hash;
   if (replace) {
-    history.replaceState('', null, url);
+    history.replaceState('', '', hash);
   } else {
-    stack.push({...route});
-    history.pushState('', null, url);
+    if (stack) stack.push(route.hash);
+    history.pushState('', '', hash);
   }
   updateRoute(noConfirm);
 }

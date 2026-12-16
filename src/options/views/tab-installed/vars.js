@@ -24,7 +24,6 @@ import { createSearchRules } from './search';
 
 export const MAX_BATCH_DURATION = 100;
 export const RENDER_ALL = 1e9;
-export const kScrollTop = 'scrollTop';
 // script actions
 export const CLICK_TAG = 'clickTag';
 export const EDIT = 'edit';
@@ -48,7 +47,6 @@ export const isEmpty = ref();
 export const collapseSorter = ref();
 export const refSearch = ref();
 export const refList = ref();
-export const scroller = ref();
 export const state = reactive({
   focusedIndex: -1,
   menuNew: false,
@@ -57,7 +55,6 @@ export const state = reactive({
     error: null,
     ...createSearchRules(''),
   },
-  script: null,
   code: '',
   numColumns: 1,
   batchRender: {

@@ -1,5 +1,5 @@
 <template>
-  <div class="tab-about mb-2c">
+  <div class="tab tab-about mb-2c">
     <h1 class="mt-0">
       <VmVersion/>
     </h1>

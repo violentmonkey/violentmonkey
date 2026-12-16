@@ -1,5 +1,5 @@
 <template>
-  <div ref="$el" class="tab-settings" :data-show-advanced="settings.showAdvanced">
+  <div ref="$el" class="tab tab-settings" :data-show-advanced="settings.showAdvanced">
     <h1 v-text="i18n('labelSettings')"></h1>
     <section>
       <tooltip :content="i18n('labelGmDownloadViaApiHint')">

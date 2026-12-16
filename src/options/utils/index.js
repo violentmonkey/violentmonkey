@@ -1,7 +1,9 @@
 import { reactive, ref } from 'vue';
 import { i18n, noop } from '@/common';
+import { TAB_SCRIPTS } from '@/common/consts';
 import hookSetting from '@/common/hook-setting';
 import { sendCmdDirectly } from '@/common/messaging';
+import { route } from '@/common/router';
 import { getScriptsTags } from '@/common/script';
 import { insertTextWithUndo } from '@/common/ui/util';
 
@@ -17,6 +19,7 @@ export const filtersShowAllSites = ref();
  * @prop {boolean | 'all'} [loaded]
  * @prop {number} [now]
  * @prop {{}} [numbers]
+ * @prop {UIScript} [script]
  * @prop {UIScript[]} scripts
  * @prop {UIScript[]} removedScripts
  * @prop {{}[]} [sync]
@@ -45,6 +48,7 @@ export const kOrigExclude = 'origExclude';
 export const kOrigExcludeMatch = 'origExcludeMatch';
 export const kOrigInclude = 'origInclude';
 export const kOrigMatch = 'origMatch';
+export const kShowRecycle = 'showRecycle';
 export const kStorageSize = 'storageSize';
 export const kUpdateURL = 'updateURL';
 
@@ -61,6 +65,7 @@ export const INCOGNITO_TITLES = [
   /*1*/i18n('toggleIncognitoOnly'),
   /*?*/i18n('toggleIncognito'),
 ];
+const scrollPos = {};
 /** Prevent wrapping for big space-separated numbers */
 export const formatSizesStr = str => str.trim().replace(/\x20/g, '\xA0');
 export let K_SAVE; // deduced from the current CodeMirror keymap
@@ -70,6 +75,16 @@ export function inferSaveHotKey(hotkeys) {
   if (!K_SAVE) {
     K_SAVE = 'Ctrl-S';
     hotkeys.unshift([K_SAVE, 'save']);
+  }
+}
+
+export function processScrollTop(remember) {
+  const el = document.scrollingElement;
+  const { paths } = route;
+  const key = paths.length === 1 && (paths[0] || TAB_SCRIPTS);
+  if (key) {
+    if (remember) scrollPos[key] = el.scrollTop;
+    else el.scrollTop = scrollPos[key] || 0;
   }
 }
 

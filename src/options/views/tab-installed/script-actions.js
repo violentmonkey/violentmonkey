@@ -2,12 +2,12 @@ import { i18n } from '@/common';
 import { INCOGNITO, ROUTE_NEW_SCRIPT, TAB_RECYCLE, TAB_SCRIPTS } from '@/common/consts';
 import { sendCmdDirectly } from '@/common/messaging';
 import options from '@/common/options';
-import { lastRoute, setRoute } from '@/common/router';
+import { lastHash, setRoute } from '@/common/router';
 import { trueJoin } from '@/common/string';
 import { showConfirmation, showErrorMessage } from '@/common/ui';
 import { ensureArray, readBlob } from '@/common/util';
 import { computed } from 'vue';
-import { runInBatch, store } from '../../utils';
+import { processScrollTop, runInBatch, store } from '../../utils';
 import { onUpdate } from './render';
 import {
   activeTags, CLICK_TAG, filteredScripts, newScriptCodeHolder, refList, REMOVE, RESTORE,
@@ -135,7 +135,8 @@ export function handleOrderChange(e) {
 }
 export function handleEditScript(id) {
   const pathname = [showRecycle.value ? TAB_RECYCLE : id && TAB_SCRIPTS, id]::trueJoin('/');
-  if (!id && pathname === lastRoute().pathname) {
+  processScrollTop(true);
+  if (!id && pathname === lastHash()) {
     window.history.back();
   } else {
     setRoute(pathname);
