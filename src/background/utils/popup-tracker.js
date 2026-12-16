@@ -41,13 +41,14 @@ export async function initPopup() {
   }
   if (!failure[0] && badgeData[INJECT] == null) {
     let state = badgeData[INJECT]
-      && await sendTabCmd(tabId, VIOLENTMONKEY, null, { [kFrameId]: 0 }).catch(noop);
-    if (__.MV3 && !(
-      state ||= await registerInjector()
-    ) && !(
-      state = await executeScript(tabId, '!!chrome.runtime.onMessage', 'document_start').catch(noop)
-    )) {
-      failure = [i18n('vivaldiRuntimeBug'), kDiscard, true];
+      && await sendTabCmd(tabId, VIOLENTMONKEY, null, { [kFrameId]: 0 }).catch(noop)
+      || __.MV3 && await registerInjector() /* returns an error object if failed */;
+    state ||= await executeScript(tabId, 'chrome.runtime.onMessage ? true : 0', 'document_start')
+      .catch(noop);
+    if (state === 0/* from executeScript above */) {
+      failure = [i18n('failureReasonMisfired'), kDiscard, true];
+    } else if (!state && !await browser.permissions.contains({ origins: [url] })) {
+      failure = [i18n('failureReasonNotPermitted'), INJECT_INTO];
     } else if (state !== true) {
       failure = __.MV3 && state
         ? [state.stack || state, 'infoUrl', extensionDetailsUrl]

@@ -328,8 +328,8 @@ function compareByCoord({ rect: a }, { rect: b }) {
   return a.top - b.top || a.left - b.left;
 }
 async function reloadTab() {
-  const discard = store[kDiscard] && kDiscard;
-  await browser.tabs[discard || 'reload'](store.tab.id);
+  const discard = store[kDiscard] && browser.tabs.discard;
+  await (discard || browser.tabs.reload)(store.tab.id);
   if (discard) location.reload();
 }
 function makeActiveLinks() {
