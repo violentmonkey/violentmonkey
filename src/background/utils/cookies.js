@@ -30,10 +30,17 @@ addPublicCommands({
    * @param {VMMessageSender} src
    */
   async CookieSet(data, src) {
+    const script = scriptMap[data.scriptId];
     const httpOnlyEnabled = checkCookieOpts(data, src, false, true);
-    const { url } = data;
+    const { url, domain } = data;
     if (!url) {
       throw 'Invalid URL for cookie';
+    }
+    if (domain) {
+      const checkUrl = `https://${domain.replace(/^\./, '')}/`;
+      if (!testScript(checkUrl, script)) {
+        throw MUST_MATCH + checkUrl;
+      }
     }
     if (!httpOnlyEnabled && data.httpOnly) {
       throw 'HTTP-only cookie access is not allowed in settings';
