@@ -47,7 +47,7 @@ html:not(.narrow) {
     position: fixed;
     left: 0;
     width: $asideWidth;
-    bottom: var(--banner-h, 0);
+    bottom: 0;
     flex-flow: column;
     padding: 1rem;
     border-width: 0 1px 0 0;
@@ -136,7 +136,7 @@ textarea:not([rows="1"]):not(.h100) {
 .tab {
   position: relative;
   margin-left: $asideWidth;
-  padding: $tabPadTopY $tabPadX var(--banner-h, 0);
+  padding: $tabPadTopY $tabPadX 0;
   // overflow-y: auto;
   background: var(--bg);
 }

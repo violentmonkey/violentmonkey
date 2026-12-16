@@ -76,8 +76,7 @@ const current = computed(() => {
 
 const $banner = __.MV3 && ref();
 const bannerClosed = __.MV3 && ref();
-// Hidden in the editor, which fills the whole page
-const showBanner = __.MV3 && computed(() => store.error && !store.title && !bannerClosed.value);
+const showBanner = __.MV3 && computed(() => store.error && !bannerClosed.value);
 const numbers = computed(() =>
   store.numbers ||
   makeOptionsTabNumbers(store.scripts, store.removedScripts)
@@ -103,21 +102,6 @@ if (__.MV3) {
    * disappears as soon as "Allow User Scripts" is turned on. */
   addEventListener('pageshow', async () => {
     store.error = await sendCmdDirectly('GetInjectorError');
-  });
-  let /**@type{ResizeObserver}*/ resizeObserver;
-  let /**@type{CSSStyleDeclaration}*/ bodyStyle;
-  watch($banner, el => {
-    if (el) {
-      bodyStyle ||= document.body.style;
-      resizeObserver ||= new ResizeObserver(([entry]) => {
-        bodyStyle.setProperty('--banner-h', entry.target.offsetHeight + 'px');
-      });
-      resizeObserver.observe(el);
-    } else if (resizeObserver) {
-      bodyStyle.removeProperty('--banner-h');
-      resizeObserver.disconnect();
-      resizeObserver = null;
-    }
   });
 }
 

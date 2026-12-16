@@ -4,7 +4,7 @@ $headerBorder: 1px solid var(--fill-5);
 $minSearchWidth: 5em;
 .tab.tab-installed {
   height: 100vh;
-  padding: 0 0 var(--banner-h, 0); /* --banner-h: see app.vue */
+  padding: 0;
   overflow: auto;
   /* Dark theme colors; the light ones are the fallbacks in var() */
   @media (prefers-color-scheme: dark) {
