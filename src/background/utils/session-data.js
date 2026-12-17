@@ -3,6 +3,7 @@ import { makePause } from '@/common';
 // prefixes
 const pBadges = 'b';
 const pDownloads = 'd';
+export const pMSG = 'M';
 const pNotifications = 'n';
 const pScriptSizes = 'z';
 const pSkippedTabs = 's';

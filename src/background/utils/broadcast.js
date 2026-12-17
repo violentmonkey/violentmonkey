@@ -2,10 +2,11 @@ import { makePause, promiseResolvers } from '@/common';
 import { sendCmd } from '@/common/messaging';
 import { broadcaster } from '@/common/messaging-sw';
 import { incognitoAllowed, inIncognitoContext, init } from './init';
+import { pMSG } from './session-data';
 
 export default __.SW ? broadcastCmd : sendCmd;
-export const S_MSG_IN = 'msg' + (inIncognitoContext ? '' : 'i');
-export const S_MSG_OUT = 'msg' + (inIncognitoContext ? 'i' : '');
+export const S_MSG_IN = pMSG + (inIncognitoContext ? '' : 'i');
+export const S_MSG_OUT = pMSG + (inIncognitoContext ? 'i' : '');
 const ACK = true;
 const apiSession = __.SW && chrome.storage.session;
 let chain = __.SW && Promise.resolve();

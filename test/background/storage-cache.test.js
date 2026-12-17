@@ -11,8 +11,8 @@ jest.mock('@/background/utils/init', () => ({
   init: null,
 }));
 jest.mock('@/background/utils/broadcast', () => ({
-  S_MSG_IN: 'msgi',
-  S_MSG_OUT: 'msg',
+  S_MSG_IN: 'Mi',
+  S_MSG_OUT: 'M',
 }));
 jest.mock('@/background/utils/script', () => ({
   scriptSiteVisited: {},
