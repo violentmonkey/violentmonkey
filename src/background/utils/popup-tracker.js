@@ -1,5 +1,5 @@
 import { executeScript, extensionDetailsUrl, registerInjector } from '@/common/browser-scripts-api';
-import { getActiveTab, i18n, noop } from '@/common';
+import { getActiveTab, i18n, isEmpty, noop } from '@/common';
 import browser from '@/common/browser';
 import { cmdPopup, cmdPopupPort, kDiscard, kMainFrame } from '@/common/consts';
 import { extensionManifestAction } from '@/common/consts-ext';
@@ -29,8 +29,7 @@ export async function initPopup() {
   let failure = getFailureReason(url, badgeData, '');
   // FF injects content scripts after update/install/reload
   let reset = !IS_FIREFOX && !failure[0] && badgeData[INJECT] === undefined;
-  let cachedSetPopup = cache.pop(cacheKey)
-    || pending[tabId] && (await pending[tabId], cache.pop(cacheKey));
+  let cachedSetPopup = pending[tabId] && await pending[tabId] || cache.pop(cacheKey);
   if (__.DEBUG) console.log('initPopup', tabId, cachedSetPopup);
   if (reset && (cachedSetPopup ? !cachedSetPopup[0] : cachedSetPopup = {})) {
     cachedSetPopup[0] = await augmentSetPopup(
@@ -78,7 +77,8 @@ addPublicCommands({
     if (popupPorts.has(tabId)) {
       return; // allowing the visible popup's onMessage to handle this message
     }
-    pending[tabId] = augmentSetPopup(tabId, data, src, key);
+    const p = augmentSetPopup(tabId, data, src, key);
+    if (src[kTop]) pending[tabId] = p;
   }
 });
 
@@ -95,15 +95,16 @@ if (__.MV3) init.then(() => broadcast(cmdPopupPort, /*cached=*/true, /*split=*/f
  * @param {chrome.runtime.MessageSender} src
  * @param {string} [key] */
 async function augmentSetPopup(tabId, data, src, key) {
-  if (__.DEBUG) console.log(augmentSetPopup.name, 'init:' + !!init, ...arguments);
+  if (__.DEBUG) console.log('augmentSetPopup', 'init:' + !!init, ...arguments);
   data[MORE] = true;
   const ids = data[IDS];
   const area = getFrameArea(src.tab, src[kTop]);
   const moreIds = getScriptsByURL(src.url, area, null, ids);
   Object.assign(ids, moreIds);
-  Object.assign(data, await getData({ ids: Object.keys(ids) }));
+  if (!isEmpty(ids)) Object.assign(data, await getData({ ids: Object.keys(ids) }));
   delete pending[tabId];
   data = [data, src];
+  if (__.DEBUG) console.log('augmentSetPopup DONE', data);
   return key
     ? Object.assign(cache.get(key) || cache.put(key, {}), { [src[kFrameId]]: data })
     : data;
@@ -126,7 +127,7 @@ function prefetchSetPopup() {
 }
 
 function notifyTab(tabId, data) {
-  if (__.DEBUG) console.trace(notifyTab.name, 'init:' + !!init, ...arguments);
+  if (__.DEBUG) console.trace('notifyTab', 'init:' + !!init, ...arguments);
   if (init || badges[tabId]) {
     sendTabCmd(tabId, 'PopupShown', data);
   }
