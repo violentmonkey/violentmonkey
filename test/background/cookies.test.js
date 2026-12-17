@@ -91,7 +91,7 @@ test('list by domain keeps a domain cookie only when the script matches its bare
 test('set with a domain the script does not match throws', async () => {
   browser.cookies.set = jest.fn(async () => {});
   await expect(commands.CookieSet({ name: 'x', value: '1', domain: 'other.com', scriptId: 1 }, src))
-    .rejects.toMatch('https://other.com/');
+    .rejects.toMatch('*://other.com/');
   expect(browser.cookies.set).not.toHaveBeenCalled();
   await commands.CookieSet({ name: 'x', value: '1', domain: '.example.com', scriptId: 1 }, src);
   expect(browser.cookies.set).toHaveBeenCalled();

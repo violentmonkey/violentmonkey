@@ -32,20 +32,19 @@ addPublicCommands({
   async CookieSet(data, src) {
     const script = scriptMap[data.scriptId];
     const httpOnlyEnabled = checkCookieOpts(data, src, false, true);
-    const { url, domain } = data;
-    if (!url) {
+    if (!data.url) {
       throw 'Invalid URL for cookie';
     }
-    if (domain) {
-      const checkUrl = `https://${domain.replace(/^\./, '')}/`;
-      if (!testScript(checkUrl, script)) {
-        throw MUST_MATCH + checkUrl;
-      }
+    let url = data.domain;
+    if (url
+    && !testScript('https' + (url = `://${url.replace(/^\./, '')}/`), script)
+    // `secure` is false by default in the browser.cookies API
+    && (data.secure || !testScript('http' + url, script))) {
+      throw MUST_MATCH + (data.secure ? 'https' : '*') + url;
     }
     if (!httpOnlyEnabled && data.httpOnly) {
       throw 'HTTP-only cookie access is not allowed in settings';
     }
-    data.secure ??= url.startsWith('https:');
     await browser.cookies.set(data);
   },
 
