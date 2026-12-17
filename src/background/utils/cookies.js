@@ -3,7 +3,7 @@ import { kGmCookieHttpOnly } from '@/common/options-defaults';
 import { addPublicCommands } from './init';
 import { getOption } from './options';
 import { scriptMap } from './script';
-import { testScript } from './tester';
+import { testerBatch, testScript } from './tester';
 import { vetUrl } from './url';
 
 const MUST_MATCH = `Script must match/include `;
@@ -18,11 +18,36 @@ addPublicCommands({
   async CookieList(data, src) {
     const script = scriptMap[data.scriptId];
     // `domain` also returns cookies of its subdomains, so each one must match the script
+    // TODO: include `.example.com` cookies for scripts that match only www.example.com.
     const byDomain = !data.url && !!data.domain;
     const httpOnlyEnabled = checkCookieOpts(data, src, FIRST_PARTY);
-    const res = await browser.cookies.getAll(data);
-    return res.filter(c => (httpOnlyEnabled || !c.httpOnly)
-      && (!byDomain || isCookieMatched(c, script)));
+    const cookies = await browser.cookies.getAll(data);
+    const len = cookies.length;
+    if (len) {
+      testerBatch(true); // because the script may have lots of not-yet-compiled matches
+      let ok = 0; // filtering the array in-place
+      for (let i = 0, url, urlRes = {}; i < len; i++) {
+        const c = cookies[i];
+        if ((httpOnlyEnabled || !c.httpOnly) && (
+          !byDomain || (
+            // Path is not checked: a script can read any path's cookies via a same-origin iframe
+            url = `https://${c.domain.replace(/^\./, '')}/`,
+            // Caching by URL because all the cookies may have just a few domains, but testScript
+            // caches by individual matches as it is used on usually chaotic tab.url
+            urlRes[url] ??= testScript(url, script)
+          ) ||
+          !c.secure && (
+            urlRes[url = url.replace('s', '')] ??= testScript(url, script)
+          )
+        )) {
+          if (ok < i) cookies[ok] = c;
+          ok++;
+        }
+      }
+      cookies.length = ok;
+      testerBatch();
+    }
+    return cookies;
   },
 
   /**
@@ -57,21 +82,6 @@ addPublicCommands({
     await browser.cookies.remove(data);
   },
 });
-
-/**
- * Path is not checked: a script can read any path's cookies via a same-origin iframe.
- * A domain cookie (not hostOnly) is tested against its bare domain: testScript can't take `*.`
- * and @include can be a regex, so a script that matches only www.example.com doesn't get
- * `.example.com` cookies, while `*://*.example.com/*` does as it also matches example.com.
- * @param {browser.cookies.Cookie} c
- * @param {VMScript} script
- * @return {boolean}
- */
-function isCookieMatched(c, script) {
-  const host = c.domain.replace(/^\./, '');
-  return testScript(`https://${host}/`, script)
-    || !c.secure && testScript(`http://${host}/`, script);
-}
 
 /**
  * @param {Object} data

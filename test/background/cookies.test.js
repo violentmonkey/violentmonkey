@@ -23,7 +23,7 @@ beforeEach(() => {
     custom: { origMatch: true },
     meta: { match: ['https://example.com/*'] },
   };
-  browser.cookies = { getAll: jest.fn(async () => cookies) };
+  browser.cookies = { getAll: jest.fn(async () => [...cookies]) };
 });
 
 test('list by domain keeps only cookies of hosts the script matches', async () => {
