@@ -1,8 +1,8 @@
 <template>
   <div class="mr-1c">
-    <tooltip :content="i18n('hintVacuum')">
+    <span v-tooltip="i18n('hintVacuum')">
       <button @click="vacuum" :disabled="store.batch" v-text="labelVacuum" />
-    </tooltip>
+    </span>
     <button @click="confirmDanger(resetSettings, i18nResetSettings)"
             :disabled="store.batch"
             :title="resetHint"
@@ -12,7 +12,7 @@
 
 <script setup>
 import { ref } from 'vue';
-import Tooltip from '@/common/ui/tooltip';
+import { vTooltip } from '@/common/ui/tooltip';
 import { i18n } from '@/common';
 import options from '@/common/options';
 import defaults from '@/common/options-defaults';

@@ -63,9 +63,8 @@
     </div>
     <div class="script-info flex ml-1c">
       <template v-if="canRender">
-        <tooltip v-if="author" :content="i18n('labelAuthor') + script.meta.author"
-                 class="script-author ml-1c hidden-sm"
-                 align="end">
+        <span v-if="author" v-tooltip.end="i18n('labelAuthor') + script.meta.author"
+              class="script-author ml-1c hidden-sm">
           <icon name="author" />
           <a
             v-if="author.email"
@@ -75,82 +74,74 @@
             :tabIndex
           />
           <span class="ellipsis" v-else v-text="author.name" />
-        </tooltip>
+        </span>
         <span class="version ellipsis" v-text="script.meta.version"/>
-        <tooltip class="visit hidden-sm ml-1c" :content="visit.title" align="end"
-                 v-if="showVisit">
+        <span class="visit hidden-sm ml-1c" v-tooltip.end="visit.title" v-if="showVisit">
           {{ visit.show }}
-        </tooltip>
-        <tooltip class="size hidden-sm" :class="{ large: isLarge }"
-                 :content="(isLarge ? i18n('titleLargeScript', cache.size) + '\n\n' : '') + cache.sizes"
-                 align="end">
+        </span>
+        <span class="size hidden-sm" :class="{ large: isLarge }"
+              v-tooltip.end="(isLarge ? i18n('titleLargeScript', cache.size) + '\n\n' : '') + cache.sizes">
           {{ cache.size }}
-        </tooltip>
-        <tooltip class="updated hidden-sm ml-1c" :content="updatedAt.title" align="end">
+        </span>
+        <span class="updated hidden-sm ml-1c" v-tooltip.end="updatedAt.title">
           {{ updatedAt.show }}
-        </tooltip>
+        </span>
       </template>
     </div>
     <div class="script-buttons script-buttons-left">
       <template v-if="canRender">
-        <tooltip :content="i18n('buttonEdit')" align="start">
-          <a class="btn-ghost" :href="url" :data-hotkey="hotkeys.edit" :tabIndex>
-            <icon name="code"></icon>
-          </a>
-        </tooltip>
+        <a class="btn-ghost" :href="url" :data-hotkey="hotkeys.edit" :tabIndex
+           v-tooltip.start="i18n('buttonEdit')">
+          <icon name="code"></icon>
+        </a>
         <template v-if="!isRemoved">
-          <tooltip :content="labelEnable" align="start">
-            <a
-              class="btn-ghost"
-              @click="onToggle"
-              :data-hotkey="hotkeys.toggle"
-              :tabIndex>
-              <icon :name="isEnabled ? TOGGLE_ON : TOGGLE_OFF"/>
-            </a>
-          </tooltip>
-          <tooltip v-if="incognitoAvailable" align="start"
-                   :content="INCOGNITO_TITLES[incognito ? 1 : (incognito ?? 2) || 0]"
-                   :class="{ unset: incognito == null }">
-            <a
-              class="btn-ghost incognito"
-              @click="emitScript(INCOGNITO)"
-              :data-hotkey="hotkeys[INCOGNITO]"
-              :tabIndex>
-              <IconIncognito v-if="incognito ?? 1" />
-              <IconIncognitoOff v-else />
-            </a>
-          </tooltip>
-          <tooltip
-            :disabled="!canUpdate || script.checking"
-            :content="i18n('updateScript') + ' | ' + i18nUpdateScriptForced"
-            :title="!canUpdate && canUpdateDeps ? i18nUpdateScriptForced : null"
-            v-on="{ contextmenu: (canUpdate || canUpdateDeps) && !script.checking && onUpdate }"
-            align="start">
-            <a
-              class="btn-ghost"
-              @click="onUpdate"
-              :data-hotkey="hotkeys.update"
-              :tabIndex="canUpdate ? tabIndex : -1">
-              <icon name="refresh" :invert.attr="canUpdate === -1 ? '' : null" />
-            </a>
-          </tooltip>
-        </template>
-        <span class="sep"></span>
-        <tooltip :disabled="!description" :content="description" align="start">
-          <a class="btn-ghost" :tabIndex="description ? tabIndex : -1" @click="toggleTip($event.target)">
-            <icon name="info"></icon>
-          </a>
-        </tooltip>
-        <tooltip v-for="([title, url], icon) in urls" :key="icon"
-                 :disabled="!url" :content="title" align="start">
           <a
             class="btn-ghost"
-            v-bind="EXTERNAL_LINK_PROPS"
-            :href="url"
-            :tabIndex="url ? tabIndex : -1">
-            <icon :name="icon"/>
+            v-tooltip.start="labelEnable"
+            @click="onToggle"
+            :data-hotkey="hotkeys.toggle"
+            :tabIndex>
+            <icon :name="isEnabled ? TOGGLE_ON : TOGGLE_OFF"/>
           </a>
-        </tooltip>
+          <a
+            v-if="incognitoAvailable"
+            class="btn-ghost incognito"
+            :class="{ unset: incognito == null }"
+            v-tooltip.start="INCOGNITO_TITLES[incognito ? 1 : (incognito ?? 2) || 0]"
+            @click="emitScript(INCOGNITO)"
+            :data-hotkey="hotkeys[INCOGNITO]"
+            :tabIndex>
+            <IconIncognito v-if="incognito ?? 1" />
+            <IconIncognitoOff v-else />
+          </a>
+          <a
+            class="btn-ghost"
+            :class="{ disabled: !canUpdate || script.checking }"
+            v-tooltip.start="canUpdate && !script.checking
+              && i18n('updateScript') + ' | ' + i18nUpdateScriptForced"
+            :title="!canUpdate && canUpdateDeps ? i18nUpdateScriptForced : null"
+            v-on="{ contextmenu: (canUpdate || canUpdateDeps) && !script.checking && onUpdate }"
+            @click="onUpdate"
+            :data-hotkey="hotkeys.update"
+            :tabIndex="canUpdate ? tabIndex : -1">
+            <icon name="refresh" :invert.attr="canUpdate === -1 ? '' : null" />
+          </a>
+        </template>
+        <span class="sep"></span>
+        <a class="btn-ghost" :class="{ disabled: !description }" v-tooltip.start="description"
+           :tabIndex="description ? tabIndex : -1" @click="toggleTip($event.target)">
+          <icon name="info"></icon>
+        </a>
+        <a
+          v-for="([title, url], icon) in urls" :key="icon"
+          class="btn-ghost"
+          :class="{ disabled: !url }"
+          v-tooltip.start="url && title"
+          v-bind="EXTERNAL_LINK_PROPS"
+          :href="url"
+          :tabIndex="url ? tabIndex : -1">
+          <icon :name="icon"/>
+        </a>
         <!-- Using v-if to actually hide it because FF is slow to apply :not(:empty) CSS -->
         <div class="script-message" v-if="script.message" v-text="script.message"
              :title="script.error"/>
@@ -158,20 +149,25 @@
     </div>
     <div class="script-buttons script-buttons-right">
       <template v-if="canRender">
-        <tooltip :content="i18n('buttonRemove')" align="end" v-if="showRecycle || !isRemoved">
-          <a class="btn-ghost" :class="{ 'btn-danger': isRemoved }" @click="onRemove" :data-hotkey="hotkeys.remove" :tabIndex>
-            <icon name="trash"></icon>
-          </a>
-        </tooltip>
-        <tooltip :content="i18n('buttonRestore')" placement="left" v-if="isRemoved">
-          <a
-            class="btn-ghost"
-            @click="onRestore"
-            :data-hotkey="hotkeys.restore"
-            :tabIndex>
-            <icon name="undo"></icon>
-          </a>
-        </tooltip>
+        <a
+          v-if="showRecycle || !isRemoved"
+          class="btn-ghost"
+          :class="{ 'btn-danger': isRemoved }"
+          v-tooltip.end="i18n('buttonRemove')"
+          @click="onRemove"
+          :data-hotkey="hotkeys.remove"
+          :tabIndex>
+          <icon name="trash"></icon>
+        </a>
+        <a
+          v-if="isRemoved"
+          class="btn-ghost"
+          v-tooltip.left="i18n('buttonRestore')"
+          @click="onRestore"
+          :data-hotkey="hotkeys.restore"
+          :tabIndex>
+          <icon name="undo"></icon>
+        </a>
       </template>
     </div>
   </div>
@@ -206,7 +202,7 @@ let visitedRecentlyInterval;
 import { computed, ref, watch } from 'vue';
 import { route } from '@/common/router';
 import Dropdown from '@/common/ui/dropdown';
-import Tooltip from '@/common/ui/tooltip';
+import { vTooltip } from '@/common/ui/tooltip';
 import Icon from '@/common/ui/icon';
 import IconIncognito from '~icons/mdi/incognito';
 import IconIncognitoOff from '~icons/mdi/incognito-off';
@@ -487,9 +483,11 @@ $removedItemHeight: calc(
     @media (prefers-color-scheme: dark) {
       color: hsl(215, 10%, 55%);
     }
-    .disabled {
+    .btn-ghost.disabled {
       color: var(--fill-2);
-      [data-hotkey]::after {
+      cursor: pointer;
+      opacity: 1;
+      &[data-hotkey]::after {
         content: none;
       }
     }

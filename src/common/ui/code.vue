@@ -9,7 +9,7 @@
       </form>
       <form class="flex-1 fit" @submit.prevent="findNext()">
         <span v-text="i18n('labelSearch')"></span>
-        <tooltip :content="tooltips.find" class="flex-1 fit">
+        <span v-tooltip="tooltips.find" class="flex-1 fit">
           <!-- id is required for the built-in autocomplete using entered values -->
           <input
             :class="{ 'is-error': !search.num }"
@@ -19,36 +19,29 @@
             ref="$search"
             v-model="search.query"
           />
-        </tooltip>
+        </span>
         <span class="mx-1" v-text="search.num"/>
-        <tooltip :content="tooltips.findPrev" align="end">
+        <span v-tooltip.end="tooltips.findPrev">
           <button type="button" @click="findNext(1)" :disabled="!search.num">&lt;</button>
-        </tooltip>
-        <tooltip :content="tooltips.findNext" align="end">
+        </span>
+        <span v-tooltip.end="tooltips.findNext">
           <button type="submit" :disabled="!search.num">&gt;</button>
-        </tooltip>
+        </span>
       </form>
       <form class="flex-1" @submit.prevent="replace()" v-if="!readOnly" style="max-width: 100%">
         <span v-text="i18n('labelReplace')"></span>
         <!-- id is required for the built-in autocomplete using entered values -->
         <input class="flex-1" type="search" id="editor-replace" v-model="search.replace">
-        <tooltip :content="tooltips.replace" align="end">
-          <button type="submit" v-text="i18n('buttonReplace')"></button>
-        </tooltip>
-        <tooltip :content="tooltips.replaceAll" align="end">
-          <button type="button" v-text="i18n('buttonReplaceAll')" @click="replace(1)"></button>
-        </tooltip>
+        <button type="submit" v-text="i18n('buttonReplace')" v-tooltip.end="tooltips.replace"/>
+        <button type="button" v-text="i18n('buttonReplaceAll')" @click="replace(1)"
+                v-tooltip.end="tooltips.replaceAll"/>
       </form>
       <div>
-        <tooltip :content="i18n('searchUseRegex')" align="end">
-          <toggle-button v-model="search.options.useRegex">.*</toggle-button>
-        </tooltip>
-        <tooltip :content="i18n('searchCaseSensitive')" align="end">
-          <toggle-button v-model="search.options.caseSensitive">Aa</toggle-button>
-        </tooltip>
-        <tooltip content="Esc" align="end" class="ml-1">
-          <button @click="clearSearch">&times;</button>
-        </tooltip>
+        <toggle-button v-model="search.options.useRegex"
+                       v-tooltip.end="i18n('searchUseRegex')">.*</toggle-button>
+        <toggle-button v-model="search.options.caseSensitive"
+                       v-tooltip.end="i18n('searchCaseSensitive')">Aa</toggle-button>
+        <button @click="clearSearch" class="ml-1" v-tooltip.end="'Esc'">&times;</button>
       </div>
     </div>
   </div>
@@ -124,7 +117,7 @@ CodeMirror.registerHelper('hint', 'autoHintWithFallback', (cm, ...args) => {
 import {
   nextTick, onActivated, onDeactivated, onMounted, reactive, ref, watch, watchEffect,
 } from 'vue';
-import Tooltip from '@/common/ui/tooltip';
+import { vTooltip } from '@/common/ui/tooltip';
 import ToggleButton from '@/common/ui/toggle-button';
 import { HINT_OPTIONS } from './code-autocomplete';
 

@@ -16,7 +16,7 @@ const eventNames = isTouch
 const noScroll = isTouch && Object.assign(document.createElement('div'), {
   className: 'dragging-noscroll',
 });
-const eventsToSuppress = ['scroll', 'mouseenter', 'mouseleave'];
+const eventsToSuppress = ['scroll', 'mouseover', 'mouseout'];
 
 let dragged;
 let elements;
@@ -204,7 +204,7 @@ function stopScrolling() {
   scrollTimer = 0;
 }
 
-// primary goal: don't update Vueleton/tooltip while drag-scrolling
+// primary goal: don't update tooltip while drag-scrolling
 function stopPropagation(e) {
   e.stopPropagation();
 }

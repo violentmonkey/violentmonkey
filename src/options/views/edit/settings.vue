@@ -23,9 +23,9 @@
     <div class="mb-2" v-if="hasGmCookie || config.httpOnly">
       <label>
         <input type="checkbox" v-model="config.httpOnly">
-        <tooltip :content="i18n('labelHttpOnlyCookieHint')">{{
+        <span v-tooltip="i18n('labelHttpOnlyCookieHint')">{{
           i18n('labelHttpOnlyCookie') + $httpOnlyGlobal
-        }}</tooltip>
+        }}</span>
       </label>
     </div>
     <h4>{{i18n('editLabelMeta')}}
@@ -138,7 +138,7 @@ import Icon from '@/common/ui/icon.vue';
 import IconIncognito from '~icons/mdi/incognito';
 import IconIncognitoOff from '~icons/mdi/incognito-off';
 import LocaleGroup from '@/common/ui/locale-group.vue';
-import Tooltip from '@/common/ui/tooltip';
+import { vTooltip } from '@/common/ui/tooltip';
 import { i18n } from '@/common';
 import { ESC_STR_RE, INCOGNITO, KNOWN_INJECT_INTO, kOrigTag, kTag, VM_HOME } from '@/common/consts';
 import hookSetting from '@/common/hook-setting';

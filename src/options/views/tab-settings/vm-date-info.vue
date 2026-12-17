@@ -1,9 +1,7 @@
 <template>
-  <tooltip :content="DATE_HELP" placement="left" style="vertical-align: middle">
-    <a :href="DATE_HELP_URL" target="_blank">
-      <icon name="info"/>
-    </a>
-  </tooltip>
+  <a :href="DATE_HELP_URL" target="_blank" v-tooltip.left="DATE_HELP" style="vertical-align: middle">
+    <icon name="info"/>
+  </a>
 </template>
 
 <script>
@@ -14,6 +12,6 @@ const DATE_HELP_URL = 'https://momentjs.com/docs/#/displaying/format/';
 </script>
 
 <script setup>
-import Tooltip from '@/common/ui/tooltip';
+import { vTooltip } from '@/common/ui/tooltip';
 import Icon from '@/common/ui/icon';
 </script>

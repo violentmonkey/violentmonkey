@@ -8,11 +8,10 @@
               v-model="state.menuNew"
               :class="{active: state.menuNew}"
               :closeAfterClick="true">
-              <Tooltip :content="i18n('buttonNew')" placement="bottom" align="start" :disabled="state.menuNew">
-                <a class="btn-ghost" tabindex="0" ref="$menuNew">
-                  <Icon name="plus" />
-                </a>
-              </Tooltip>
+              <a class="btn-ghost" tabindex="0" ref="$menuNew"
+                 v-tooltip.bottom.start="!state.menuNew && i18n('buttonNew')">
+                <Icon name="plus" />
+              </a>
               <template #content>
                 <a class="dropdown-menu-item"
                   v-for="([text, props], i) in NEW_LINKS" :key="i" v-text="text" v-bind="props"/>
@@ -21,52 +20,46 @@
                   @click="store.isEmpty = 1; setLocationHash(TAB_SETTINGS)"/>
               </template>
             </Dropdown>
-            <Tooltip :content="i18n('updateScriptsAll')" placement="bottom" align="start">
-              <a class="btn-ghost" tabindex="0" @click="handleActionUpdate(null, $event.target)">
-                <Icon name="refresh" />
-              </a>
-            </Tooltip>
+            <a class="btn-ghost" tabindex="0" @click="handleActionUpdate(null, $event.target)"
+               v-tooltip.bottom.start="i18n('updateScriptsAll')">
+              <Icon name="refresh" />
+            </a>
           </div>
           <div v-if="filteredScripts.length || state.batchAction.undo" class="btn-group filtered">
             <template v-if="filteredScripts.length">
-              <Tooltip
+              <a
                 v-for="({ icon, num, tooltip }, key) in batchActions" :key
-                :content="tooltip[state.batchAction.action === key ? 1 : 0]"
-                placement="bottom"
-                align="start"
+                v-tooltip.bottom.start="tooltip[state.batchAction.action === key ? 1 : 0]"
+                class="btn-ghost"
+                :class="{
+                  'has-error': state.batchAction.action === key,
+                  disabled: store.batch,
+                }"
+                :data-batch-action="key"
+                tabindex="0"
+                @click.prevent="handleBatchAction"
               >
-                <a
-                  class="btn-ghost"
-                  :class="{
-                    'has-error': state.batchAction.action === key,
-                    disabled: store.batch,
-                  }"
-                  :data-batch-action="key"
-                  tabindex="0"
-                  @click.prevent="handleBatchAction"
-                >
-                  <Icon :name="icon" />
-                  <sub v-text="num" v-if="num" />
-                  <span class="ml-1" v-if="state.batchAction.action === key">❗</span>
-                </a>
-              </Tooltip>
-              <Tooltip :content="state.sizes" placement="bottom">
-                <div class="btn-hint subtle"
-                     v-text="i18n('hintForBatchAction', `${filteredScripts.length}`)"
-                     :data-size="state.size"/>
-              </Tooltip>
+                <Icon :name="icon" />
+                <sub v-text="num" v-if="num" />
+                <span class="ml-1" v-if="state.batchAction.action === key">❗</span>
+              </a>
+              <div class="btn-hint subtle"
+                   v-text="i18n('hintForBatchAction', `${filteredScripts.length}`)"
+                   v-tooltip.bottom="state.sizes"
+                   :data-size="state.size"/>
             </template>
             <!-- Shown even with no scripts listed so that removing all of them can be undone -->
-            <Tooltip :content="i18n('buttonUndo')" placement="bottom" align="start">
-              <a v-if="state.batchAction.undo" class="btn-ghost" tabindex="0" @click.prevent="state.batchAction.undo">
-                <Icon name="undo" />
-              </a>
-            </Tooltip>
+            <a v-if="state.batchAction.undo" class="btn-ghost" tabindex="0"
+               @click.prevent="state.batchAction.undo"
+               v-tooltip.bottom.start="i18n('buttonUndo')">
+              <Icon name="undo" />
+            </a>
           </div>
         </div>
-        <Tooltip v-else :content="state.sizes" :disabled="!state.sizes" placement="bottom">
-          <div class="ml-2" v-text="i18n('headerRecycleBin')" :data-size="state.size" />
-        </Tooltip>
+        <div v-else>
+          <div class="ml-2" v-text="i18n('headerRecycleBin')" :data-size="state.size"
+               v-tooltip.bottom="state.sizes"/>
+        </div>
         <div class="hide-ovr">
           <!-- form and id are required for the built-in autocomplete using entered values -->
           <form class="filter-search hidden-xs hide-ovr" @submit.prevent>
@@ -100,18 +93,15 @@
           </Dropdown>
           <div class="sorter flex center-items mx-1"
                :class="{ 'btn-ghost': collapseSorter }">
-            <Tooltip align="end"
-                     :content="i18n('sortOrder').trim() + (collapseSorter ? ' ' + (currentSort.text || '') : '')">
+            <span v-tooltip.end="i18n('sortOrder').trim() + (collapseSorter ? ' ' + (currentSort.text || '') : '')">
               <component :is="currentSort.icon || IconSort"/>
-            </Tooltip>
+            </span>
             <ScriptSortModes v-model="filters.sort" @change="handleOrderChange" class="h-100"/>
           </div>
           <Dropdown align="right" class="settings">
-            <Tooltip :content="i18n('labelSettings')" placement="bottom" align="end">
-              <a class="btn-ghost" tabindex="0">
-                <Icon name="cog" />
-              </a>
-            </Tooltip>
+            <a class="btn-ghost" tabindex="0" v-tooltip.bottom.end="i18n('labelSettings')">
+              <Icon name="cog" />
+            </a>
             <template #content>
               <div v-show="currentSort">
                 <SettingCheck name="filters.showEnabledFirst"
@@ -123,10 +113,10 @@
               <div>
                 <SettingCheck name="filters.showVisit" :label="i18n('labelShowVisited')" />
               </div>
-              <Tooltip is="div" :content="i18n('allSitesOptionHint', i18n('labelKeepOriginal'))">
+              <div v-tooltip="i18n('allSitesOptionHint', i18n('labelKeepOriginal'))">
                 <SettingCheck name="filters.showAllSites"
                               :label="i18n('allSitesOption', '#' + ALL_SITES_TAG)" />
-              </Tooltip>
+              </div>
               <div class="mr-2c">
                 <SettingCheck name="filters.viewTable" :label="i18n('labelViewTable')" />
                 <SettingCheck name="filters.viewSingleColumn" :label="i18n('labelViewSingleColumn')" />
@@ -188,7 +178,7 @@ let initialized;
 <script setup>
 import { onActivated, onDeactivated, watch, watchEffect } from 'vue';
 import Dropdown from '@/common/ui/dropdown';
-import Tooltip from '@/common/ui/tooltip';
+import { vTooltip } from '@/common/ui/tooltip';
 import { i18n, debounce } from '@/common';
 import { kSortVisit, TAB_SETTINGS } from '@/common/consts';
 import hookSetting from '@/common/hook-setting';

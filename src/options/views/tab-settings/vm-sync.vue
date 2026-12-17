@@ -32,7 +32,7 @@
         />
       </div>
       <div v-if="rService" class="flex">
-        <tooltip :content="i18n('labelSync')" class="stretch-self flex">
+        <span v-tooltip="i18n('labelSync')" class="stretch-self flex">
           <button
             :disabled="!rCanSync"
             @click="onSync(SYNC_MERGE)"
@@ -40,23 +40,23 @@
           >
             <IconSync />
           </button>
-        </tooltip>
-        <tooltip
-          :content="i18n('buttonSyncPushOnce')"
+        </span>
+        <span
+          v-tooltip="i18n('buttonSyncPushOnce')"
           class="stretch-self flex"
         >
           <button @click="onSync(SYNC_PUSH)" :disabled="!rCanSync">
             <IconCloudUpload />
           </button>
-        </tooltip>
-        <tooltip
-          :content="i18n('buttonSyncPullOnce')"
+        </span>
+        <span
+          v-tooltip="i18n('buttonSyncPullOnce')"
           class="stretch-self flex"
         >
           <button @click="onSync(SYNC_PULL)" :disabled="!rCanSync">
             <IconCloudDownload />
           </button>
-        </tooltip>
+        </span>
       </div>
       <div v-if="rService" class="flex">
         <a
@@ -272,7 +272,7 @@ import hookSetting from '@/common/hook-setting';
 import { sendCmdDirectly } from '@/common/messaging';
 import options from '@/common/options';
 import { computed, ref, watchEffect } from 'vue';
-import Tooltip from '@/common/ui/tooltip';
+import { vTooltip } from '@/common/ui/tooltip';
 import SettingCheck from '@/common/ui/setting-check';
 import { store } from '../../utils';
 import {

@@ -22,9 +22,7 @@
   <div class="ml-2c flex flex-col">
     <!-- ml-2c indents children after the first one for visual grouping -->
     <setting-check name="editorWindow" ref="$EW">
-      <tooltip :content="EDITOR_WINDOW_HINT" :disabled="!EDITOR_WINDOW_HINT">
-        <span v-text="i18n('optionEditorWindow')"/>
-      </tooltip>
+      <span v-text="i18n('optionEditorWindow')" v-tooltip="EDITOR_WINDOW_HINT"/>
     </setting-check>
     <setting-check name="editorWindowSimple" :label="i18n('optionEditorWindowSimple')"
                    v-show="$EW?.value"/>
@@ -52,10 +50,9 @@
   </div>
   <div class="mid">
     <label>{{ i18n('labelBadgeColors') }}
-      <tooltip v-for="(title, name) in badgeColorEnum" :key="name"
-               :content="title">
+      <span v-for="(title, name) in badgeColorEnum" :key="name" v-tooltip="title">
         <input type="color" v-model="settings[name]" v-if="settings[name]">
-      </tooltip>
+      </span>
       <button v-text="i18n('buttonReset')" v-show="isCustomBadgeColor" class="ml-1"
               @click="onResetBadgeColors"/>
     </label>
@@ -118,7 +115,7 @@ const items = {
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import Icon from '@/common/ui/icon.vue';
-import Tooltip from '@/common/ui/tooltip';
+import { vTooltip } from '@/common/ui/tooltip';
 import SettingCheck from './setting-check.vue';
 import ScriptSortModes, { getSortModes } from './script-sort-modes.vue';
 import SettingText from './setting-text.vue';

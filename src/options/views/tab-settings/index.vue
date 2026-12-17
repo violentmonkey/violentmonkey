@@ -2,7 +2,7 @@
   <div ref="$el" class="tab tab-settings" :data-show-advanced="settings.showAdvanced">
     <h1 v-text="i18n('labelSettings')"></h1>
     <section>
-      <tooltip :content="i18n('labelGmDownloadViaApiHint')">
+      <span v-tooltip="i18n('labelGmDownloadViaApiHint')">
         <setting-check
           v-model="dlApi"
           :name="kGmDownloadViaApi" :label="i18n('labelGmDownloadViaApi')"
@@ -11,17 +11,17 @@
         />
         <button class="ml-1" v-text="i18n('labelGrantPermission')"
                 @click="requestDownloadsPermission()" />
-      </tooltip>
+      </span>
       <div>
         <setting-check name="pageMenuCommands" :label="i18n('labelPageMenuCommands')"/>
       </div>
-      <tooltip :content="i18n('labelHttpOnlyCookieHint')">
+      <span v-tooltip="i18n('labelHttpOnlyCookieHint')">
         <setting-check :name="kGmCookieHttpOnly">
           <span>{{
             i18n('labelHttpOnlyCookie')
           }} <ruby v-text="i18n('labelScriptOptionRequired')" class="inline-block"/></span>
         </setting-check>
-      </tooltip>
+      </span>
     </section>
     <section class="mb-1c">
       <h3 v-text="i18n('optionPopup')"/>
@@ -79,19 +79,19 @@
             </select>
             <a class="ml-1" :href="VM_DOCS_INJECT_INTO" v-bind="EXTERNAL_LINK_PROPS" v-text="i18n('learnInjectionMode')"/>
           </label>
-          <tooltip :content="i18n('labelXhrInjectHint')" align="start">
+          <span v-tooltip.start="i18n('labelXhrInjectHint')">
             <setting-check name="xhrInject">
               <span v-text="i18n('labelXhrInject', '<page>')"/>
               <ruby v-text="i18n('labelXhrInjectNote')" class="ml-1 inline-block"/>
             </setting-check>
-          </tooltip>
-          <tooltip :content="i18n('labelFastInjectHint')" align="start">
+          </span>
+          <span v-tooltip.start="i18n('labelFastInjectHint')">
             <setting-check name="ffInject" :label="i18n('labelFastInject', '<page>')"
                            :disabled="!CAN_FAST_INJECT"/>
-          </tooltip>
-          <tooltip :content="i18n('labelFirefoxPatchCspHint', ['<page>', '<wrappedJSObject>'])" align="start">
+          </span>
+          <span v-tooltip.start="i18n('labelFirefoxPatchCspHint', ['<page>', '<wrappedJSObject>'])">
             <setting-check name="ffCsp" :label="i18n('labelFirefoxPatchCsp')"/>
-          </tooltip>
+          </span>
         </div>
         <div class="flex flex-col" style="align-items: flex-start">
           <locale-group i18n-key="labelExposeStatus">
@@ -160,7 +160,7 @@ const CAN_FAST_INJECT = __.MV3 || browser.contentScripts;
 <script setup>
 import { noop } from '@/common';
 import { onActivated, onDeactivated, reactive, ref, watch } from 'vue';
-import Tooltip from '@/common/ui/tooltip';
+import { vTooltip } from '@/common/ui/tooltip';
 import LocaleGroup from '@/common/ui/locale-group';
 import SettingCheck from '@/common/ui/setting-check';
 import SettingCron from '@/common/ui/setting-cron.vue';

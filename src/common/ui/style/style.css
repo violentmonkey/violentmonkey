@@ -405,20 +405,6 @@ code,
   font-family: "Fira Code", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", Courier, monospace;
 }
 
-body .vl-tooltip {
-  z-index: 10000;
-  > i {
-    color: var(--tooltip-bg);
-    z-index: 1;
-  }
-  &-content {
-    margin: -1px;
-    border: 1px solid var(--tooltip-border-color);
-    color: var(--tooltip-color);
-    background: var(--tooltip-bg);
-  }
-}
-
 .vl-dropdown-menu {
   padding: .5rem;
   border: 1px solid var(--fill-4);

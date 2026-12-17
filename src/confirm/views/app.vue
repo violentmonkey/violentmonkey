@@ -25,24 +25,24 @@
             <div class="ellipsis" v-text="scriptName"/>
           </h1>
           <div class="flex">
-            <tooltip :content="i18n('editNavCode')" class="abs-center" placement="right">
+            <span v-tooltip.right="i18n('editNavCode')" class="abs-center">
               <icon name="code"/>
-            </tooltip>
+            </span>
             <span class="ellipsis" v-text="info.url ? decodeURIComponent(info.url) : '...'"/>
           </div>
           <a v-for="([url, icon, title]) in icons" :key="icon"
              class="flex" target="_blank" :href="url">
-            <tooltip :content="title" class="abs-center" placement="right">
+            <span v-tooltip.right="title" class="abs-center">
               <icon :name="icon"/>
-            </tooltip>
+            </span>
             <span class="ellipsis" v-text="decodeURIComponent(url)"/>
           </a>
           <p class="descr" v-text="descr"/>
           <div class="lists flex flex-wrap" :data-collapsed="!listsShown">
             <div class="toggle abs-center" @click="listsShown = !listsShown">
-              <tooltip :content="i18n('msgShowHide')" placement="bottom" align="left" v-if="lists">
+              <span v-tooltip.bottom.start="i18n('msgShowHide')" v-if="lists">
                 <icon name="info"/>
-              </tooltip>
+              </span>
             </div>
             <dl v-for="(list, name) in lists" :key="name"
                 :data-type="name" :hidden="!list.length" tabindex="0">
@@ -91,9 +91,9 @@
                 name="trackLocalFile" v-model="$track" class="btn-ghost" v-show="!tracking"
                 :title="labelDefault"/>
             </div>
-            <tooltip :content="i18n('reloadTabTrackHint')" v-show="tracking">
+            <span v-tooltip="i18n('reloadTabTrackHint')" v-show="tracking">
               <setting-check v-model="reloadTab" :label="i18n('reloadTab')" />
-            </tooltip>
+            </span>
           </template>
           <button v-text="i18n('buttonClose')" @click="closeTab"/>
           <div v-text="message" v-if="message" :title="error"
@@ -119,7 +119,7 @@
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import Tooltip from '@/common/ui/tooltip';
+import { vTooltip } from '@/common/ui/tooltip';
 import { debounce, i18n, isRemote, makePause, noop } from '@/common';
 import browser from '@/common/browser';
 import { cmdFetchSelf, FMT_SIZE_KB_MB, TAB_SCRIPTS } from '@/common/consts';
@@ -802,14 +802,6 @@ $vertLayoutThresholdMinus1: 1800px;
   }
   .vl-dropdown-menu {
     width: 13rem;
-  }
-}
-.vl-tooltip-bottom {
-  > i {
-    margin-left: 10px;
-  }
-  &.vl-tooltip-align-left {
-    margin-left: -13px;
   }
 }
 @keyframes fade-in {
