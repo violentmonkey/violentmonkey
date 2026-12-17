@@ -16,11 +16,13 @@ addPublicCommands({
    * @return {Promise<browser.cookies.Cookie[]>}
    */
   async CookieList(data, src) {
+    const script = scriptMap[data.scriptId];
+    // `domain` also returns cookies of its subdomains, so each one must match the script
+    const byDomain = !data.url && !!data.domain;
     const httpOnlyEnabled = checkCookieOpts(data, src, FIRST_PARTY);
     const res = await browser.cookies.getAll(data);
-    return httpOnlyEnabled
-      ? res
-      : res.filter(c => !c.httpOnly);
+    return res.filter(c => (httpOnlyEnabled || !c.httpOnly)
+      && (!byDomain || isCookieMatched(c, script)));
   },
 
   /**
@@ -28,10 +30,17 @@ addPublicCommands({
    * @param {VMMessageSender} src
    */
   async CookieSet(data, src) {
+    const script = scriptMap[data.scriptId];
     const httpOnlyEnabled = checkCookieOpts(data, src, false, true);
-    const { url } = data;
+    const { url, domain } = data;
     if (!url) {
       throw 'Invalid URL for cookie';
+    }
+    if (domain) {
+      const checkUrl = `https://${domain.replace(/^\./, '')}/`;
+      if (!testScript(checkUrl, script)) {
+        throw MUST_MATCH + checkUrl;
+      }
     }
     if (!httpOnlyEnabled && data.httpOnly) {
       throw 'HTTP-only cookie access is not allowed in settings';
@@ -49,6 +58,21 @@ addPublicCommands({
     await browser.cookies.remove(data);
   },
 });
+
+/**
+ * Path is not checked: a script can read any path's cookies via a same-origin iframe.
+ * A domain cookie (not hostOnly) is tested against its bare domain: testScript can't take `*.`
+ * and @include can be a regex, so a script that matches only www.example.com doesn't get
+ * `.example.com` cookies, while `*://*.example.com/*` does as it also matches example.com.
+ * @param {browser.cookies.Cookie} c
+ * @param {VMScript} script
+ * @return {boolean}
+ */
+function isCookieMatched(c, script) {
+  const host = c.domain.replace(/^\./, '');
+  return testScript(`https://${host}/`, script)
+    || !c.secure && testScript(`http://${host}/`, script);
+}
 
 /**
  * @param {Object} data
@@ -71,11 +95,6 @@ function checkCookieOpts(data, src, addFirstParty, fallbackToSrcUrl) {
     targetUrl = vetUrl(targetUrl, src.url, true);
     if (!testScript(targetUrl, script)) {
       throw MUST_MATCH + targetUrl;
-    }
-  } else if (domain) {
-    const checkUrl = `https://${domain.replace(/^\./, '')}/`;
-    if (!testScript(checkUrl, script)) {
-      throw MUST_MATCH + checkUrl;
     }
   }
   if (addFirstParty) data.firstPartyDomain ??= null;
