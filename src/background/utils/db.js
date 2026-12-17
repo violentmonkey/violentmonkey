@@ -119,14 +119,21 @@ addOwnCommands({
     if (!removed && getScript({ meta: script.meta })) {
       throw i18n('msgNamespaceConflictRestore');
     }
+    // The old position may have been reused
+    const position = !removed
+      && aliveScripts.some(({ props }) => props.position === script.props.position)
+      && maxScriptPosition + 1;
     await updateScriptInfo(id, {
       config: { removed: removed ? 1 : 0 },
-      props: { lastModified: Date.now() },
+      props: { lastModified: Date.now(), ...position && { position } },
     });
     const list = removed ? aliveScripts : removedScripts;
     script = scriptMap[id]; // may be a deepCopy if updateScriptMap() was called during await
     list.splice(list.indexOf(script), 1);
     (removed ? removedScripts : aliveScripts).push(script);
+    maxScriptPosition = aliveScripts.reduce((max, { props }) => (
+      Math.max(max, getInt(props.position))
+    ), 0);
   },
   /** @return {boolean} */
   Move({ id, offset }) {
