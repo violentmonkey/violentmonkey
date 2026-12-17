@@ -12,7 +12,6 @@ import {
 } from './vars';
 
 let step = 0;
-let rendering;
 
 export async function refreshUI() {
   const ids = searchNeedsCodeIds.value;
@@ -25,7 +24,6 @@ export function sortScripts(scripts) {
   const { compare, reversed } = currentSort.value;
   const searching = state.search.rules.length;
   const enabledFirst = filters.showEnabledFirst;
-  const old = sortedScripts.value;
   if (compare || enabledFirst || searching) {
     scripts.sort(!enabledFirst && !searching && !reversed
       ? compare
@@ -34,20 +32,19 @@ export function sortScripts(scripts) {
         || compare && (reversed ? compare(b, a) : compare(a, b)),
     );
   }
-  if (old.length !== scripts.length || old.some((scr, i) => scr !== scripts[i])) {
-    return (sortedScripts.value = scripts);
-  }
+  assignIfChanged(sortedScripts, scripts);
 }
 
 /** @param onlyReorder - only set when invoked from watch() for options that reorder the list */
 export function onUpdate(onlyReorder) {
-  const scripts = getCurrentList();
+  let scripts = [...getCurrentList()];
   if (!onlyReorder) performSearch(scripts, state.search.rules, filtersShowAllSites.value);
-  if (sortScripts(scripts)) {
-    filteredScripts.value = !onlyReorder && state.search.rules.length
-      ? scripts.filter(s => s.$cache.show)
-      : scripts;
-    if (!rendering || !onlyReorder) renderScripts();
+  sortScripts(scripts);
+  if (!onlyReorder && state.search.rules.length) {
+    scripts = scripts.filter(s => s.$cache.show);
+  }
+  if (assignIfChanged(filteredScripts, scripts)) {
+    renderScripts();
   }
   selectScript(state.focusedIndex);
 }
@@ -111,7 +108,6 @@ export async function renderScripts() {
   }
   // Completed the potentially slow initial creation, subsequent redraws will be fast
   if (length && limit >= length) batchRender.limit = RENDER_ALL;
-  rendering = false;
 }
 
 export function scheduleSearch() {
@@ -140,4 +136,14 @@ export async function getCodeFromStorage(ids) {
     if (id in data) $cache.code = data[id];
   });
   onUpdate();
+}
+
+function assignIfChanged(arrRef, arr2) {
+  const arr1 = arrRef.value;
+  if (arr1.length === arr2.length) {
+    for (let i = 0, end = arr1.length - 1; i <= end && arr1[i] === arr2[i]; i++) {
+      if (i === end) return;
+    }
+  }
+  return (arrRef.value = arr2);
 }

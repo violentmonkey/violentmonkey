@@ -9,7 +9,7 @@ const HAS_BASE64_RE = /(^|;)\s*base64\s*(;|$)/;
 const NON_ASCII_RE = /[\x80-\xFF]/;
 
 export const makeOptionsDataQuery = (a, b) => ({
-  id: (a === TAB_SCRIPTS) && (+b || b === ROUTE_NEW_SCRIPT /* fake id to skip data */),
+  id: a === TAB_SCRIPTS && (+b || b === ROUTE_NEW_SCRIPT /* fake id to skip data */),
   num: a === TAB_ABOUT || a === TAB_SETTINGS,
   sync: true,
 });
