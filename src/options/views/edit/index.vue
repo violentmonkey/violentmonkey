@@ -451,7 +451,11 @@ function onScript(scr) {
   }
   script.value = scr;
   onChange();
-  if (!config.removed) savedCopy = deepCopy(scr);
+  if (!config.removed) {
+    savedCopy = deepCopy(scr);
+    if (!saving) codeDirty.value = props.dirty;
+    onDirty();
+  }
 }
 async function onUpdateDeps() {
   depsDone = depsTotal = 0;
