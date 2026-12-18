@@ -1,4 +1,3 @@
-import { isRemote } from '@/common';
 import browser from '@/common/browser';
 
 export const kCookie = 'cookie';
@@ -13,6 +12,9 @@ const makeDetails = (res, firstPartyDomain, storeId, partitionKey) => {
   return res;
 };
 
+/** Hosts that browsers treat as secure over plain http (localhost, loopback) */
+const LOCALHOST_RE = /^(localhost|127(\.\d{1,3}){3}|\[::1\])$|\.localhost$/i;
+const IPV4_RE = /^\d{1,3}(\.\d{1,3}){3}$/;
 let parsedUrl, parsedUrlStr;
 
 export async function getCookiesForRequest(url, storeId, partitionKey) {
@@ -85,7 +87,7 @@ export function setCookieInStore(headerValue, storeId, url, partitionKey) {
     ? parsedUrl
     : parsedUrl = new URL(parsedUrlStr = url);
   const isSecureOrigin = protocol === 'https:'
-    || protocol === 'http:' && !isRemote(hostname);
+    || protocol === 'http:' && LOCALHOST_RE.test(hostname);
   const hasSecure = 'secure' in opt;
   if (prefixSecure ? !isSecureOrigin || !hasSecure
     : prefixHost && (!isSecureOrigin || !hasSecure || 'domain' in opt || opt.path !== '/')) {
@@ -95,7 +97,8 @@ export function setCookieInStore(headerValue, storeId, url, partitionKey) {
   let d, h;
   if (domain && (
     !(d = domain.replace(/^\.+/, '').toLowerCase()) ||
-    !(d === (h = hostname.toLowerCase()) || h.endsWith(`.${d}`) || h.split('.').every(Number))
+    // an IP address (v4 or bracketed v6) only matches itself
+    d !== (h = hostname.toLowerCase()) && (IPV4_RE.test(h) || h[0] === '[' || !h.endsWith(`.${d}`))
   )) {
     return;
   }

@@ -421,3 +421,57 @@ test('Chrome MV2 remains synchronous, omits firstPartyDomain, and blocks cross-o
   }));
   expect(browser.cookies.set.mock.calls[0][0].firstPartyDomain).toBeUndefined();
 });
+
+test('Chrome MV2 container storeId saves and strips every Set-Cookie', async () => {
+  global.IS_FIREFOX = false;
+  browser.cookies.getAllCookieStores.mockResolvedValue([{ id: '1', tabIds: [1] }]);
+  await commands.HttpRequest(makeHttpOpts(), makeSrc({ incognito: true }));
+  onBeforeSendHeaders({
+    requestId: 'r1', tabId: 1, url: 'https://app.example/start#VMxhr1', requestHeaders: [],
+  });
+  const res = onHeadersReceived({
+    requestId: 'r1',
+    tabId: 1,
+    url: 'https://app.example/start#VMxhr1',
+    responseHeaders: [
+      { name: 'Set-Cookie', value: 'a=1; Path=/' },
+      { name: 'Content-Type', value: 'text/plain' },
+      { name: 'Set-Cookie', value: 'b=2; Path=/' },
+    ],
+  });
+  expect(res[kResponseHeaders]).toEqual([{ name: 'Content-Type', value: 'text/plain' }]);
+  expect(browser.cookies.set.mock.calls.map(c => c[0].name)).toEqual(['a', 'b']);
+});
+
+test('setCookieInStore only lets an IP host set Domain to itself', async () => {
+  const url = 'https://192.168.1.5/start#VMxhr1';
+  await commands.HttpRequest(makeHttpOpts({ url: 'https://192.168.1.5/start' }), makeSrc());
+  await onBeforeSendHeaders({ requestId: 'r1', tabId: 1, url, requestHeaders: [] });
+  await onHeadersReceived({
+    requestId: 'r1',
+    tabId: 1,
+    url,
+    responseHeaders: [
+      { name: 'Set-Cookie', value: 'foreign=1; Domain=evil.example; Path=/' },
+      { name: 'Set-Cookie', value: 'suffix=1; Domain=168.1.5; Path=/' },
+      { name: 'Set-Cookie', value: 'own=1; Domain=192.168.1.5; Path=/' },
+    ],
+  });
+  expect(browser.cookies.set.mock.calls.map(c => c[0].name)).toEqual(['own']);
+});
+
+test.each([
+  ['http://localhost:8080', ['__Secure-a']],
+  ['http://192.168.1.5', []],
+])('__Secure- cookie over plain http from %s', async (origin, expected) => {
+  const url = `${origin}/start#VMxhr1`;
+  await commands.HttpRequest(makeHttpOpts({ url: `${origin}/start` }), makeSrc());
+  await onBeforeSendHeaders({ requestId: 'r1', tabId: 1, url, requestHeaders: [] });
+  await onHeadersReceived({
+    requestId: 'r1',
+    tabId: 1,
+    url,
+    responseHeaders: [{ name: 'Set-Cookie', value: '__Secure-a=1; Secure; Path=/' }],
+  });
+  expect(browser.cookies.set.mock.calls.map(c => c[0].name)).toEqual(expected);
+});

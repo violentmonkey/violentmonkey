@@ -66,7 +66,7 @@ function onHeadersReceived({ fromCache, [kResponseHeaders]: headers, requestId, 
   if (req) req[kResponseHeaders] = headers.map(encodeWebRequestHeader).join('');
   if (!req || __.MV3) return;
   // Drop Set-Cookie headers if anonymous
-  let i, res, promiseChainer;
+  let res, promiseChainer;
   let dropSetCookie = !req[kCookie];
   if (!dropSetCookie) {
     const { cookiePartition, storeId } = req;
@@ -89,10 +89,13 @@ function onHeadersReceived({ fromCache, [kResponseHeaders]: headers, requestId, 
         };
         dropSetCookie = storeId;
       }
-    } else if (storeId && (i = headers.findIndex(headerIsSetCookie)) >= 0) {
-      setCookieInStore(headers[i].value, storeId, url, cookiePartition);
-      headers.splice(i, 1);
-      res = headers;
+    } else if (storeId) {
+      for (const h of headers) {
+        if (headerIsSetCookie(h)) {
+          setCookieInStore(h.value, storeId, url, cookiePartition);
+          dropSetCookie = true;
+        }
+      }
     }
   }
   if (dropSetCookie) res = headers.filter(headerNotSetCookie);
