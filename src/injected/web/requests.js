@@ -30,6 +30,7 @@ const OPTS_TO_PASS = [
   'method',
   'overrideMimeType',
   'password',
+  'redirect',
   'saveAs',
   'timeout',
   'user',

@@ -68,6 +68,7 @@ declare namespace GMReq {
     frame: VMMessageTargetFrame;
     frameId: number;
     id: string;
+    redirect?: string;
     resolve?: (v?: any) => void;
     responseHeaders: string;
     ruleId?: number;
@@ -136,6 +137,7 @@ declare namespace GMReq {
       method?: string;
       overrideMimeType?: string;
       password?: string;
+      redirect?: 'follow' | 'manual';
       responseType: XMLHttpRequestResponseType;
       saveAs?: boolean;
       timeout?: number;

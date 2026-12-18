@@ -114,7 +114,7 @@ const UA_HEADERS = Object.keys(UA_GETTERS);
 async function httpRequest(opts, events, id, req, src) {
   const { tab } = src;
   const { incognito } = tab;
-  const { anonymous, cookiePartition, overrideMimeType, [kXhrType]: xhrType } = opts;
+  const { anonymous, cookiePartition, overrideMimeType, redirect, [kXhrType]: xhrType } = opts;
   const partitioned = cookiePartition?.topLevelSite
     && ((IS_FIREFOX ? 'PartitionKey' : 'getPartitionKey') in browser.cookies);
   const url = vetUrl(opts.url, src.url, true);
@@ -137,6 +137,9 @@ async function httpRequest(opts, events, id, req, src) {
   let storeId;
   if (!__.MV3 && !anonymous) {
     req[kCookie] = new URL(url).origin;
+  }
+  if (!__.MV3 && redirect === 'manual') {
+    req.redirect = redirect;
   }
   if (contentType) xhrHeaders['Content-Type'] = contentType;
   opts.headers::forEachEntry(([name, value]) => {

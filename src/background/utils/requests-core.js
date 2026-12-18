@@ -68,7 +68,7 @@ const API_EVENTS = {
 const CHROME_REG_LEAK_BUG = __.MV3 && CHROME >= 146;
 
 /** @param {chrome.webRequest.WebRequestDetails} details */
-function onHeadersReceived({ [kResponseHeaders]: headers, requestId, tabId, url }) {
+function onHeadersReceived({ [kResponseHeaders]: headers, requestId, statusCode, tabId, url }) {
   if (CHROME_REG_LEAK_BUG && tabId !== -1) return;
   const req = requests[verify[requestId]];
   if (req) {
@@ -76,14 +76,20 @@ function onHeadersReceived({ [kResponseHeaders]: headers, requestId, tabId, url 
     req[kResponseHeaders] = headers.map(encodeWebRequestHeader).join('');
     if (__.MV3) return;
     const { storeId } = req;
+    let changed;
     // Drop Set-Cookie headers if anonymous or using a custom storeId
     if (!req[kCookie] || storeId) {
       headers = headers.filter(h => {
         if (h.name.toLowerCase() !== kSetCookie) return true;
         if (storeId) setCookieInStore(h.value, storeId, url);
       });
-      return { [kResponseHeaders]: headers };
+      changed = true;
     }
+    if (req.redirect === 'manual' && statusCode >= 300 && statusCode < 400) {
+      headers = headers.filter(h => h.name.toLowerCase() !== 'location');
+      changed = true;
+    }
+    if (changed) return { [kResponseHeaders]: headers };
   }
 }
 
