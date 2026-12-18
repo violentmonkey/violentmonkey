@@ -137,12 +137,16 @@ async function httpRequest(opts, events, id, req, src) {
   let storeId;
   if (!__.MV3 && !anonymous) {
     req[kCookie] = new URL(url).origin;
+    if (partitioned) req.cookiePartition = cookiePartition;
   }
   if (contentType) xhrHeaders['Content-Type'] = contentType;
   opts.headers::forEachEntry(([name, value]) => {
     const nameLow = name.toLowerCase();
     const i = UA_HEADERS.indexOf(nameLow);
     if (i >= 0 && (uaHeaders[i] = true) || FORBIDDEN_HEADER_RE.test(name)) {
+      if (!__.MV3 && nameLow === kCookie && vmHeaders[kCookie]) {
+        value = `${vmHeaders[kCookie].value}; ${value}`;
+      }
       pushHeader(vmHeaders, name, value, nameLow);
       hasOriginHeader ||= nameLow === kOrigin;
     } else {
@@ -168,16 +172,19 @@ async function httpRequest(opts, events, id, req, src) {
         break;
       }
     }
-    const now = Date.now() / 1000;
-    const cookies = (await browser.cookies.getAll({
-      url,
-      storeId,
-      ...IS_FIREFOX && { firstPartyDomain: null },
-      ...partitioned && { partitionKey: cookiePartition },
-    })).filter(c => c.session || c.expirationDate > now); // FF reports expired cookies!
-    if (cookies.length) {
-      pushHeader(vmHeaders, kCookie,
-        cookies.map(c => `${c.name}=${c.value};`).join(' '));
+    // Firefox MV2 looks up cookies per hop in onBeforeSendHeaders so redirects get the target origin's jar
+    if (__.MV3 || !IS_FIREFOX) {
+      const now = Date.now() / 1000;
+      const cookies = (await browser.cookies.getAll({
+        url,
+        storeId,
+        ...IS_FIREFOX && { firstPartyDomain: null },
+        ...partitioned && { partitionKey: cookiePartition },
+      })).filter(c => c.session || c.expirationDate > now); // FF reports expired cookies!
+      if (cookies.length) {
+        pushHeader(vmHeaders, kCookie,
+          cookies.map(c => `${c.name}=${c.value};`).join(' '));
+      }
     }
   }
   const xhrUrl = req.xhrUrl = url.split('#', 1)[0] + '#' + id;
