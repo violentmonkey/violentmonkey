@@ -4,8 +4,8 @@ import { extensionOrigin } from '@/common/consts-ext';
 import { forEachEntry } from '@/common/object';
 import { buffer2string } from '@/common/util';
 import {
-  getCookiesForRequest, headerIsSetCookie, headerNotSetCookie, kCookie, mergeCookies,
-  setCookieInStore, trimCookieValue,
+  cookieToPair, getCookiesForRequest, headerIsSetCookie, headerNotSetCookie, kCookie, mergeCookies,
+  setCookieInStore, splitCookiePairs,
 } from './requests-cookie';
 import { CHROME } from './ua';
 
@@ -124,53 +124,44 @@ function onBeforeSendHeaders({ [kRequestHeaders]: headers, requestId, tabId, url
   if (!req || __.MV3) {
     return;
   }
-  const headersMap = { __proto__: null };
-  const headers2 = headersToInject[reqId];
+  const blockingResponse = { [kRequestHeaders]: headers };
   const cookieOrigin = req[kCookie];
-  const isCookieOrigin = cookieOrigin && new URL(url).origin === cookieOrigin;
-  if (IS_FIREFOX && cookieOrigin) {
-    for (const h of headers) {
-      const name = h.name.toLowerCase();
-      if (name !== kCookie && (name !== 'origin' || h.value !== extensionOrigin)) {
-        headersMap[name] = h;
-      }
+  const userHeaders = headersToInject[reqId] || false;
+  /** @type {chrome.webRequest.HttpHeader|false} */
+  const userCookie = cookieOrigin && cookieOrigin === new URL(url).origin && userHeaders[kCookie];
+  /** @type {chrome.webRequest.HttpHeader} */
+  let cookie;
+  let len = 0;
+  // Cookie scenario 1: preserving cookie in headers if no userCookie and not anonymous
+  for (let i = 0; i < headers.length; i++) {
+    const h = headers[i];
+    const name = h.name.toLowerCase();
+    if (name === kCookie && (!IS_FIREFOX && userCookie/*merging*/ || !cookieOrigin/*anonymous*/)) {
+      cookie = h;
+    } else if (name !== 'origin' || h.value !== extensionOrigin) {
+      if (len < i) headers[len] = h;
+      len++;
     }
-    if (headers2) delete Object.assign(headersMap, headers2)[kCookie];
+  }
+  headers.length = len;
+  // Cookie scenario 2: copying userCookie if no cookie in headers
+  for (const h in userHeaders) {
+    if (h !== kCookie || !IS_FIREFOX && !cookie/*nothing to merge*/ && userCookie) {
+      headers.push(userHeaders[h]);
+    }
+  }
+  if (IS_FIREFOX && cookieOrigin) {
     return getCookiesForRequest(url, req.storeId, req.cookiePartition).then(cookies => {
-      const userCookie = isCookieOrigin && headers2?.[kCookie]?.value || '';
-      const merged = cookies && mergeCookies(cookies, userCookie) || userCookie;
-      if (merged) headersMap[kCookie] = { name: kCookie, value: merged };
+      mergeCookies(headers, cookies?.map(cookieToPair), userCookie);
       req.cookieErr = (req.cookieErrMap ||= {})[url.split('#', 1)[0]] = !cookies;
-      return { [kRequestHeaders]: Object.values(headersMap) };
+      return blockingResponse;
     });
   }
-  let cookieParts;
-  let h2 = !headers2;
-  for (const h of headers) {
-    const name = h.name.toLowerCase();
-    if (name === 'origin' && h.value === extensionOrigin
-      || !cookieOrigin && name === kCookie) {
-      continue;
-    }
-    if (!h2 && isCookieOrigin && name === kCookie && (h2 = headers2[name])) {
-      (cookieParts ||= new Set([trimCookieValue(h)])).add(trimCookieValue(h2));
-    } else {
-      headersMap[name] = h;
-    }
+  // Cookie scenario 3: merging
+  if (cookie && userCookie) {
+    mergeCookies(headers, splitCookiePairs(cookie.value, true), userCookie);
   }
-  if (cookieParts) {
-    headersMap[kCookie] = { name: kCookie, value: [...cookieParts].join('; ') };
-  }
-  let extraHeaders = headers2;
-  // The script's Cookie is either already merged above or must not leave the starting origin
-  if (headers2 && (kCookie in headers2) && (cookieParts || cookieOrigin && !isCookieOrigin)) {
-    extraHeaders = { ...headers2 };
-    delete extraHeaders[kCookie];
-  }
-  // The script's own headers win over the browser's, same as in the Firefox branch
-  return {
-    [kRequestHeaders]: Object.values({ ...headersMap, ...extraHeaders }),
-  };
+  return blockingResponse;
 }
 
 export function toggleHeaderInjector(reqId, headers) {

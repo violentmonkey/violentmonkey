@@ -144,10 +144,7 @@ async function httpRequest(opts, events, id, req, src) {
   opts.headers::forEachEntry(([name, value]) => {
     const nameLow = name.toLowerCase();
     const i = UA_HEADERS.indexOf(nameLow);
-    if (i >= 0 && (uaHeaders[i] = true) || FORBIDDEN_HEADER_RE.test(name)) {
-      if (!__.MV3 && nameLow === kCookie && vmHeaders[kCookie]) {
-        value = `${vmHeaders[kCookie].value}; ${value}`;
-      }
+    if (i >= 0 ? uaHeaders[i] = true : FORBIDDEN_HEADER_RE.test(name)) {
       pushHeader(vmHeaders, name, value, nameLow);
       hasOriginHeader ||= nameLow === kOrigin;
     } else {
@@ -162,19 +159,18 @@ async function httpRequest(opts, events, id, req, src) {
   });
   xhrProps[kResponseType] = willStringifyBinaries && 'blob' || xhrType || 'text';
   xhrProps.timeout = Math.max(0, Math.min(0x7FFF_FFFF, opts.timeout)) || 0;
-  if (shouldSendCookies) {
-    for (const store of await browser.cookies.getAllCookieStores()) {
-      if (store.tabIds.includes(tab.id)) {
-        if (IS_FIREFOX ? !store.id.endsWith('-default') : store.id !== '0') {
-          /* Cookie routing. For the main store we rely on the browser.
-           * The ids are hard-coded as `stores` may omit the main store if no such tabs are open. */
-          storeId = req.storeId = store.id;
-        }
-        break;
-      }
+  if (shouldSendCookies) { // Cookie routing. For the main store we rely on the browser.
+    if (IS_FIREFOX) {
+      storeId = (/**@type{browser.tabs.Tab}*/tab).cookieStoreId;
+      if (storeId?.endsWith('-default')) storeId = false;
+    } else if (!__.MV3 && tab.incognito) {
+      storeId = '1';
     }
-    // Firefox MV2 looks up cookies per hop in onBeforeSendHeaders so redirects get the target origin's jar
-    if (__.MV3 || !IS_FIREFOX) {
+    if (storeId && !__.MV3) {
+      req.storeId = storeId;
+    }
+    // In Firefox onBeforeSendHeaders looks up cookies per hop so redirects get the target's jar
+    if (!IS_FIREFOX) {
       const cookies = await getCookiesForRequest(url, storeId, partitioned && cookiePartition);
       if (cookies?.length) {
         pushHeader(vmHeaders, kCookie,

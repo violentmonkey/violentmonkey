@@ -11,7 +11,6 @@ jest.mock('@/common/browser', () => ({
   default: {
     cookies: {
       getAll: jest.fn(async () => []),
-      getAllCookieStores: jest.fn(async () => []),
       remove: jest.fn(async () => ({})),
       set: jest.fn(async () => ({})),
     },
@@ -90,7 +89,6 @@ beforeEach(() => {
   for (const k of Object.keys(requests)) delete requests[k];
   for (const k of Object.keys(verify)) delete verify[k];
   browser.cookies.getAll.mockResolvedValue([]);
-  browser.cookies.getAllCookieStores.mockResolvedValue([]);
   browser.cookies.set.mockResolvedValue({});
   browser.cookies.remove.mockResolvedValue({});
   toggleHeaderInjector('VMxhrTest', {});
@@ -117,7 +115,10 @@ test('Firefox MV2 httpRequest skips initial cookie lookup and merges per-hop coo
   browser.cookies.getAll.mockImplementation(async ({ url }) => jar[new URL(url).origin] || []);
 
   await commands.HttpRequest(makeHttpOpts({
-    headers: { Cookie: 'sid=override; extra=1', cookie: 'tail=2' },
+    headers: {
+      Cookie: 'sid=ignored; extra=ignored',
+      cookie: 'sid=override2; tail=2', //overwrites Cookie
+    },
   }), makeSrc());
   expect(browser.cookies.getAll).not.toHaveBeenCalled();
 
@@ -128,7 +129,7 @@ test('Firefox MV2 httpRequest skips initial cookie lookup and merges per-hop coo
     requestHeaders: [],
   });
   expect(hop1[kRequestHeaders]).toEqual([
-    { name: kCookie, value: 'sid=override; extra=1; tail=2' },
+    { name: kCookie, value: 'sid=override2; tail=2' },
   ]);
 
   const hop2 = await onBeforeSendHeaders({
@@ -149,7 +150,7 @@ test('Firefox MV2 httpRequest skips initial cookie lookup and merges per-hop coo
     requestHeaders: [],
   });
   expect(hop3[kRequestHeaders]).toEqual([
-    { name: kCookie, value: 'new_sess=v2; sid=override; extra=1; tail=2' },
+    { name: kCookie, value: 'new_sess=v2; sid=override2; tail=2' },
   ]);
 });
 
@@ -266,15 +267,14 @@ test('Firefox MV2 onHeadersReceived awaits sequential Set-Cookie saves, skips fr
 
 test('Firefox MV2 container storeId and cookiePartition are forwarded and container Set-Cookie is stripped', async () => {
   browser.cookies.PartitionKey = {};
-  browser.cookies.getAllCookieStores.mockResolvedValue([
-    { id: 'firefox-container-2', tabIds: [1] },
-  ]);
   browser.cookies.getAll.mockResolvedValue([
     { name: 'c1', value: 'v1', session: true },
   ]);
 
   const partition = { topLevelSite: 'https://top.example' };
-  await commands.HttpRequest(makeHttpOpts({ cookiePartition: partition }), makeSrc());
+  await commands.HttpRequest(makeHttpOpts({ cookiePartition: partition }), makeSrc({
+    cookieStoreId: 'firefox-container-2',
+  }));
 
   await onBeforeSendHeaders({
     requestId: 'r1',
@@ -384,7 +384,6 @@ test('anonymous requests drop Cookie and Set-Cookie without touching browser.coo
 
 test('Chrome MV2 remains synchronous, omits firstPartyDomain, and blocks cross-origin Cookie leak', async () => {
   global.IS_FIREFOX = false;
-  browser.cookies.getAllCookieStores.mockResolvedValue([{ id: '1', tabIds: [1] }]);
   browser.cookies.getAll.mockResolvedValue([{ name: 'incog', value: '1', session: true }]);
 
   await commands.HttpRequest(makeHttpOpts({
@@ -424,7 +423,6 @@ test('Chrome MV2 remains synchronous, omits firstPartyDomain, and blocks cross-o
 
 test('Chrome MV2 container storeId saves and strips every Set-Cookie', async () => {
   global.IS_FIREFOX = false;
-  browser.cookies.getAllCookieStores.mockResolvedValue([{ id: '1', tabIds: [1] }]);
   await commands.HttpRequest(makeHttpOpts(), makeSrc({ incognito: true }));
   onBeforeSendHeaders({
     requestId: 'r1', tabId: 1, url: 'https://app.example/start#VMxhr1', requestHeaders: [],

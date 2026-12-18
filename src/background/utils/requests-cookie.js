@@ -2,7 +2,7 @@ import browser from '@/common/browser';
 
 export const kCookie = 'cookie';
 export const kSetCookie = 'set-cookie';
-export const trimCookieValue = h => h.value.replace(/;\s*$/, '').trim();
+export const cookieToPair = c => [c.name, c.value];
 export const headerIsSetCookie = h => h.name.toLowerCase() === kSetCookie;
 export const headerNotSetCookie = h => h.name.toLowerCase() !== kSetCookie;
 const makeDetails = (res, firstPartyDomain, storeId, partitionKey) => {
@@ -27,29 +27,35 @@ export async function getCookiesForRequest(url, storeId, partitionKey) {
   }
 }
 
-/**
- * @param {browser.webRequest.HttpHeaders} list
- * @param {string} userCookie
- * @return {string}
- */
-export function mergeCookies(list, userCookie) {
-  let res = '';
-  if (userCookie) {
-    const map = { __proto__: null };
-    for (const str of userCookie.split(';')) {
-      const i = str.indexOf('=');
-      const k = ~i && str.slice(0, i).trim();
-      if (k) {
-        delete map[k];
-        map[k] = str.slice(i + 1).trim();
-      }
+export function splitCookiePairs(str, asArray) {
+  const res = asArray ? [] : { __proto__: null };
+  for (str of str.split(';')) {
+    const i = str.indexOf('=');
+    const k = ~i && str.slice(0, i).trim();
+    if (k) {
+      str = str.slice(i + 1).trim();
+      if (asArray) res.push([k, str]);
+      else { delete res[k]; res[k] = str; }
     }
-    for (const { name: k, value: v } of list) if (!(k in map)) res += `${res ? '; ' : ''}${k}=${v}`;
-    for (const k in map) res += `${res ? '; ' : ''}${k}=${map[k]}`;
-  } else {
-    for (const c of list) res += `${res ? '; ' : ''}${c.name}=${c.value}`;
   }
   return res;
+}
+
+/**
+ * @param {chrome.webRequest.HttpHeader[]} headers
+ * @param {browser.cookies.Cookie[] | chrome.webRequest.HttpHeader} [src]
+ * @param {chrome.webRequest.HttpHeader|false} [userCookie]
+ */
+export function mergeCookies(headers, src, userCookie) {
+  let res = '';
+  if (src?.length) {
+    const map = userCookie && splitCookiePairs(userCookie.value);
+    for (const [k, v] of src) if (!map || !(k in map)) res += `${res ? '; ' : ''}${k}=${v}`;
+    for (const k in map) res += `${res ? '; ' : ''}${k}=${map[k]}`;
+  } else {
+    res = userCookie?.value;
+  }
+  if (res) headers.push({ name: kCookie, value: res });
 }
 
 /**
