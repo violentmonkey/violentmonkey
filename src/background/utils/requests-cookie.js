@@ -126,7 +126,7 @@ export function setCookieInStore(headerValue, storeId, url, partitionKey) {
     const same = opt.samesite?.toLowerCase();
     const sameNone = same === 'none';
     if (domainToSet) details.domain = domainToSet;
-    if (expirationDate > 0/*NaN check*/) details.expirationDate = expirationDate;
+    if (expirationDate) details.expirationDate = expirationDate;
     if ('httponly' in opt) details.httpOnly = true;
     if (path) details.path = path;
     if (sameNone || same === 'lax' || same === 'strict') {

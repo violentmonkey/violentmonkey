@@ -65,9 +65,8 @@ function onHeadersReceived({ fromCache, [kResponseHeaders]: headers, requestId, 
   // Populate responseHeaders for GM_xhr's `response`
   if (req) req[kResponseHeaders] = headers.map(encodeWebRequestHeader).join('');
   if (!req || __.MV3) return;
-  // Drop Set-Cookie headers if anonymous
   let res, promiseChainer;
-  let dropSetCookie = !req[kCookie];
+  let dropSetCookie = !req[kCookie]; // drop Set-Cookie headers if anonymous
   if (!dropSetCookie) {
     const { cookiePartition, storeId } = req;
     if (IS_FIREFOX) {
