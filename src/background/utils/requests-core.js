@@ -162,12 +162,14 @@ function onBeforeSendHeaders({ [kRequestHeaders]: headers, requestId, tabId, url
     headersMap[kCookie] = { name: kCookie, value: [...cookieParts].join('; ') };
   }
   let extraHeaders = headers2;
-  if (headers2 && cookieOrigin && !isCookieOrigin && (kCookie in headers2)) {
+  // The script's Cookie is either already merged above or must not leave the starting origin
+  if (headers2 && (kCookie in headers2) && (cookieParts || cookieOrigin && !isCookieOrigin)) {
     extraHeaders = { ...headers2 };
     delete extraHeaders[kCookie];
   }
+  // The script's own headers win over the browser's, same as in the Firefox branch
   return {
-    [kRequestHeaders]: Object.values({ ...extraHeaders, ...headersMap }),
+    [kRequestHeaders]: Object.values({ ...headersMap, ...extraHeaders }),
   };
 }
 

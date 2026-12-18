@@ -497,3 +497,27 @@ test('Firefox MV2 saves every cookie when Set-Cookie values arrive joined by a l
   expect(calls[0].expirationDate).toBeUndefined();
   expect(calls[1].expirationDate).toBeGreaterThan(nowSec);
 });
+
+test.each([
+  ['Firefox', true],
+  ['Chrome', false],
+])('%s MV2 lets the script\'s own headers win over the browser\'s', async (_, isFirefox) => {
+  global.IS_FIREFOX = isFirefox;
+  await commands.HttpRequest(makeHttpOpts({
+    headers: { Referer: 'https://script.example/', Cookie: 'user=1' },
+  }), makeSrc());
+  const res = await onBeforeSendHeaders({
+    requestId: 'r1',
+    tabId: 1,
+    url: 'https://app.example/start#VMxhr1',
+    requestHeaders: [
+      { name: 'Referer', value: 'https://browser.example/' },
+      { name: 'Accept', value: '*/*' },
+      { name: 'Cookie', value: 'jar=1' },
+    ],
+  });
+  const byName = Object.fromEntries(res[kRequestHeaders].map(h => [h.name.toLowerCase(), h.value]));
+  expect(byName.referer).toBe('https://script.example/');
+  expect(byName.accept).toBe('*/*');
+  expect(byName.cookie).toMatch(/user=1/);
+});
