@@ -1,8 +1,9 @@
 import browser from '@/common/browser';
 import { commands } from '@/background/utils/init';
 import {
-  kCookie, kRequestHeaders, requests, toggleHeaderInjector, verify,
+  kRequestHeaders, requests, toggleHeaderInjector, verify,
 } from '@/background/utils/requests-core';
+import { kCookie } from '@/background/utils/requests-cookie';
 import '@/background/utils/requests';
 
 jest.mock('@/common/browser', () => ({
@@ -248,7 +249,7 @@ test('Firefox MV2 onHeadersReceived awaits sequential Set-Cookie saves, skips fr
   expect(settled).toBe(false);
   const res = await p;
   expect(settled).toBe(true);
-  expect(res).toEqual({});
+  expect(res).toBeFalsy();
   expect(order).toEqual(['remove:sid', 'set:sid=fresh', 'reject:bad', 'set:good=ok']);
   expect(warnSpy).toHaveBeenCalledTimes(1);
   warnSpy.mockRestore();

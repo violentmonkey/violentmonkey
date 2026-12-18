@@ -59,8 +59,8 @@ declare namespace GMReq {
     cbe: (err: string|Error) => Promise<void>;
     /** URL origin for `Cookie` and `Set-Cookie` headers */
     cookie?: string;
-    cookieLookupFailed?: boolean;
-    cookieLookupFailedByUrl?: Record<string, boolean>;
+    cookieErr?: boolean;
+    cookieErrMap?: { [url: string]: boolean };
     cookiePartition?: { topLevelSite?: string };
     coreId: string;
     dl?: boolean | 'tab';

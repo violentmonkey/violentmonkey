@@ -1,0 +1,137 @@
+import { isRemote } from '@/common';
+import browser from '@/common/browser';
+
+export const kCookie = 'cookie';
+export const kSetCookie = 'set-cookie';
+export const trimCookieValue = header => header.value.replace(/;\s*$/, '').trim();
+export const headerIsSetCookie = h => h.name.toLowerCase() === kSetCookie;
+export const headerNotSetCookie = h => h.name.toLowerCase() !== kSetCookie;
+let parsedUrl, parsedUrlStr;
+
+export async function getCookiesForRequest(url, storeId, cookiePartition) {
+  try {
+    const cookies = await browser.cookies.getAll({
+      url,
+      storeId,
+      ...IS_FIREFOX && { firstPartyDomain: null },
+      ...cookiePartition && { partitionKey: cookiePartition },
+    });
+    const now = Date.now() / 1000;
+    return cookies.filter(c => c.session || c.expirationDate > now);
+  } catch (e) {
+    console.warn(e);
+  }
+}
+
+/**
+ * @param {browser.webRequest.HttpHeaders} list
+ * @param {string} userCookie
+ * @return {string}
+ */
+export function mergeCookies(list, userCookie) {
+  let res = '';
+  if (userCookie) {
+    const map = { __proto__: null };
+    for (const str of userCookie.split(';')) {
+      const i = str.indexOf('=');
+      const k = ~i && str.slice(0, i).trim();
+      if (k) {
+        delete map[k];
+        map[k] = str.slice(i + 1).trim();
+      }
+    }
+    for (const { name: k, value: v } of list) if (!(k in map)) res += `${res ? '; ' : ''}${k}=${v}`;
+    for (const k in map) res += `${res ? '; ' : ''}${k}=${map[k]}`;
+  } else {
+    for (const c of list) res += `${res ? '; ' : ''}${c.name}=${c.value}`;
+  }
+  return res;
+}
+
+/**
+ * @param {string} headerValue
+ * @param {string} [storeId]
+ * @param {string} url
+ * @param {chrome.cookies.CookiePartitionKey} [partitionKey]
+ * @return {Promise | void}
+ */
+export function setCookieInStore(headerValue, storeId, url, partitionKey) {
+  if (!headerValue) {
+    return;
+  }
+  const semi = headerValue.indexOf(';');
+  const pair = (semi < 0 ? headerValue : headerValue.slice(0, semi)).trim();
+  const rest = semi < 0 ? '' : headerValue.slice(semi + 1);
+  const eq = pair.indexOf('=');
+  if (eq <= 0) {
+    return;
+  }
+  const name = pair.slice(0, eq).trim();
+  const value = pair.slice(eq + 1).trim();
+  if (!name) {
+    return;
+  }
+  const prefixHost = name.startsWith('__Host-');
+  const prefixSecure = !prefixHost && name.startsWith('__Secure-');
+  const opt = { __proto__: null };
+  for (const part of rest.split(';')) {
+    const i = part.indexOf('=');
+    const k = (i < 0 ? part : part.slice(0, i)).trim().toLowerCase();
+    if (k) opt[k] = i < 0 ? '' : part.slice(i + 1).trim().replace(/^"|"$/g, '');
+  }
+  const { protocol, hostname } = parsedUrlStr === url
+    ? parsedUrl
+    : parsedUrl = new URL(parsedUrlStr = url);
+  const isSecureOrigin = protocol === 'https:'
+    || protocol === 'http:' && !isRemote(hostname);
+  const hasSecure = 'secure' in opt;
+  if (prefixSecure ? !isSecureOrigin || !hasSecure
+    : prefixHost && (!isSecureOrigin || !hasSecure || 'domain' in opt || opt.path !== '/')) {
+    return;
+  }
+  const { domain } = opt;
+  let d, h;
+  if (domain && (
+    !(d = domain.replace(/^\.+/, '').toLowerCase()) ||
+    !(d === (h = hostname.toLowerCase()) || h.endsWith(`.${d}`) || h.split('.').every(Number))
+  )) {
+    return;
+  }
+  const domainToSet = !prefixHost && domain;
+  const path = prefixHost ? '/' : opt.path?.[0] === '/' && opt.path;
+  const now = Date.now() / 1000;
+  const maxAge = opt['max-age'];
+  const expirationDate = !maxAge || !/^-?\d+$/.test(maxAge)
+    ? Date.parse(opt.expires) / 1000 /* will be NaN for invalid/missing values */
+    : +maxAge <= 0 ? 0
+      : +maxAge + now;
+  const details = { name };
+  if (IS_FIREFOX) details.firstPartyDomain = '';
+  if (partitionKey) details.partitionKey = partitionKey;
+  if (storeId) details.storeId = storeId;
+  let res;
+  if (expirationDate <= now) {
+    const u = new URL(parsedUrl);
+    u.search = '';
+    u.hash = '';
+    if (domainToSet) u.hostname = domainToSet.replace(/^\.+/, '');
+    if (path) u.pathname = path;
+    details.url = u.href;
+    res = browser.cookies.remove(details);
+  } else {
+    details.url = url;
+    details.value = value;
+    const same = opt.samesite?.toLowerCase();
+    const sameNone = same === 'none';
+    if (domainToSet) details.domain = domainToSet;
+    if (expirationDate > 0/*NaN check*/) details.expirationDate = expirationDate;
+    if ('httponly' in opt) details.httpOnly = true;
+    if (path) details.path = path;
+    if (sameNone || same === 'lax' || same === 'strict') {
+      details.sameSite = sameNone ? 'no_restriction' : same;
+    }
+    details.secure = isSecureOrigin && (prefixHost || prefixSecure || sameNone || hasSecure);
+    res = browser.cookies.set(details);
+  }
+  return res.catch(console.warn);
+}

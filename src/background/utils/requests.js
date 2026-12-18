@@ -12,8 +12,9 @@ import { addOwnCommands, addPublicCommands } from './init';
 import callOffscreen from './offscreen';
 import { getOption } from './options';
 import { permissionDownloads } from './permissions';
+import { getCookiesForRequest, kCookie, kSetCookie } from './requests-cookie';
 import {
-  FORBIDDEN_HEADER_RE, kCookie, kRequestHeaders, kSetCookie, requests, toggleHeaderInjector, verify,
+  FORBIDDEN_HEADER_RE, kRequestHeaders, requests, toggleHeaderInjector, verify,
 } from './requests-core';
 import { getFrameDocIdAsObj, getFrameDocIdFromSrc } from './tabs';
 import { FIREFOX, navUA, navUAD } from './ua';
@@ -174,14 +175,8 @@ async function httpRequest(opts, events, id, req, src) {
     }
     // Firefox MV2 looks up cookies per hop in onBeforeSendHeaders so redirects get the target origin's jar
     if (__.MV3 || !IS_FIREFOX) {
-      const now = Date.now() / 1000;
-      const cookies = (await browser.cookies.getAll({
-        url,
-        storeId,
-        ...IS_FIREFOX && { firstPartyDomain: null },
-        ...partitioned && { partitionKey: cookiePartition },
-      })).filter(c => c.session || c.expirationDate > now); // FF reports expired cookies!
-      if (cookies.length) {
+      const cookies = await getCookiesForRequest(url, storeId, partitioned && cookiePartition);
+      if (cookies?.length) {
         pushHeader(vmHeaders, kCookie,
           cookies.map(c => `${c.name}=${c.value};`).join(' '));
       }
