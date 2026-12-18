@@ -3,19 +3,21 @@ import browser from '@/common/browser';
 
 export const kCookie = 'cookie';
 export const kSetCookie = 'set-cookie';
-export const trimCookieValue = header => header.value.replace(/;\s*$/, '').trim();
+export const trimCookieValue = h => h.value.replace(/;\s*$/, '').trim();
 export const headerIsSetCookie = h => h.name.toLowerCase() === kSetCookie;
 export const headerNotSetCookie = h => h.name.toLowerCase() !== kSetCookie;
+const makeDetails = (res, firstPartyDomain, storeId, partitionKey) => {
+  if (IS_FIREFOX) res.firstPartyDomain = firstPartyDomain;
+  if (partitionKey) res.partitionKey = partitionKey;
+  if (storeId) res.storeId = storeId;
+  return res;
+};
+
 let parsedUrl, parsedUrlStr;
 
-export async function getCookiesForRequest(url, storeId, cookiePartition) {
+export async function getCookiesForRequest(url, storeId, partitionKey) {
   try {
-    const cookies = await browser.cookies.getAll({
-      url,
-      storeId,
-      ...IS_FIREFOX && { firstPartyDomain: null },
-      ...cookiePartition && { partitionKey: cookiePartition },
-    });
+    const cookies = await browser.cookies.getAll(makeDetails({ url }, null, storeId, partitionKey));
     const now = Date.now() / 1000;
     return cookies.filter(c => c.session || c.expirationDate > now);
   } catch (e) {
@@ -105,10 +107,7 @@ export function setCookieInStore(headerValue, storeId, url, partitionKey) {
     ? Date.parse(opt.expires) / 1000 /* will be NaN for invalid/missing values */
     : +maxAge <= 0 ? 0
       : +maxAge + now;
-  const details = { name };
-  if (IS_FIREFOX) details.firstPartyDomain = '';
-  if (partitionKey) details.partitionKey = partitionKey;
-  if (storeId) details.storeId = storeId;
+  const details = makeDetails({ name }, '', storeId, partitionKey);
   let res;
   if (expirationDate <= now) {
     const u = new URL(parsedUrl);
