@@ -475,3 +475,25 @@ test.each([
   });
   expect(browser.cookies.set.mock.calls.map(c => c[0].name)).toEqual(expected);
 });
+
+test('Firefox MV2 saves every cookie when Set-Cookie values arrive joined by a line break', async () => {
+  await commands.HttpRequest(makeHttpOpts(), makeSrc());
+  await onBeforeSendHeaders({
+    requestId: 'r1', tabId: 1, url: 'https://app.example/start#VMxhr1', requestHeaders: [],
+  });
+  const nowSec = Math.floor(Date.now() / 1000);
+  await onHeadersReceived({
+    requestId: 'r1',
+    tabId: 1,
+    url: 'https://app.example/start#VMxhr1',
+    responseHeaders: [{
+      name: 'Set-Cookie',
+      value: 'a=1; Path=/\nb=2; Path=/; Expires=Wed, 21 Oct 2037 07:28:00 GMT\nc=3; Path=/; HttpOnly',
+    }],
+  });
+  const calls = browser.cookies.set.mock.calls.map(c => c[0]);
+  expect(calls.map(c => `${c.name}=${c.value}`)).toEqual(['a=1', 'b=2', 'c=3']);
+  expect(calls.map(c => !!c.httpOnly)).toEqual([false, false, true]);
+  expect(calls[0].expirationDate).toBeUndefined();
+  expect(calls[1].expirationDate).toBeGreaterThan(nowSec);
+});

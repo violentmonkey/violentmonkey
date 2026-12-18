@@ -74,16 +74,17 @@ function onHeadersReceived({ fromCache, [kResponseHeaders]: headers, requestId, 
       const hopKey = url.split('#', 1)[0];
       const map = req.cookieErrMap;
       const err = map?.[hopKey] ?? req.cookieErr;
-      const setCookies = headers.filter(headerIsSetCookie);
+      // Firefox joins multiple Set-Cookie headers of one response into a single value with \n
+      const setCookies = headers.filter(headerIsSetCookie).flatMap(h => h.value.split('\n'));
       if (map) delete map[hopKey];
       req.cookieErr = false;
       if (!setCookies.length || fromCache) {
         dropSetCookie = storeId && setCookies.length;
       } else if (!(dropSetCookie = err)) {
         promiseChainer = async passthru => {
-          for (let h of setCookies) {
-            h = setCookieInStore(h.value, storeId, url, cookiePartition);
-            if (h) await h;
+          for (let v of setCookies) {
+            v = setCookieInStore(v, storeId, url, cookiePartition);
+            if (v) await v;
           }
           return passthru;
         };
