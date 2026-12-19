@@ -276,12 +276,13 @@ test('Firefox MV2 container storeId and cookiePartition are forwarded and contai
     cookieStoreId: 'firefox-container-2',
   }));
 
-  await onBeforeSendHeaders({
+  const reqRes = await onBeforeSendHeaders({
     requestId: 'r1',
     tabId: 1,
     url: 'https://app.example/start#VMxhr1',
-    requestHeaders: [],
+    requestHeaders: [{ name: 'Cookie', value: 'default_leak=1' }],
   });
+  expect(reqRes[kRequestHeaders]).toEqual([{ name: kCookie, value: 'c1=v1' }]);
   expect(browser.cookies.getAll).toHaveBeenCalledWith({
     url: 'https://app.example/start#VMxhr1',
     storeId: 'firefox-container-2',
@@ -402,9 +403,9 @@ test('Chrome MV2 remains synchronous, omits firstPartyDomain, and blocks cross-o
     requestId: 'r1',
     tabId: 1,
     url: 'https://sso.example/auth#VMxhr1',
-    requestHeaders: [],
+    requestHeaders: [{ name: 'Cookie', value: 'sso=1' }],
   });
-  expect(crossHop[kRequestHeaders].some(h => h.name.toLowerCase() === kCookie)).toBe(false);
+  expect(crossHop[kRequestHeaders]).toEqual([{ name: 'Cookie', value: 'sso=1' }]);
 
   const hdrRes = onHeadersReceived({
     requestId: 'r1',
@@ -502,7 +503,11 @@ test.each([
 ])('%s MV2 lets the script\'s own headers win over the browser\'s', async (_, isFirefox) => {
   global.IS_FIREFOX = isFirefox;
   await commands.HttpRequest(makeHttpOpts({
-    headers: { Referer: 'https://script.example/', Cookie: 'user=1' },
+    headers: {
+      Referer: 'https://script.example/',
+      'Accept-Encoding': 'identity',
+      Cookie: 'user=1',
+    },
   }), makeSrc());
   const res = await onBeforeSendHeaders({
     requestId: 'r1',
@@ -511,11 +516,40 @@ test.each([
     requestHeaders: [
       { name: 'Referer', value: 'https://browser.example/' },
       { name: 'Accept', value: '*/*' },
+      { name: 'Accept-Encoding', value: 'gzip' },
       { name: 'Cookie', value: 'jar=1' },
     ],
   });
+  const names = res[kRequestHeaders].map(h => h.name.toLowerCase());
+  expect(names.length).toBe(new Set(names).size);
   const byName = Object.fromEntries(res[kRequestHeaders].map(h => [h.name.toLowerCase(), h.value]));
   expect(byName.referer).toBe('https://script.example/');
+  expect(byName['accept-encoding']).toBe('identity');
   expect(byName.accept).toBe('*/*');
-  expect(byName.cookie).toMatch(/user=1/);
+  expect(byName.cookie).toBe(isFirefox ? 'user=1' : 'jar=1; user=1');
+});
+
+test.each([
+  ['Firefox', true],
+  ['Chrome', false],
+])('%s MV2 anonymous request drops browser Cookie but keeps script Cookie', async (_, isFirefox) => {
+  global.IS_FIREFOX = isFirefox;
+  await commands.HttpRequest(makeHttpOpts({
+    anonymous: true,
+    headers: { Cookie: 'manual=1' },
+  }), makeSrc());
+  const res = onBeforeSendHeaders({
+    requestId: 'r1',
+    tabId: 1,
+    url: 'https://app.example/start#VMxhr1',
+    requestHeaders: [
+      { name: 'Cookie', value: 'browser_secret=1' },
+      { name: 'Accept', value: '*/*' },
+    ],
+  });
+  expect(browser.cookies.getAll).not.toHaveBeenCalled();
+  expect(res[kRequestHeaders]).toEqual([
+    { name: 'Accept', value: '*/*' },
+    { name: 'Cookie', value: 'manual=1' },
+  ]);
 });

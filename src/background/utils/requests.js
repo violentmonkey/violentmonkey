@@ -119,7 +119,7 @@ async function httpRequest(opts, events, id, req, src) {
   const partitioned = cookiePartition?.topLevelSite
     && ((IS_FIREFOX ? 'PartitionKey' : 'getPartitionKey') in browser.cookies);
   const url = vetUrl(opts.url, src.url, true);
-  const vmHeaders = __.MV3 ? [] : {};
+  const vmHeaders = __.MV3 ? [] : { __proto__: null };
   const xhrHeaders = {};
   const xhrProps = {};
   // Firefox can send Blob/ArrayBuffer directly
@@ -163,14 +163,14 @@ async function httpRequest(opts, events, id, req, src) {
     if (IS_FIREFOX) {
       storeId = (/**@type{browser.tabs.Tab}*/tab).cookieStoreId;
       if (storeId?.endsWith('-default')) storeId = false;
-    } else if (!__.MV3 && tab.incognito) {
+    } else if (tab.incognito) {
       storeId = '1';
     }
     if (storeId && !__.MV3) {
       req.storeId = storeId;
     }
     // In Firefox onBeforeSendHeaders looks up cookies per hop so redirects get the target's jar
-    if (!IS_FIREFOX) {
+    if (__.MV3 || !IS_FIREFOX) {
       const cookies = await getCookiesForRequest(url, storeId, partitioned && cookiePartition);
       if (cookies?.length) {
         pushHeader(vmHeaders, kCookie,

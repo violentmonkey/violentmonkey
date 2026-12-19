@@ -136,17 +136,22 @@ function onBeforeSendHeaders({ [kRequestHeaders]: headers, requestId, tabId, url
   for (let i = 0; i < headers.length; i++) {
     const h = headers[i];
     const name = h.name.toLowerCase();
-    if (name === kCookie && (!IS_FIREFOX && userCookie/*merging*/ || !cookieOrigin/*anonymous*/)) {
-      cookie = h;
-    } else if (name !== 'origin' || h.value !== extensionOrigin) {
-      if (len < i) headers[len] = h;
-      len++;
+    if (name === kCookie) {
+      if (IS_FIREFOX || !cookieOrigin || userCookie) {
+        cookie = h;
+        continue;
+      }
+    } else if (name === 'origin' && h.value === extensionOrigin
+      || userHeaders && name in userHeaders) {
+      continue;
     }
+    if (len < i) headers[len] = h;
+    len++;
   }
   headers.length = len;
-  // Cookie scenario 2: copying userCookie if no cookie in headers
+  // Cookie scenario 2: copying userCookie if anonymous or no browser cookie to merge
   for (const h in userHeaders) {
-    if (h !== kCookie || !IS_FIREFOX && !cookie/*nothing to merge*/ && userCookie) {
+    if (h !== kCookie || !cookieOrigin || !IS_FIREFOX && !cookie/*nothing to merge*/ && userCookie) {
       headers.push(userHeaders[h]);
     }
   }

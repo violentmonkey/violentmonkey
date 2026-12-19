@@ -43,7 +43,7 @@ export function splitCookiePairs(str, asArray) {
 
 /**
  * @param {chrome.webRequest.HttpHeader[]} headers
- * @param {browser.cookies.Cookie[] | chrome.webRequest.HttpHeader} [src]
+ * @param {[string, string][]} [src]
  * @param {chrome.webRequest.HttpHeader|false} [userCookie]
  */
 export function mergeCookies(headers, src, userCookie) {
