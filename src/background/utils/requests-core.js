@@ -137,7 +137,7 @@ function onBeforeSendHeaders({ [kRequestHeaders]: headers, requestId, tabId, url
     const h = headers[i];
     const name = h.name.toLowerCase();
     if (name === kCookie) {
-      if (IS_FIREFOX || !cookieOrigin || userCookie) {
+      if (IS_FIREFOX/*getCookiesForRequest*/ || !cookieOrigin/*anonymous*/ || userCookie/*merge*/) {
         cookie = h;
         continue;
       }
@@ -151,7 +151,8 @@ function onBeforeSendHeaders({ [kRequestHeaders]: headers, requestId, tabId, url
   headers.length = len;
   // Cookie scenario 2: copying userCookie if anonymous or no browser cookie to merge
   for (const h in userHeaders) {
-    if (h !== kCookie || !cookieOrigin || !IS_FIREFOX && !cookie/*nothing to merge*/ && userCookie) {
+    if (h !== kCookie
+    || !cookieOrigin/*anonymous*/ || !IS_FIREFOX && !cookie/*nothing to merge*/ && userCookie) {
       headers.push(userHeaders[h]);
     }
   }
