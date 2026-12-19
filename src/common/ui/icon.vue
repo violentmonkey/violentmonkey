@@ -1,18 +1,18 @@
 <template>
-  <svg class="icon"><use :xlink:href="`#${loaded[name] ? name : load(name)}`" /></svg>
+  <svg class="icon" :viewBox="icon[0]" v-html="icon[1]" />
 </template>
 
 <script>
 const requireIcon = require.context('@/resources/svg', false, /\.svg$/);
-// TODO: compile svg to font during build
-const load = name => (
-  requireIcon(`./${name}.svg`),
-  loaded[name] = 1,
-  name
-);
 const loaded = { __proto__: null };
+const load = name => (
+  loaded[name] = requireIcon(`./${name}.svg`).match(/viewBox="([^"]*)"[^>]*>(.*)<\/svg>/s).slice(1)
+);
 </script>
 
 <script setup>
-defineProps(['name']);
+import { computed } from 'vue';
+
+const props = defineProps(['name']);
+const icon = computed(() => loaded[props.name] || load(props.name));
 </script>

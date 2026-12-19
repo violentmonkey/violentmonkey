@@ -83,12 +83,7 @@ const getBaseConfig = (page) => /** @type {import('webpack/types').Configuration
       // SVG
       {
         test: /\.svg$/,
-        use: [{
-          loader: 'svg-sprite-loader',
-          options: {
-            // extract: extractSVG,
-          },
-        }],
+        type: 'asset/source',
         include: [resolve('src/resources/svg')],
       },
       // Vue
