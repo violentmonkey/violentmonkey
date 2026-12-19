@@ -12,8 +12,9 @@ import { addOwnCommands, addPublicCommands } from './init';
 import callOffscreen from './offscreen';
 import { getOption } from './options';
 import { permissionDownloads } from './permissions';
+import { getCookiesForRequest, kCookie, kSetCookie } from './requests-cookie';
 import {
-  FORBIDDEN_HEADER_RE, kCookie, kRequestHeaders, kSetCookie, requests, toggleHeaderInjector, verify,
+  FORBIDDEN_HEADER_RE, kRequestHeaders, requests, toggleHeaderInjector, verify,
 } from './requests-core';
 import { getFrameDocIdAsObj, getFrameDocIdFromSrc } from './tabs';
 import { FIREFOX, navUA, navUAD } from './ua';
@@ -118,7 +119,7 @@ async function httpRequest(opts, events, id, req, src) {
   const partitioned = cookiePartition?.topLevelSite
     && ((IS_FIREFOX ? 'PartitionKey' : 'getPartitionKey') in browser.cookies);
   const url = vetUrl(opts.url, src.url, true);
-  const vmHeaders = __.MV3 ? [] : {};
+  const vmHeaders = __.MV3 ? [] : { __proto__: null };
   const xhrHeaders = {};
   const xhrProps = {};
   // Firefox can send Blob/ArrayBuffer directly
@@ -137,12 +138,13 @@ async function httpRequest(opts, events, id, req, src) {
   let storeId;
   if (!__.MV3 && !anonymous) {
     req[kCookie] = new URL(url).origin;
+    if (partitioned) req.cookiePartition = cookiePartition;
   }
   if (contentType) xhrHeaders['Content-Type'] = contentType;
   opts.headers::forEachEntry(([name, value]) => {
     const nameLow = name.toLowerCase();
     const i = UA_HEADERS.indexOf(nameLow);
-    if (i >= 0 && (uaHeaders[i] = true) || FORBIDDEN_HEADER_RE.test(name)) {
+    if (i >= 0 ? uaHeaders[i] = true : FORBIDDEN_HEADER_RE.test(name)) {
       pushHeader(vmHeaders, name, value, nameLow);
       hasOriginHeader ||= nameLow === kOrigin;
     } else {
@@ -157,27 +159,23 @@ async function httpRequest(opts, events, id, req, src) {
   });
   xhrProps[kResponseType] = willStringifyBinaries && 'blob' || xhrType || 'text';
   xhrProps.timeout = Math.max(0, Math.min(0x7FFF_FFFF, opts.timeout)) || 0;
-  if (shouldSendCookies) {
-    for (const store of await browser.cookies.getAllCookieStores()) {
-      if (store.tabIds.includes(tab.id)) {
-        if (IS_FIREFOX ? !store.id.endsWith('-default') : store.id !== '0') {
-          /* Cookie routing. For the main store we rely on the browser.
-           * The ids are hard-coded as `stores` may omit the main store if no such tabs are open. */
-          storeId = req.storeId = store.id;
-        }
-        break;
-      }
+  if (shouldSendCookies) { // Cookie routing. For the main store we rely on the browser.
+    if (IS_FIREFOX) {
+      storeId = (/**@type{browser.tabs.Tab}*/tab).cookieStoreId;
+      if (storeId?.endsWith('-default')) storeId = false;
+    } else if (tab.incognito) {
+      storeId = '1';
     }
-    const now = Date.now() / 1000;
-    const cookies = (await browser.cookies.getAll({
-      url,
-      storeId,
-      ...IS_FIREFOX && { firstPartyDomain: null },
-      ...partitioned && { partitionKey: cookiePartition },
-    })).filter(c => c.session || c.expirationDate > now); // FF reports expired cookies!
-    if (cookies.length) {
-      pushHeader(vmHeaders, kCookie,
-        cookies.map(c => `${c.name}=${c.value};`).join(' '));
+    if (storeId && !__.MV3) {
+      req.storeId = storeId;
+    }
+    // In Firefox onBeforeSendHeaders looks up cookies per hop so redirects get the target's jar
+    if (__.MV3 || !IS_FIREFOX) {
+      const cookies = await getCookiesForRequest(url, storeId, partitioned && cookiePartition);
+      if (cookies?.length) {
+        pushHeader(vmHeaders, kCookie,
+          cookies.map(c => `${c.name}=${c.value};`).join(' '));
+      }
     }
   }
   const xhrUrl = req.xhrUrl = url.split('#', 1)[0] + '#' + id;

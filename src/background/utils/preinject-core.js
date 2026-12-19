@@ -19,7 +19,7 @@ import { addMenuConfig } from './page-menu-commands';
 import { onPermissionChanged, permissionDownloads } from './permissions';
 import { normalizeRealm, prepare, prepareXhrBlob } from './preinject-prepare';
 import { clearRequestsByTabId } from './requests';
-import { kSetCookie } from './requests-core';
+import { kSetCookie } from './requests-cookie';
 import { skippedTabs } from './session-data';
 import { S_CACHE_PRE, S_CODE_PRE, S_REQUIRE_PRE, S_SCRIPT_PRE, S_VALUE_PRE } from './storage';
 import { clearStorageCache } from './storage-cache';

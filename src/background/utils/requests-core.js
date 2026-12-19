@@ -3,6 +3,10 @@ import browser from '@/common/browser';
 import { extensionOrigin } from '@/common/consts-ext';
 import { forEachEntry } from '@/common/object';
 import { buffer2string } from '@/common/util';
+import {
+  cookieToPair, getCookiesForRequest, headerIsSetCookie, headerNotSetCookie, kCookie, mergeCookies,
+  setCookieInStore, splitCookiePairs,
+} from './requests-cookie';
 import { CHROME } from './ua';
 
 let encoder;
@@ -47,18 +51,6 @@ const EXTRA_HEADERS = [
   browser.webRequest.OnBeforeSendHeadersOptions.EXTRA_HEADERS,
 ].filter(Boolean);
 const headersToInject = {};
-export const kCookie = 'cookie';
-export const kSetCookie = 'set-cookie';
-const trimCookieValue = header => header.value.replace(/;\s*$/, '').trim();
-const SET_COOKIE_VALUE_RE = regex({ disable: { n: true } })`
-  ^\s*  (?:__(Secure|Host)-)?  ([^=\s]+)  \s*=\s*  (")?  ([!#-+\--:\<-\[\]-~]*)  \3(.*)`;
-const SET_COOKIE_ATTR_RE = regex({ disable: { n: true }, flags: 'y' })`
-  \s*  ;?\s*  (\w+)  (?:= (")?  ([!#-+\--:\<-\[\]-~]*)  \2)?`;
-const SAME_SITE_MAP = {
-  strict: 'strict',
-  lax: 'lax',
-  none: 'no_restriction',
-};
 export const kRequestHeaders = 'requestHeaders';
 const API_EVENTS = {
   onBeforeSendHeaders: [onBeforeSendHeaders, kRequestHeaders, ...EXTRA_HEADERS],
@@ -68,23 +60,47 @@ const API_EVENTS = {
 const CHROME_REG_LEAK_BUG = __.MV3 && CHROME >= 146;
 
 /** @param {chrome.webRequest.WebRequestDetails} details */
-function onHeadersReceived({ [kResponseHeaders]: headers, requestId, tabId, url }) {
-  if (CHROME_REG_LEAK_BUG && tabId !== -1) return;
-  const req = requests[verify[requestId]];
-  if (req) {
-    // Populate responseHeaders for GM_xhr's `response`
-    req[kResponseHeaders] = headers.map(encodeWebRequestHeader).join('');
-    if (__.MV3) return;
-    const { storeId } = req;
-    // Drop Set-Cookie headers if anonymous or using a custom storeId
-    if (!req[kCookie] || storeId) {
-      headers = headers.filter(h => {
-        if (h.name.toLowerCase() !== kSetCookie) return true;
-        if (storeId) setCookieInStore(h.value, storeId, url);
-      });
-      return { [kResponseHeaders]: headers };
+function onHeadersReceived({ fromCache, [kResponseHeaders]: headers, requestId, tabId, url }) {
+  const req = (!CHROME_REG_LEAK_BUG || tabId === -1) && requests[verify[requestId]];
+  // Populate responseHeaders for GM_xhr's `response`
+  if (req) req[kResponseHeaders] = headers.map(encodeWebRequestHeader).join('');
+  if (!req || __.MV3) return;
+  let res, promiseChainer;
+  let dropSetCookie = !req[kCookie]; // drop Set-Cookie headers if anonymous
+  if (!dropSetCookie) {
+    const { cookiePartition, storeId } = req;
+    if (IS_FIREFOX) {
+      const hopKey = url.split('#', 1)[0];
+      const map = req.cookieErrMap;
+      const err = map?.[hopKey] ?? req.cookieErr;
+      // Firefox joins multiple Set-Cookie headers of one response into a single value with \n
+      const setCookies = headers.filter(headerIsSetCookie).flatMap(h => h.value.split('\n'));
+      if (map) delete map[hopKey];
+      req.cookieErr = false;
+      if (!setCookies.length || fromCache) {
+        dropSetCookie = storeId && setCookies.length;
+      } else if (!(dropSetCookie = err)) {
+        promiseChainer = async passthru => {
+          for (let v of setCookies) {
+            v = setCookieInStore(v, storeId, url, cookiePartition);
+            if (v) await v;
+          }
+          return passthru;
+        };
+        dropSetCookie = storeId;
+      }
+    } else if (storeId) {
+      for (const h of headers) {
+        if (headerIsSetCookie(h)) {
+          setCookieInStore(h.value, storeId, url, cookiePartition);
+          dropSetCookie = true;
+        }
+      }
     }
   }
+  if (dropSetCookie) res = headers.filter(headerNotSetCookie);
+  res &&= { [kResponseHeaders]: res };
+  return IS_FIREFOX && promiseChainer?.(res) || res;
 }
 
 /** @param {chrome.webRequest.WebRequestDetails} details */
@@ -102,38 +118,56 @@ function onBeforeSendHeaders({ [kRequestHeaders]: headers, requestId, tabId, url
       req.coreId = requestId;
     }
   }
-  if (req) {
-    // remember redirected URL with #hash as it's stripped in XHR.responseURL
-    // browsers re-append our #reqId to redirected URL if the server didn't redirect to a new #hash
-    if (url !== req.xhrUrl) req.url = url.replace('#' + reqId, '');
-    if (__.MV3) return;
-    const headersMap = {};
-    const headers2 = headersToInject[reqId];
-    const cookieOrigin = req[kCookie];
-    let isCookieOrigin;
-    let cookieParts;
-    let h2 = !headers2;
-    for (const h of headers) {
-      let name = h.name.toLowerCase();
-      if (name === 'origin' && h.value === extensionOrigin
-      || !cookieOrigin && name === kCookie) {
+  // remember redirected URL with #hash as it's stripped in XHR.responseURL
+  // browsers re-append our #reqId to redirected URL if the server didn't redirect to a new #hash
+  if (req && url !== req.xhrUrl) req.url = url.replace('#' + reqId, '');
+  if (!req || __.MV3) {
+    return;
+  }
+  const blockingResponse = { [kRequestHeaders]: headers };
+  const cookieOrigin = req[kCookie];
+  const userHeaders = headersToInject[reqId] || false;
+  /** @type {chrome.webRequest.HttpHeader|false} */
+  const userCookie = cookieOrigin && cookieOrigin === new URL(url).origin && userHeaders[kCookie];
+  /** @type {chrome.webRequest.HttpHeader} */
+  let cookie;
+  let len = 0;
+  // Cookie scenario 1: preserving cookie in headers if no userCookie and not anonymous
+  for (let i = 0; i < headers.length; i++) {
+    const h = headers[i];
+    const name = h.name.toLowerCase();
+    if (name === kCookie) {
+      if (IS_FIREFOX/*getCookiesForRequest*/ || !cookieOrigin/*anonymous*/ || userCookie/*merge*/) {
+        cookie = h;
         continue;
       }
-      if (!h2 && cookieOrigin && name === kCookie
-      && (isCookieOrigin ??= cookieOrigin === new URL(url).origin)
-      && (h2 = headers2[name])) {
-        (cookieParts ||= new Set([trimCookieValue(h)])).add(trimCookieValue(h2));
-      } else {
-        headersMap[name] = h;
-      }
+    } else if (name === 'origin' && h.value === extensionOrigin
+      || userHeaders && name in userHeaders) {
+      continue;
     }
-    if (cookieParts) {
-      headersMap[kCookie] = { name: kCookie, value: [...cookieParts].join('; ') };
-    }
-    return {
-      [kRequestHeaders]: Object.values({ ...headers2, ...headersMap })
-    };
+    if (len < i) headers[len] = h;
+    len++;
   }
+  headers.length = len;
+  // Cookie scenario 2: copying userCookie if anonymous or no browser cookie to merge
+  for (const h in userHeaders) {
+    if (h !== kCookie
+    || !cookieOrigin/*anonymous*/ || !IS_FIREFOX && !cookie/*nothing to merge*/ && userCookie) {
+      headers.push(userHeaders[h]);
+    }
+  }
+  if (IS_FIREFOX && cookieOrigin) {
+    return getCookiesForRequest(url, req.storeId, req.cookiePartition).then(cookies => {
+      mergeCookies(headers, cookies?.map(cookieToPair), userCookie);
+      req.cookieErr = (req.cookieErrMap ||= {})[url.split('#', 1)[0]] = !cookies;
+      return blockingResponse;
+    });
+  }
+  // Cookie scenario 3: merging
+  if (cookie && userCookie) {
+    mergeCookies(headers, splitCookiePairs(cookie.value, true), userCookie);
+  }
+  return blockingResponse;
 }
 
 export function toggleHeaderInjector(reqId, headers) {
@@ -166,37 +200,6 @@ function encodeWebRequestHeader({ name, value, binaryValue }) {
       ? buffer2string(binaryValue)
       : string2byteString(value)
   }\r\n`;
-}
-
-/**
- * @param {string} headerValue
- * @param {string} storeId
- * @param {string} url
- */
-function setCookieInStore(headerValue, storeId, url) {
-  let m = SET_COOKIE_VALUE_RE.exec(headerValue);
-  if (m) {
-    const [, prefix, name, , value, optStr] = m;
-    const opt = {};
-    const isHost = prefix === 'Host';
-    SET_COOKIE_ATTR_RE.lastIndex = 0;
-    while ((m = SET_COOKIE_ATTR_RE.exec(optStr))) {
-      opt[m[1].toLowerCase()] = m[3];
-    }
-    const sameSite = opt.sameSite?.toLowerCase();
-    browser.cookies.set({
-      url,
-      name,
-      value,
-      domain: isHost ? undefined : opt.domain,
-      expirationDate: Math.max(0, +new Date(opt['max-age'] * 1000 || opt.expires)) || undefined,
-      httpOnly: 'httponly' in opt,
-      path: isHost ? '/' : opt.path,
-      sameSite: SAME_SITE_MAP[sameSite],
-      secure: url.startsWith('https:') && (!!prefix || sameSite === 'none' || 'secure' in opt),
-      storeId,
-    });
-  }
 }
 
 /**
