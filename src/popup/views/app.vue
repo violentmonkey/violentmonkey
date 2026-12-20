@@ -13,7 +13,10 @@
       <div class="logo">
         <img src="/public/images/icon128.png">
       </div>
-      <VmVersion class="flex-1 ext-name"/>
+      <div class="flex-1 ext-name" @click="showVer = true" :data-message="showVer ? null : VER">
+        {{extensionManifest.name}}
+        <span v-text="VER" v-if="showVer"/>
+      </div>
       <span
         class="menu-area"
         :data-message="optionsData.isApplied ? i18n('menuScriptEnabled') : i18n('menuScriptDisabled')"
@@ -255,7 +258,6 @@ import { EXTERNAL_LINK_PROPS, getActiveElement } from '@/common/ui';
 import Icon from '@/common/ui/icon';
 import SettingsPopup from '@/common/ui/settings-popup.vue';
 import { getSortModes } from '@/common/ui/script-sort-modes.vue';
-import VmVersion from '@/common/ui/vm-version.vue';
 import { isTouch } from '@/common/ui/util';
 import { handleTabNavigation, isInput, kbdTypable, keyboardService } from '@/common/keyboard';
 import { isTouchFullscreenWidth, parseFindUrls, store } from '../utils';
@@ -269,6 +271,7 @@ const BYPASS_CSP_HINT = IS_FIREFOX
 const SCRIPT_CLS = '.script';
 const SETTINGS_HINT = isTouch ? i18n('popupSettingsHintTouch') : i18n('popupSettingsHint');
 const RUN_AT_ORDER = ['start', 'body', 'end', 'idle'];
+const VER = `${__.VM_VER} ${__.MV3 ? 'MV3' + __.VM_VER_COMMIT : __.VM_VER_COMMIT.slice(1)}`;
 const kNoCmdNames = 'noCmdNames';
 const needsReload = reactive({});
 const $extras = ref();
@@ -289,6 +292,7 @@ const extras = ref();
 const focusedItem = ref();
 const message = ref();
 const note = ref();
+const showVer = ref();
 const topExtras = ref();
 
 const activeLinks = computed(makeActiveLinks);

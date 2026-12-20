@@ -106,8 +106,13 @@ footer {
   }
 }
 
-[data-is-applied="false"] .ext-name {
-  color: var(--fill-8);
+.ext-name {
+  &[data-message] {
+    cursor: help;
+  }
+  [data-is-applied="false"] & {
+    color: var(--fill-8);
+  }
 }
 
 .script-icon {
