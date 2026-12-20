@@ -106,7 +106,7 @@ async function augmentSetPopup(tabId, data, src, key) {
   const area = getFrameArea(src.tab, isTop);
   const moreIds = getScriptsByURL(src.url, area, null, ids);
   // Adding an entry for SetPopup command to see
-  const popupData = (cache.get(key) || cache.put(key, {}))[src[kFrameId]] = [];
+  const popupData = key && ((cache.get(key) || cache.put(key, {}))[src[kFrameId]] = []);
   Object.assign(ids, moreIds);
   if (!isEmpty(ids)) Object.assign(data, await getData({ ids: Object.keys(ids) }));
   if (__.DEBUG) console.log('augmentSetPopup DONE', data);
