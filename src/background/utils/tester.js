@@ -191,7 +191,7 @@ function setContext(url) {
  * due to major GC. The speedup is ~3x (from ~40ms to ~14ms) on a 4GHz CPU
  * with popular scripts that have lots of @match e.g. Handy Image.
  */
-export function testScript(url, script) {
+export function testScript(url, script, fn = testRules, extra) {
   let matex1; // main @match / @exclude-match
   let matex2; // custom @match / @exclude-match
   let inex1; // main @include / @exclude
@@ -203,14 +203,14 @@ export function testScript(url, script) {
     + (inex2 = custom.include || '').length;
   const ok = (
     // Ok if lists are empty or @match + @include apply
-    !len || testRules(url, script, matex1, matex2, inex1, inex2)
+    !len || fn(url, script, matex1, matex2, inex1, inex2, extra)
   ) && !(
     // and no excludes apply
     ((matex1 = custom.origExcludeMatch && meta.excludeMatch || '').length
       + (matex2 = custom.excludeMatch || '').length
       + (inex1 = custom.origExclude && meta.exclude || '').length
       + (inex2 = custom.exclude || '').length
-    ) && testRules(url, script, matex1, matex2, inex1, inex2)
+    ) && fn(url, script, matex1, matex2, inex1, inex2, extra)
   );
   return ok;
 }
@@ -223,43 +223,20 @@ export function testScript(url, script) {
  * @returns {{ matched: boolean, rule?: string, tried: string[] }}
  */
 export function testScriptDetailed(url, script) {
-  const { custom, meta } = script;
-  const lists = [
-    [custom.origMatch && meta.match || '', MatchTest.try],
-    [custom.match || '', MatchTest.try],
-    [custom.origInclude && meta.include || '', autoReg],
-    [custom.include || '', autoReg],
-  ];
-  const excludes = [
-    [custom.origExcludeMatch && meta.excludeMatch || '', MatchTest.try],
-    [custom.excludeMatch || '', MatchTest.try],
-    [custom.origExclude && meta.exclude || '', autoReg],
-    [custom.exclude || '', autoReg],
-  ];
-  const tried = [];
-  const hasRules = lists.some(([rules]) => rules.length);
-  let rule;
-  let matched = true;
-  if (hasRules) {
-    rule = findRule(url, lists, tried);
-    matched = !!rule;
-  }
-  if (matched) {
-    const excluded = findRule(url, excludes, tried);
-    if (excluded) {
-      matched = false;
-      rule = excluded;
-    }
-  }
-  return { matched, rule: rule || undefined, tried };
+  const res = { tried: [] };
+  res.matched = !!testScript(url, script, testRulesDetailed, res);
+  return res;
 }
 
-/** @returns {string|false} the first rule that matches, false if none did */
-function findRule(url, lists, tried) {
+/** @returns {boolean} the first rule that matches is pushed into the last param */
+function testRulesDetailed(url, script, ...lists) {
   if (curUrl !== url) setContext(url);
-  for (const [rules, builder] of lists) {
-    const cache = builder === MatchTest.try ? cacheMat : cacheInc;
-    for (const rule of rules) {
+  const detail = lists.pop();
+  const { tried } = detail;
+  for (let i = 0; i < 4; i++) {
+    const builder = i < 2 ? MatchTest.try : autoReg;
+    const cache = i < 2 ? cacheMat : cacheInc;
+    for (const rule of lists[i]) {
       tried.push(rule);
       let m = cache.get(rule);
       if (!m) {
@@ -270,10 +247,9 @@ function findRule(url, lists, tried) {
         }
         cache.put(rule, m);
       }
-      if (m.test?.(url)) return rule;
+      if (m.test?.(url)) return (detail.rule = rule);
     }
   }
-  return false;
 }
 
 function testRules(url, script, ...list) {
