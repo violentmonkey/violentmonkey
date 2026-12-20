@@ -12,7 +12,7 @@ import { CHROME } from './ua';
 import { vetUrl } from './url';
 
 const openerTabIdSupported = !IS_FIREFOX // supported in Chrome
-  || !!(global.AbortSignal && browserWindows); // and FF57+ except mobile
+  || !!browserWindows; // and FF57+ except mobile
 const EDITOR_ROUTE = `${extensionOptionsPage}#${TAB_SCRIPTS}/`; // followed by id
 export const NEWTAB_URL_RE = regex`
 ^(
@@ -141,7 +141,7 @@ export async function forEachTab(callback, ...args) {
     // we'll run at most this many tabs in one event loop cycle
     // because hundreds of tabs would make our extension process unresponsive,
     // the same process used by our own pages like the background page, dashboard, or popups
-    if (i % 20 === 0) await new Promise(setTimeout);
+    if (i % 20 === 0) await makePause();
   }
 }
 
