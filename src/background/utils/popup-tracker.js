@@ -1,5 +1,5 @@
 import { executeScript, extensionDetailsUrl, registerInjector } from '@/common/browser-scripts-api';
-import { getActiveTab, i18n, isEmpty, noop } from '@/common';
+import { getActiveTab, i18n, isEmpty, noop, promiseResolvers } from '@/common';
 import browser from '@/common/browser';
 import { cmdPopup, cmdPopupPort, kDiscard, kMainFrame } from '@/common/consts';
 import { extensionManifestAction } from '@/common/consts-ext';
@@ -14,6 +14,7 @@ import { setMenus } from './page-menu-commands';
 import { badges } from './session-data';
 import { getFrameArea } from './tabs';
 
+/** @type {{[tabId:string]: PromiseWithResolvers<any>}} */
 const pending = {};
 /** @type {Map<number,chrome.runtime.Port>} */
 export const popupPorts = new Map();
@@ -29,7 +30,7 @@ export async function initPopup() {
   let failure = getFailureReason(url, badgeData, '');
   // FF injects content scripts after update/install/reload
   let reset = !IS_FIREFOX && !failure[0] && badgeData[INJECT] === undefined;
-  let cachedSetPopup = pending[tabId] && await pending[tabId] || cache.pop(cacheKey);
+  let cachedSetPopup = pending[tabId] && await pending[tabId].promise || cache.pop(cacheKey);
   if (__.DEBUG) console.log('initPopup', tabId, cachedSetPopup);
   if (reset && (cachedSetPopup ? !cachedSetPopup[0] : cachedSetPopup = {})) {
     cachedSetPopup[0] = await augmentSetPopup(
@@ -77,8 +78,11 @@ addPublicCommands({
     if (popupPorts.has(tabId)) {
       return; // allowing the visible popup's onMessage to handle this message
     }
-    const p = augmentSetPopup(tabId, data, src, key);
-    if (src[kTop]) pending[tabId] = p;
+    const pr = pending[tabId] = promiseResolvers();
+    augmentSetPopup(tabId, data, src, key);
+    if (!src[kTop] && !cache.get(key)?.[0]) {
+      pr.t ||= setTimeout(resolvePending, 100, tabId);
+    }
   }
 });
 
@@ -98,16 +102,22 @@ async function augmentSetPopup(tabId, data, src, key) {
   if (__.DEBUG) console.log('augmentSetPopup', 'init:' + !!init, ...arguments);
   data[MORE] = true;
   const ids = data.ids;
-  const area = getFrameArea(src.tab, src[kTop]);
+  const isTop = src[kTop];
+  const area = getFrameArea(src.tab, isTop);
   const moreIds = getScriptsByURL(src.url, area, null, ids);
+  // Adding an entry for SetPopup command to see
+  const popupData = (cache.get(key) || cache.put(key, {}))[src[kFrameId]] = [];
   Object.assign(ids, moreIds);
   if (!isEmpty(ids)) Object.assign(data, await getData({ ids: Object.keys(ids) }));
-  delete pending[tabId];
-  data = [data, src];
   if (__.DEBUG) console.log('augmentSetPopup DONE', data);
-  return key
-    ? Object.assign(cache.get(key) || cache.put(key, {}), { [src[kFrameId]]: data })
-    : data;
+  if (isTop) resolvePending(tabId);
+  if (key) popupData.push(data, src);
+  else return [data, src];
+}
+
+function resolvePending(tabId) {
+  pending[tabId]?.resolve();
+  delete pending[tabId];
 }
 
 onRuntimeConnect[cmdPopup] = (arg, port) => {
