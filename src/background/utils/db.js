@@ -324,11 +324,6 @@ export function getScript({ id, uri, meta, removed }) {
   return script;
 }
 
-/** @return {VMScript[]} */
-export function getScripts() {
-  return [...aliveScripts];
-}
-
 /**
  * @desc Get scripts to be injected to page with specific URL.
  * @param {string} url

@@ -1,13 +1,11 @@
 import { CloseCode, ErrorCode, createClient, ToolCallError } from '@violentmonkey/mcp-client';
 import browser from '@/common/browser';
-import { i18n, keepAlive, tryUrl } from '@/common';
+import { getTab, i18n, keepAlive, tryUrl } from '@/common';
 import { VM_HOME } from '@/common/consts';
 import { extensionOptionsPage } from '@/common/consts-ext';
 import { kMcpHideTabTitle, kMcpTabUrl } from '@/common/options-defaults';
 import { getScriptRunAt } from '@/common/script';
-import {
-  getScriptById, getScripts, parseScript, removeScripts, updateScriptInfo,
-} from './db';
+import { getScriptById, parseScript, removeScripts, updateScriptInfo } from './db';
 import broadcast from './broadcast';
 import { addOwnCommands, addPublicCommands, inIncognitoContext, init } from './init';
 import { grantTab, hasGrant, listGrants, revokeTab } from './mcp-grants';
@@ -284,7 +282,7 @@ function registerTools(c) {
   c.handle('scripts_list', ({ query }) => {
     const q = query?.toLocaleLowerCase();
     return {
-      scripts: getScripts()
+      scripts: aliveScripts
       .filter(s => !q || (s.custom.name || s.meta.name || '').toLocaleLowerCase().includes(q))
       .map(toSummary),
     };
@@ -292,7 +290,7 @@ function registerTools(c) {
 
   c.handle('scripts_for_url', ({ url }) => {
     url = parseUrl(url);
-    return { scripts: getScripts().filter(s => testScript(url, s)).map(toSummary) };
+    return { scripts: aliveScripts.filter(s => testScript(url, s)).map(toSummary) };
   });
 
   c.handle('scripts_get', async ({ id }) => {
@@ -374,11 +372,6 @@ function registerTools(c) {
     }
     return testScriptDetailed(url, { meta, custom: getDefaultCustom() });
   });
-}
-
-/** @returns {Promise<chrome.tabs.Tab>} */
-async function getTab(tabId) {
-  return browser.tabs.get(tabId).catch(() => null);
 }
 
 function requireGrant(tabId) {

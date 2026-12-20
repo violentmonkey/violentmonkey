@@ -10,9 +10,9 @@ import { getScriptName, getScriptUpdateUrl } from '@/common/script';
 import { trueJoin } from '@/common/string';
 import { compareVersion } from '@/common/util';
 import broadcast from './broadcast';
-import { fetchResources, getScriptById, getScripts, notifyToOpenScripts, parseScript } from './db';
+import { fetchResources, getScriptById, notifyToOpenScripts, parseScript } from './db';
 import { addOwnCommands, init } from './init';
-import { parseMeta } from './script';
+import { aliveScripts, parseMeta } from './script';
 import { getOption, hookOptions, setOption } from './options';
 import { requestNewer } from './storage-fetch';
 
@@ -56,7 +56,8 @@ addOwnCommands({
  */
 async function checkUpdate({ ids, force, [AUTO]: auto } = {}) {
   const isAll = auto || !ids;
-  const scripts = isAll ? getScripts() : ids.map(getScriptById).filter(Boolean);
+  const scripts = isAll ? aliveScripts : ids.map(getScriptById).filter(Boolean);
+  const scriptsNum = __.DEBUG && scripts.length;
   const urlOpts = {
     all: true,
     allowedOnly: isAll,
@@ -91,7 +92,7 @@ async function checkUpdate({ ids, force, [AUTO]: auto } = {}) {
   if (isAll) setOption('lastUpdate', Date.now());
   if (__.DEBUG) console.info('update check finished', {
     auto,
-    scripts: scripts.length,
+    scripts: scriptsNum,
     updated: results.filter(r => r === true).length,
   });
   return results.reduce((num, r) => num + (r === true), 0);
