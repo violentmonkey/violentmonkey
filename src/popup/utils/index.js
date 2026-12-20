@@ -13,7 +13,29 @@ export const emptyStore = () => ({
 
 export const isTouchFullscreenWidth = isTouch && innerWidth > .8 * screen.availWidth;
 export const nextPaint = () => new Promise(requestAnimationFrame);
-export const store = reactive(emptyStore());
+/**
+ * @typedef {{}} VMPopupStore
+ * @prop {{}} cache
+ * @prop {string} [blacklisted]
+ * @prop {boolean} [discard]
+ * @prop {string} [domain]
+ * @prop {string} [failure]
+ * @prop {string} [failureText]
+ * @prop {string} [infoUrl]
+ * @prop {boolean} injectable
+ * @prop {boolean} [injected] - isApplied at the time of GetInjected
+ * @prop {{}} [injectionFailure]
+ * @prop {[UIScriptPopup[], UIScriptPopup[]]} scripts - [top, frames]
+ * @prop {string} [style]
+ * @prop {chrome.tabs.Tab} [tab]
+ * @prop {{ [id: string]: UIScriptPopup }} [updatableScripts]
+ * @prop {boolean} isApplied - from options
+ * @prop {{}} filtersPopup - from options
+ * @prop {string} findUrls - from options
+ * @prop {number} popupWidth - from options
+ * @prop {boolean} updateEnabledScriptsOnly - from options
+ */
+export const store = /**@type{VMPopupStore}*/reactive(emptyStore());
 
 /**
  * @param {URL} url

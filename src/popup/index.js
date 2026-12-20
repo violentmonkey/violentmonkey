@@ -53,9 +53,7 @@ async function setPopup(data, src) {
     }));
   }
   if (!isTop) await mutex;
-  else {
-    store[IS_APPLIED] = data[INJECT_INTO] !== 'off'; // isApplied at the time of GetInjected
-  }
+  else store.injected = data[INJECT_INTO] !== 'off';
   let v;
   const idMap = isTop ? idMapMain : idMapFrames;
   const ids = Object.keys(dataIds)

@@ -6,7 +6,7 @@
     @mouseenter.capture="delegateMouseEnter"
     @mouseleave.capture="delegateMouseLeave"
     @focus.capture="updateMessage"
-    :data-is-applied="optionsData.isApplied"
+    :data-is-applied="store.isApplied"
     :style="store.style"
     :class="store.failure">
     <div class="flex menu-buttons">
@@ -19,10 +19,10 @@
       </div>
       <span
         class="menu-area"
-        :data-message="optionsData.isApplied ? i18n('menuScriptEnabled') : i18n('menuScriptDisabled')"
+        :data-message="store.isApplied ? i18n('menuScriptEnabled') : i18n('menuScriptDisabled')"
         :tabIndex
         @click="onToggle">
-        <icon :name="getSymbolCheck(optionsData.isApplied)"></icon>
+        <icon :name="getSymbolCheck(store.isApplied)"></icon>
       </span>
       <span
         class="menu-area"
@@ -246,11 +246,12 @@ import {
 } from '@/common/consts';
 import { extensionManifest } from '@/common/consts-ext';
 import options from '@/common/options';
-import optionsDefaults, {
+import {
   kFiltersPopup, kFindUrls, kPopupWidth, kUpdateEnabledScriptsOnly,
 } from '@/common/options-defaults';
 import { i18n, makePause } from '@/common';
 import handlers from '@/common/handlers';
+import hookSetting from '@/common/hook-setting';
 import { sendCmdDirectly, sendTabCmd } from '@/common/messaging';
 import { objectPick } from '@/common/object';
 import { getScriptHome, getScriptRunAt, getScriptSupportUrl, getScriptUpdateUrl } from '@/common/script';
@@ -277,13 +278,13 @@ const needsReload = reactive({});
 const $extras = ref();
 const $footer = ref();
 const $topExtras = ref();
-const optionsData = reactive(objectPick(optionsDefaults, [
+const OPTION_NAMES = [
   IS_APPLIED,
   kFiltersPopup,
   kFindUrls,
   kPopupWidth,
   kUpdateEnabledScriptsOnly,
-]));
+];
 const sortModes = getSortModes();
 const findMenuExpanded = ref();
 const activeMenu = ref(SCRIPTS);
@@ -297,21 +298,16 @@ const topExtras = ref();
 
 const activeLinks = computed(makeActiveLinks);
 const injectionScopes = computed(/**@type{()=>InjectionScope[]}*/makeInjectionScopes);
-const findUrls = computed(() => parseFindUrls(optionsData[kFindUrls], store.domain));
+const findUrls = computed(() => parseFindUrls(store[kFindUrls], store.domain));
 const reloadHint = computed(makeReloadHint);
 const tabIndex = computed(() => extras.value ? -1 : 0);
 
-options.hook((changes) => {
-  for (const key in optionsData) {
-    const v = changes[key];
-    if (v != null) {
-      optionsData[key] = v && isObject(v)
-        ? { ...optionsData[key], ...v }
-        : v;
-      if (key === kPopupWidth) {
-        document.body.style.width = isTouchFullscreenWidth ? 'auto' : v + 'px';
-      }
-    }
+for (const key of OPTION_NAMES) hookSetting(key, val => {
+  store[key] = val && isObject(val)
+    ? { ...store[key], ...val }
+    : val;
+  if (key === kPopupWidth) {
+    document.body.style.width = isTouchFullscreenWidth ? 'auto' : val + 'px';
   }
 });
 Object.assign(handlers, {
@@ -350,7 +346,7 @@ function makeInjectionScopes() {
   let sort;
   let updOpts;
   let updatableScripts;
-  const opts = optionsData[kFiltersPopup];
+  const opts = store[kFiltersPopup] || {};
   const { enabledFirst, hideDisabled: hideDisabledRaw } = opts;
   const { compare, reversed } = sortModes[sort = opts.sort]
     || sortModes[sort = Object.keys(sortModes)[0]];
@@ -385,7 +381,7 @@ function makeInjectionScopes() {
       }
       if (!script.config.removed
       && script.config.shouldUpdate
-      && getScriptUpdateUrl(script, updOpts ||= { enabledOnly: optionsData[kUpdateEnabledScriptsOnly] })) {
+      && getScriptUpdateUrl(script, updOpts ||= { enabledOnly: store[kUpdateEnabledScriptsOnly] })) {
         (updatableScripts ||= store.updatableScripts = {})[script.props.id] = script;
       }
     }
@@ -413,7 +409,7 @@ function makeReloadHint() {
   return (
       store.failure === kDiscard ||
       store.failure === 'scripts-skipped' ||
-      IS_APPLIED in store && store[IS_APPLIED] !== optionsData[IS_APPLIED] ||
+      'injected' in store && store.injected !== store[IS_APPLIED] ||
       Object.values(needsReload).some(Boolean)
   ) && i18n('reloadTab');
 }
@@ -444,7 +440,7 @@ function onSkipTab() {
   sendCmdDirectly(SKIP_SCRIPTS, store.tab);
 }
 function onToggle() {
-  options.set(IS_APPLIED, optionsData[IS_APPLIED] = !optionsData[IS_APPLIED]);
+  options.set(IS_APPLIED, store[IS_APPLIED] = !store[IS_APPLIED]);
   checkReload();
   updateMessage();
 }
