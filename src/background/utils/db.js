@@ -49,7 +49,7 @@ export const VALUE_IDS = 'valueIds';
 export const PROMISE = 'promise';
 const STORAGE_ROUTES = {
   [S_CACHE]: CACHE_KEYS,
-  [S_CODE]: IDS,
+  [S_CODE]: 'ids',
   [S_REQUIRE]: REQ_KEYS,
   [S_VALUE]: VALUE_IDS,
 };
@@ -105,7 +105,7 @@ addOwnCommands({
     }
     return scripts;
   },
-  /** @return {Promise<string>} */
+  /** @return {Promise<string|{}>} */
   GetScriptCode(id) {
     return storage[S_CODE][Array.isArray(id) ? 'getMulti' : 'getOne'](id);
   },
@@ -373,7 +373,7 @@ export function getScriptsByURL(url, area, errors, prevIds) {
     const runAt = getScriptRunAt(script);
     const env = runAt === 'start' || runAt === 'body' ? envStart : envDelayed;
     const { depsMap } = env;
-    env[IDS].push(id);
+    env.ids.push(id);
     env[RUN_AT][id] = runAt;
     if (isGmStorageGranted(meta)) {
       env[VALUE_IDS].push(id);
@@ -419,10 +419,10 @@ export function getScriptsByURL(url, area, errors, prevIds) {
     envDelayed[PROMISE] = readEnvironmentData(envDelayed);
     return envDelayed;
   }
-  if (envStart[IDS].length) {
+  if (envStart.ids.length) {
     envStart[PROMISE] = readEnvironmentData(envStart);
   }
-  if (envDelayed[IDS].length) {
+  if (envDelayed.ids.length) {
     envDelayed[PROMISE] = makePause().then(readEnvironmentData.bind(null, envDelayed));
   }
   return Object.assign(envStart, { allIds, [MORE]: envDelayed });

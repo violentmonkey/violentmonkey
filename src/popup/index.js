@@ -43,12 +43,12 @@ async function setPopup(data, src) {
   /* SetPopup from a sub-frame may come first so we need to wait for the main page
    * because we only show the iframe menu for unique scripts that don't run in the main page */
   const isTop = frameId === 0;
-  const dataIds = data[IDS];
+  const dataIds = data.ids;
   if (!data[MORE]) {
     Object.assign(dataIds, await sendCmdDirectly('GetMoreIds', {
       url,
       [kTop]: isTop,
-      [IDS]: dataIds,
+      ids: dataIds,
       tab: IS_FIREFOX && src.tab,
     }));
   }

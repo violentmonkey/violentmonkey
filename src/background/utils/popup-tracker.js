@@ -34,7 +34,7 @@ export async function initPopup() {
   if (reset && (cachedSetPopup ? !cachedSetPopup[0] : cachedSetPopup = {})) {
     cachedSetPopup[0] = await augmentSetPopup(
       tabId,
-      { [IDS]: {}, menus: {} },
+      { ids: {}, menus: {} },
       { tab, url, [kFrameId]: 0, [kTop]: 1 },
     );
   }
@@ -97,7 +97,7 @@ if (__.MV3) init.then(() => broadcast(cmdPopupPort, /*cached=*/true, /*split=*/f
 async function augmentSetPopup(tabId, data, src, key) {
   if (__.DEBUG) console.log('augmentSetPopup', 'init:' + !!init, ...arguments);
   data[MORE] = true;
-  const ids = data[IDS];
+  const ids = data.ids;
   const area = getFrameArea(src.tab, src[kTop]);
   const moreIds = getScriptsByURL(src.url, area, null, ids);
   Object.assign(ids, moreIds);

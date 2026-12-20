@@ -120,7 +120,7 @@ addPublicCommands({
       [S_CACHE]: envCache,
     };
   },
-  Run({ [IDS]: ids, reset }, src) {
+  Run({ ids, reset }, src) {
     const {
       [kDocumentId]: docId,
       [kTop]: isTop,

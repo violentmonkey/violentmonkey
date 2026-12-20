@@ -59,7 +59,7 @@ export async function requestNewer(url, opts) {
   && isObject(modOld = await storage.mod.getOne(url))) {
     [modOld, modDate] = modOld;
   }
-  if (multi === AUTO && opts?.updateLastCheck
+  if (multi === 'auto' && opts?.updateLastCheck
   && modDate > opts.updateLastCheck) {
     return;
   }

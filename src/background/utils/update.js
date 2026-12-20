@@ -54,7 +54,7 @@ addOwnCommands({
  * @param {boolean} [_.force] - force (ignore checks)
  * @return {Promise<number>} number of updated scripts
  */
-async function checkUpdate({ ids, force, [AUTO]: auto } = {}) {
+async function checkUpdate({ ids, force, auto } = {}) {
   const isAll = auto || !ids;
   const scripts = isAll ? aliveScripts : ids.map(getScriptById).filter(Boolean);
   const scriptsNum = __.DEBUG && scripts.length;
@@ -67,7 +67,7 @@ async function checkUpdate({ ids, force, [AUTO]: auto } = {}) {
     force,
     [FETCH_OPTS]: {
       ...NO_CACHE,
-      [MULTI]: auto ? AUTO : isAll,
+      [MULTI]: auto ? 'auto' : isAll,
       ...(auto && { updateLastCheck: getOption('lastUpdate') }),
     },
   };
@@ -214,7 +214,7 @@ async function runScheduledUpdate(forceRun) {
   scheduledAt = null;
   if (__.DEBUG) console.info('update check started', expression);
   try {
-    await checkUpdate({ [AUTO]: true });
+    await checkUpdate({ auto: true });
   } finally {
     await scheduleAutoUpdate(true);
   }

@@ -54,7 +54,7 @@ export const onHandle = async ({ cmd, data, node }, realm) => {
   }
 };
 export const init = data => {
-  assign(ids, data[IDS]);
+  assign(ids, data.ids);
   injectInto = data[INJECT_INTO];
   useMenu = data[kUseMenu];
 };

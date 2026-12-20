@@ -172,7 +172,7 @@ function resetBadgeData(tabId, isInjected) {
   data.icon = iconDefault;
   data.total = 0;
   data.unique = 0;
-  data[IDS] = [];
+  data.ids = [];
   data[kFrameId] = undefined;
   data[INJECT] = isInjected;
   // Notify popup about non-injectable tab
@@ -192,7 +192,7 @@ export function setBadge(ids, reset, { tab, [kFrameId]: frameId, [kTop]: isTop }
   const data = !(reset && isTop) && badges[tabId] || resetBadgeData(tabId, injectable);
   if (Array.isArray(ids)) {
     const {
-      [IDS]: idMap,
+      ids: idMap,
       [kFrameId]: totalMap = data[kFrameId] = {},
     } = data;
     // uniques
@@ -291,7 +291,7 @@ export function handleHotkeyOrMenu(id, tab) {
   } else if (id === 'updateScripts') {
     commands.CheckUpdate();
   } else if (id === 'updateScriptsInTab') {
-    id = badges[tab.id]?.[IDS];
+    id = badges[tab.id]?.ids;
     if (id) commands.CheckUpdate({ ids: id });
   } else if (id.startsWith(KEY_SHOW_BADGE)) {
     setOption(KEY_SHOW_BADGE, id.slice(KEY_SHOW_BADGE.length + 1));

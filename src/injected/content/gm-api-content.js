@@ -79,7 +79,7 @@ export async function sendSetPopup(isDelayed) {
       setPopupThrottle = null;
     }
     await sendCmd('SetPopup', {
-      [IDS]: bridge.ids,
+      ids: bridge.ids,
       [INJECT_INTO]: bridge.injectInto,
       grantless: grantlessUsage,
       menus,

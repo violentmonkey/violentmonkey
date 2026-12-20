@@ -14,14 +14,16 @@
 const global = __.TEST ? globalThis : this; // eslint-disable-line no-undef
 const window = __.SW ? global : global.window; // it's unforgeable so we extract it primarily to improve minification
 export const VIOLENTMONKEY = 'Violentmonkey';
+/** Injection realm mode */
 export const AUTO = 'auto';
+/** Injection realm mode */
 export const CONTENT = 'content';
 export const ERROR = 'error';
 export const EXPOSE = 'expose';
 export const FORCE_CONTENT = 'forceContent';
-export const IDS = 'ids';
 export const INJECT_INTO = 'injectInto';
 export const MORE = 'more';
+/** Injection realm mode */
 export const PAGE = 'page';
 export const RUN_AT = 'runAt';
 export const SCRIPTS = 'scripts';

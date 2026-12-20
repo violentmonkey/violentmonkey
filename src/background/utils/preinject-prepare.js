@@ -114,13 +114,13 @@ async function prepareBag(cacheKey, url, isTop, isLate, env, inject, errors) {
   cache.batch(true);
   const bag = { [INJECT]: inject };
   const { allIds, [MORE]: envDelayed } = env;
-  const moreKey = envDelayed[IDS].length && getUniqId('more');
+  const moreKey = envDelayed.ids.length && getUniqId('more');
   Object.assign(inject, {
     [SCRIPTS]: prepareScripts(env),
     [INJECT_INTO]: injectInto,
     [MORE]: moreKey,
     [kSessionId]: sessionId,
-    [IDS]: allIds,
+    ids: allIds,
     info: { ua, gmi: { [kDownloadMode]: downloadMode, isIncognito } },
     errors: errors.filter(err => allIds[err.split('#').pop()]).join('\n'),
   }, objectPick(env, [

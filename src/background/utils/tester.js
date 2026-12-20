@@ -228,7 +228,7 @@ export function testScriptDetailed(url, script) {
   return res;
 }
 
-/** @returns {boolean} the first rule that matches is pushed into the last param */
+/** @returns {string|undefined} the first matching rule if any */
 function testRulesDetailed(url, script, ...lists) {
   if (curUrl !== url) setContext(url);
   const detail = lists.pop();
