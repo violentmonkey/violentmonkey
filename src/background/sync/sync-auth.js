@@ -2,13 +2,14 @@ import browser from '@/common/browser';
 import { keepAlive, noop, promiseResolvers } from '@/common';
 import { kMainFrame } from '@/common/consts';
 import { DNR_ID_IDENTITY, updateSessionRules } from '../utils/dnr';
-import { tabOpen, tabsOnRemoved } from '../utils/tabs';
+import { tabOpen, tabsOnRemoved, tabsOnUpdated } from '../utils/tabs';
 
 const TIMEOUT = 5 * 60e3;
 const RESOURCE_TYPES = [kMainFrame, 'xmlhttprequest'];
 
-// Don't log the redirect URLs as they contain the auth code
-const log = (...args) => console.info('[sync] auth:', ...args);
+// ❗Don't log the redirect URLs as they contain the auth code
+// Using bind() so devtools attributes the output to the caller
+const log = console.info.bind(null, '[sync] auth:');
 
 /**
  * Match patterns can't have a port in Firefox, and without it they match any port.
@@ -34,7 +35,8 @@ export async function openAuthPage(url, redirectUri) {
   log('opening a tab');
   const { promise, resolve } = promiseResolvers();
   // Not activating the tab at first because the server may redirect instantly without prompts
-  const { id: tabId } = await tabOpen({ url: 'about:blank', active: false });
+  const aboutBlank = 'about:blank';
+  const { id: tabId } = await tabOpen({ url: aboutBlank, active: false });
   const filter = getWRFilter(redirectUri, tabId);
   /** @param {chrome.webRequest.OnBeforeRequestDetails} info */
   const onRequest = (info) => {
@@ -48,6 +50,10 @@ export async function openAuthPage(url, redirectUri) {
     resolve(info.redirectUrl);
   };
   const onRemoved = (id) => id === tabId && resolve();
+  const onTabUpdated = (updId, change, tab) => updId === tabId
+    && tab.url !== aboutBlank
+    && change.status === 'complete'
+    && setTimeout(activate, 100); // activate if it's not redirected immediately on load
   const activate = () => browser.tabs.update(tabId, { active: true }).catch(noop);
   const timerActivate = setTimeout(activate, 1000);
   const timer = setTimeout(resolve, TIMEOUT);
@@ -62,6 +68,7 @@ export async function openAuthPage(url, redirectUri) {
     onBeforeRequest.addListener(onRequest, filter, __.MV3 ? [] : ['blocking']);
     onBeforeRedirect.addListener(onRedirect, filter);
     tabsOnRemoved.addListener(onRemoved);
+    tabsOnUpdated.addListener(onTabUpdated);
     await browser.tabs.update(tabId, { url });
     return await (__.MV3 ? keepAlive(promise) : promise);
   } finally {
@@ -70,6 +77,7 @@ export async function openAuthPage(url, redirectUri) {
     onBeforeRequest.removeListener(onRequest);
     onBeforeRedirect.removeListener(onRedirect);
     tabsOnRemoved.removeListener(onRemoved);
+    tabsOnUpdated.removeListener(onTabUpdated);
     browser.tabs.remove(tabId).catch(noop);
   }
 }
