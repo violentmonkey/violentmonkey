@@ -319,11 +319,17 @@ extName:
 failureReasonBlacklisted:
   description: Shown for blacklisted URLs (in the extension icon tooltip, in the popup)
   message: Dodano do czarnej listy w ustawieniach Violentmonkey
+failureReasonMisfired:
+  description: The "Discard" term refers to the browser's built-in feature to unload tabs.
+  message: "Wstrzyknięcie do karty nie powiodło się. Kliknij „Odświeź kartę” poniżej lub wybierz „Odrzuć” w\_menu karty."
 failureReasonNoninjectable:
   description: >-
     Shown for URLs that cannot be processed (same places as
     failureBlacklistedUrl)
   message: "Violentmonkey nie może uruchamiać skryptów użytkownika na tej stronie\n(typowe przykłady: interfejs przeglądarki, rozszerzenia, zablokowane przez zasady, witryna wyszukiwarki w\_Operze)"
+failureReasonNotPermitted:
+  description: Shown in the popup for URLs that aren't accessible.
+  message: "Dostęp do witryny nie jest przyznany w\_ustawieniach przeglądarki dla rozszerzenia i/lub w\_ramach zasad."
 failureReasonRestarted:
   description: Shown in the popup.
   message: >-
@@ -460,10 +466,6 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: Zaawansowane
-labelAllSites:
-  description: NEW_LOCALE_ITEM
-  message: ''
-  touched: false
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Zezwalaj na aktualizację
@@ -1429,6 +1431,3 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: Odwiedź stronę internetową rozszerzenia
   touched: false
-vivaldiRuntimeBug:
-  description: NEW_LOCALE_ITEM
-  message: "Zamknij kartę ręcznie lub kliknik poniżej przycisk „Odśwież kartę”, ponieważ z\_powodu błędu przeglądarki karta nie została poprawnie zainicjowana."

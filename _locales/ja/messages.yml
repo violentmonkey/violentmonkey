@@ -1,16 +1,16 @@
 allSitesOption:
   description: Option in the dashboard, $1 is replaced with the translation for
-  message: ''
+  message: グローバルスクリプトに「$1」タグを表示
 allSitesOptionHint:
   description: >-
     Tooltip of the option in the dashboard, "$1" is replaced with a translation
     for "Keep original" option.
-  message: ''
+  message: グローバルスクリプトはすべてのサイトで実行されます。各スクリプトの設定で「$1」のチェックを外し、実行対象を特定のサイトに限定するとパフォーマンスを改善できます。
 allSitesTag:
   description: >-
     All-lowercase hyphenated tag shown in the dashboard as "#tag" without
     quotes.
-  message: ''
+  message: 全サイト
 batchActionDisable:
   description: Tooltip for batch disable (first click).
   message: すべてのスクリプトを無効化
@@ -77,7 +77,7 @@ buttonEditClickHint:
   message: スクリプト名を右クリック、Ctrl+クリック、またはホイールクリックしても編集できます。
 buttonEditClickHintTouch:
   description: Tooltip for the Edit button in popup on a touch device.
-  message: ''
+  message: スクリプト名を長押ししても編集できます。
 buttonEmptyRecycleBin:
   description: Button to empty the recycle bin.
   message: 今すぐゴミ箱を空にする
@@ -109,7 +109,7 @@ buttonNew:
   message: 新規作成
 buttonNewFromFile:
   description: Button to create a new script from a local file.
-  message: ローカルファイルから新規作成
+  message: ファイルから新規作成
 buttonOK:
   description: OK button on dialog.
   message: OK
@@ -117,7 +117,7 @@ buttonOpenExtensionDetails:
   description: >-
     Button in the dashboard banner that opens the extension details page in
     chrome://extensions.
-  message: ''
+  message: 拡張機能の詳細を開く
 buttonRecycleBin:
   description: Button to list scripts in recycle bin.
   message: ゴミ箱
@@ -144,7 +144,7 @@ buttonRestore:
   message: 復元
 buttonRetry:
   description: Button to try a failed action again.
-  message: ''
+  message: 再試行
 buttonSave:
   description: Button to save modifications of a script.
   message: 保存
@@ -162,10 +162,10 @@ buttonSupport:
   message: サポートページ
 buttonSyncPullOnce:
   description: Button to sync scripts from remote to local for once
-  message: ローカルへ1回プル
+  message: ローカルへプル（1回のみ）
 buttonSyncPushOnce:
   description: Button to sync scripts from local to remote for once
-  message: リモートへ1回プッシュ
+  message: リモートへプッシュ（1回のみ）
 buttonUndo:
   description: Button to undo removement of a script.
   message: 元に戻す
@@ -178,7 +178,7 @@ buttonUpdateAll:
   touched: false
 buttonVacuum:
   description: Button to vacuum extension data.
-  message: データベースを最適化
+  message: データを最適化
 buttonVacuumed:
   description: Message shown when data is vacuumed.
   message: データを最適化しました
@@ -213,7 +213,7 @@ descEditorOptions:
   description: Description of editor options JSON section.
   message: >-
     CodeMirrorおよびアドオンのカスタムオプションを<code>{"indentUnit":2,
-    "smartIndent":true}</code>のようなJSONオブジェクトで指定します。ただし、一部はViolentmonkeyで動作しない場合があります。<a
+    "smartIndent":true}</code>のようなJSONオブジェクトで指定します。なお、一部はViolentmonkeyで動作しない場合があります。<a
     href="https://codemirror.net/doc/manual.html#config" target="_blank"
     rel="noopener noreferrer">全オプション一覧</a>を参照してください。
 descEditorOptionsGeneric:
@@ -221,10 +221,10 @@ descEditorOptionsGeneric:
   message: 真偽値オプションは値をダブルクリックして切り替えられます（<code>true</code>は有効、<code>false</code>は無効）。末尾が<code>Delay</code>、<code>Interval</code>、<code>Rate</code>、<code>Time</code>の数値オプションはミリ秒単位です。
 descEditorOptionsVM:
   description: Description of nonstandard editor options in VM settings.
-  message: 非標準オプション：<code>autocompleteOnTyping</code>は入力後にオートコンプリートの候補を表示するまでの遅延時間（ミリ秒、<code>0</code>で無効）で、<code>killTrailingSpaceOnSave</code>は保存時に各行末のスペースを自動で削除し、<code>showTrailingSpace</code>は行末のスペースをドットで表示します。
+  message: 非標準オプション：<code>autocompleteOnTyping</code>は入力後にオートコンプリートの候補を表示するまでの遅延時間（ミリ秒、<code>0</code>で無効）です。<code>killTrailingSpaceOnSave</code>は保存時に各行末のスペースを自動で削除し、<code>showTrailingSpace</code>は行末のスペースをドットで表示します。
 descFindUrls:
   description: Description of the script search sources setting.
-  message: ''
+  message: URLテンプレートを1行に1つずつ指定します。<%s>は<youtube.com>などのサイト名に置き換えられます。
 descScriptTemplate:
   description: Description of script template section.
   message: 利用可能な変数：<{{name}}>、<{{url}}>、<{{icon}}>、<{{date}}>、およびMomentJS互換フォーマットの<{{date:format}}>（例：<{{date:YYYY-MM-DD}}>）。
@@ -294,6 +294,9 @@ extName:
 failureReasonBlacklisted:
   description: Shown for blacklisted URLs (in the extension icon tooltip, in the popup)
   message: Violentmonkeyの設定でブラックリストに登録されています。
+failureReasonMisfired:
+  description: The "Discard" term refers to the browser's built-in feature to unload tabs.
+  message: タブへの注入に失敗しました。下の「タブを再読み込み」をクリックするか、タブのメニューでアンロード（破棄／解放）してください。
 failureReasonNoninjectable:
   description: >-
     Shown for URLs that cannot be processed (same places as
@@ -301,16 +304,20 @@ failureReasonNoninjectable:
   message: |-
     Violentmonkeyはこのページでユーザースクリプトを実行できません。
     （主な例：ブラウザUI、拡張機能、ポリシーによるブロック、Operaの検索エンジンサイト）
+failureReasonNotPermitted:
+  description: Shown in the popup for URLs that aren't accessible.
+  message: ブラウザの拡張機能設定やポリシーにより、このサイトへのアクセスが許可されていません。
 failureReasonRestarted:
   description: Shown in the popup.
   message: Violentmonkeyが再起動されました。ユーザースクリプトを実行するにはタブを再読み込みしてください。
 fileInstallBlocked:
   description: Text in the installer when a local file is dropped into the browser window.
   message: >-
-    ローカルファイルのインストールや編集の追跡にはいくつかの方法があります：<1>
-    このページを含む、開いているViolentmonkeyのページまたはポップアップにファイルをドラッグ＆ドロップする。<2>
+    ローカルファイルのインストールや編集の追跡には、次の方法があります：<1>
+    開いているViolentmonkeyのページ（このページを含む）またはポップアップにファイルをドラッグ＆ドロップする。<2>
     ローカルHTTPサーバーを用意し、このファイルをhttp://localhost経由で開く。<3>
-    chrome://extensionsページでViolentmonkeyの「詳細」を開き、「ファイルのURLへのアクセスを許可する」を有効にする（すべてのユーザースクリプトが任意のローカルファイルを読み取れるようになるため危険です）。
+    chrome://extensionsでViolentmonkeyの「詳細」を開き、「ファイルの URL
+    へのアクセスを許可する」を有効にする（すべてのユーザースクリプトが任意のローカルファイルを読み取れるようになるため危険です）。
 fileInstallBlockedFF:
   description: Text in the installer when a local file is dropped into Firefox window.
   message: about:addonsで「Violentmonkey」→「権限とデータ」を開き、「ユーザーのコンピューター上のローカルファイルへのアクセス」を有効にしてください。
@@ -395,10 +402,10 @@ hintUseDownloadURL:
   message: '@downloadURLを使用'
 hintUserScriptsBanner:
   description: Title of the dashboard banner shown when the browser blocks userscripts.
-  message: ''
+  message: ユーザースクリプトが実行されていません
 hintVacuum:
   description: Hint for vacuuming data.
-  message: 冗長なデータを破棄し、キャッシュに不足しているリソースの再読み込みを試みます。
+  message: 不要なデータを破棄し、キャッシュに不足しているリソースの再読み込みを試みます。
 install:
   description: Label for button to install a script.
   message: インストール
@@ -421,10 +428,6 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: 高度な設定
-labelAllSites:
-  description: NEW_LOCALE_ITEM
-  message: ''
-  touched: false
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: 更新を許可
@@ -542,7 +545,7 @@ labelExportScriptData:
   message: スクリプトデータをエクスポート
 labelExposeStatus:
   description: Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
-  message: 更新ボタンを表示するため、スクリプトのバージョン番号の確認を許可するサイト：$1
+  message: スクリプトのバージョン番号の確認を許可するサイト（更新ボタン表示用）：$1
 labelFastInject:
   description: (`$1` will be shown as `page`) Option in Advanced settings.
   message: 代替$1モード
@@ -592,7 +595,7 @@ labelHttpOnlyCookie:
   message: GM_cookieによるHTTP-only Cookieへのアクセスを許可
 labelHttpOnlyCookieHint:
   description: Tooltip for the HTTP-only cookie option.
-  message: 有効にすると、スクリプトがHTTP-onlyフラグ付きのCookieを読み書きできるようになります。これによりJavaScriptからはアクセスできないCookieにもアクセス可能になります。セキュリティ上のリスクが生じる可能性があるため注意して使用してください。
+  message: 有効にすると、通常はJavaScriptからアクセスできないHTTP-onlyフラグ付きのCookieを、スクリプトから読み書きできるようになります。セキュリティ上のリスクが生じる可能性があるため、注意して使用してください。
 labelIconURL:
   description: Label for the input.
   message: アイコンURL：
@@ -651,7 +654,7 @@ labelMcpGuide:
   message: AIエージェントの接続方法を見る
 labelMcpHideTabTitle:
   description: Checkbox in the MCP section in settings.
-  message: ''
+  message: AIエージェントにタブのタイトルを送信しない
 labelMcpNoRequests:
   description: Shown when no MCP server is connected and no request is pending.
   message: 保留中のリクエストはありません。
@@ -665,35 +668,35 @@ labelMcpPending:
   message: ポート$1のMCPサーバーがスクリプトの読み取りと編集を要求しています。自分で起動した場合のみ承認してください。
 labelMcpPrivacy:
   description: Title of a collapsible group of options in the MCP section in settings.
-  message: ''
+  message: プライバシー設定
 labelMcpTabId:
   description: >-
     Column header of the tab ID in the MCP tab list. The user tells this number
     to the AI agent to point at a tab.
-  message: ''
+  message: ID
 labelMcpTabUrl:
   description: >-
     Label of radio buttons in the MCP section in settings. Values: hidden, path
     only, without fragment, full.
-  message: ''
+  message: AIエージェントに送信するタブのURL：
 labelMcpTabUrlFull:
   description: >-
     Name of an option for tab URLs sent to an AI agent. An example URL is shown
     after it.
-  message: ''
+  message: 完全なURL
 labelMcpTabUrlHidden:
   description: Name of an option for tab URLs sent to an AI agent.
-  message: ''
+  message: 送信しない
 labelMcpTabUrlPath:
   description: >-
     Name of an option for tab URLs sent to an AI agent. An example URL is shown
     after it.
-  message: ''
+  message: パスまで
 labelMcpTabUrlQuery:
   description: >-
     Name of an option for tab URLs sent to an AI agent. An example URL is shown
     after it.
-  message: ''
+  message: フラグメントなし（推奨）
 labelMcpTabs:
   description: Column header of the tab title in the MCP tab list.
   message: タブ
@@ -701,7 +704,7 @@ labelMcpUnreachable:
   description: >-
     Shown when Violentmonkey stopped retrying to reach the MCP server. $1 is the
     port number.
-  message: ''
+  message: ポート$1のMCPサーバー：接続できません
 labelName:
   description: Label of script name.
   message: スクリプト名：
@@ -728,7 +731,7 @@ labelNotifyUpdatesGlobal:
   message: スクリプトごとの通知設定（エディタの「設定」タブ）を無視
 labelPageMenuCommands:
   description: Checkbox item in page context menu and option to enable script commands.
-  message: ページメニューにスクリプトコマンドを表示
+  message: コンテキストメニューにスクリプトコマンドを表示
 labelPrivacyPolicy:
   description: Label of link to privacy policy
   message: プライバシーポリシー
@@ -813,7 +816,7 @@ labelSyncGitPathPrefix:
   message: パスプレフィックス：
 labelSyncGitRepoUrl:
   description: Label for the Git repository URL input.
-  message: ''
+  message: リポジトリURL：
 labelSyncGitToken:
   description: Label for the Git access token input.
   message: アクセストークン：
@@ -984,7 +987,7 @@ msgCheckingForUpdate:
   message: 更新を確認中…
 msgDateFormatInfo:
   description: Help text of the info icon in VM settings for the export file name.
-  message: クリックでMomentJSのドキュメントを開きます。使用可能なトークン：$1。リテラル文字列を保護するには[角括弧]で囲んでください。
+  message: クリックでMomentJSのドキュメントを開きます。使用可能なトークン：$1。そのまま文字として出力したい部分は[角括弧]で囲んでください。
 msgErrorFetchingResource:
   description: >-
     Message shown when Violentmonkey fails fetching a resource/require/icon of
@@ -1198,13 +1201,13 @@ popupSettingsHint:
   message: 右クリック：ポップアップ設定
 popupSettingsHintTouch:
   description: Hint for the config button in the popup on a touch device
-  message: ''
+  message: 長押し：ポップアップ設定
 readonly:
   description: Text in the editor's header for non-editable scripts.
   message: 読み取り専用
 readonlyNote:
   description: Warning when trying to type in the editor.
-  message: 自動更新が有効なスクリプトは、更新を無効にするか編集を許可しない限り読み取り専用です。
+  message: 自動更新が有効なスクリプトは読み取り専用です。編集するには更新を無効にするか、「編集を許可」を有効にしてください。
 readonlyOpt:
   description: Option label in the editor, displayed along with readonlyOptWarn.
   message: 編集を許可
@@ -1268,7 +1271,7 @@ titleBadgeColorBlocked:
   message: サイトが注入不可（ブラックリスト登録済みまたは非対応）のときのバッジ色
 titleLargeScript:
   description: Tooltip of the size of a large script. $1 is the size, e.g. 3.5 MB.
-  message: ''
+  message: サイズが大きいスクリプト（$1）です。実行されるすべてのページでブラウザに読み込まれます。
 titleSearchHint:
   description: Hover title for search icon in dashboard.
   message: |-
@@ -1303,7 +1306,7 @@ titleSearchHintV2:
     with space"</code>
 titleSyncGitApiBase:
   description: Hover title for the Git API base URL input.
-  message: ''
+  message: このサーバーのAPIベースURLです。リポジトリと同じホスト、またはそのサブドメイン上にある必要があります。
 titleSyncGitCreateMethod:
   description: >-
     Hover title for the Git file-creation-method select, explaining when to
@@ -1352,10 +1355,12 @@ updateScriptsInTab:
   message: 現在のタブのスクリプトを更新
 userScriptsPermissionNote:
   description: Text in the popup or dashboard.
-  message: chrome://extensionsでViolentmonkeyの「詳細」から「ユーザースクリプトを許可する」を有効にし、タブを再読み込みしてください。
+  message: >-
+    chrome://extensionsでViolentmonkeyの「詳細」から「ユーザー
+    スクリプトを許可する」を有効にし、タブを再読み込みしてください。
 userScriptsPermissionNoteOld:
   description: Text in the popup or dashboard in older browsers.
-  message: chrome://extensionsで「デベロッパーモード」を有効にし、タブを再読み込みしてください。
+  message: chrome://extensionsで「デベロッパー モード」を有効にし、タブを再読み込みしてください。
 valueLabelKey:
   description: Label for key of a script value.
   message: キー（文字列）
@@ -1375,6 +1380,3 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: ウェブサイトを開く
   touched: false
-vivaldiRuntimeBug:
-  description: NEW_LOCALE_ITEM
-  message: ブラウザのバグによりこのタブにスクリプトを注入できなかったため、手動でタブを休止（破棄）するか、下の「タブを再読み込み」をクリックしてください。

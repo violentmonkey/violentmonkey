@@ -312,6 +312,9 @@ extName:
 failureReasonBlacklisted:
   description: Shown for blacklisted URLs (in the extension icon tooltip, in the popup)
   message: Ez az oldal szerepel a Violentmonkey beállításainak feketelistáján
+failureReasonMisfired:
+  description: The "Discard" term refers to the browser's built-in feature to unload tabs.
+  message: ''
 failureReasonNoninjectable:
   description: >-
     Shown for URLs that cannot be processed (same places as
@@ -321,6 +324,9 @@ failureReasonNoninjectable:
 
     (gyakori példák erre: böngésző felhasználói felülete, egy bővítményé,
     házirend által blokkolt, keresőmotor oldala Opera-ban)
+failureReasonNotPermitted:
+  description: Shown in the popup for URLs that aren't accessible.
+  message: ''
 failureReasonRestarted:
   description: Shown in the popup.
   message: ''
@@ -443,10 +449,6 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: Haladó
-labelAllSites:
-  description: NEW_LOCALE_ITEM
-  message: ''
-  touched: false
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Frissítés engedélyezése
@@ -1433,6 +1435,3 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: Látogasd meg a honlapot
   touched: false
-vivaldiRuntimeBug:
-  description: NEW_LOCALE_ITEM
-  message: ''

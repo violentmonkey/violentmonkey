@@ -302,6 +302,9 @@ extName:
 failureReasonBlacklisted:
   description: Shown for blacklisted URLs (in the extension icon tooltip, in the popup)
   message: 在 Violentmonkey 的設定中被列入黑名單
+failureReasonMisfired:
+  description: The "Discard" term refers to the browser's built-in feature to unload tabs.
+  message: ''
 failureReasonNoninjectable:
   description: >-
     Shown for URLs that cannot be processed (same places as
@@ -311,6 +314,9 @@ failureReasonNoninjectable:
 
     （常見情形可能是由於頁面屬於瀏覽器的使用者介面、擴充功能、被安全政策封鎖，
     或者是 Opera 瀏覽器中的搜尋引擎網站）
+failureReasonNotPermitted:
+  description: Shown in the popup for URLs that aren't accessible.
+  message: ''
 failureReasonRestarted:
   description: Shown in the popup.
   message: Violentmonkey 已經重新啟動。請重新載入分頁以執行使用者腳本。
@@ -431,10 +437,6 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: 進階
-labelAllSites:
-  description: NEW_LOCALE_ITEM
-  message: ''
-  touched: false
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: 允許更新
@@ -1393,6 +1395,3 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: 瀏覽網站
   touched: false
-vivaldiRuntimeBug:
-  description: NEW_LOCALE_ITEM
-  message: ''

@@ -316,6 +316,9 @@ extName:
 failureReasonBlacklisted:
   description: Shown for blacklisted URLs (in the extension icon tooltip, in the popup)
   message: Blacklistováno v nastavení ViolentMonkey
+failureReasonMisfired:
+  description: The "Discard" term refers to the browser's built-in feature to unload tabs.
+  message: ''
 failureReasonNoninjectable:
   description: >-
     Shown for URLs that cannot be processed (same places as
@@ -325,6 +328,9 @@ failureReasonNoninjectable:
 
     (běžné příklady: UI prohlížeče, rozšíření, blokováno zásady, vyhledávací
     engine v Opeře)
+failureReasonNotPermitted:
+  description: Shown in the popup for URLs that aren't accessible.
+  message: ''
 failureReasonRestarted:
   description: Shown in the popup.
   message: Violentmonkey byl restartovén. Prosím znovu načtěte záložku.
@@ -442,10 +448,6 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: Pokročilý
-labelAllSites:
-  description: NEW_LOCALE_ITEM
-  message: ''
-  touched: false
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Povolit aktualizace
@@ -1366,6 +1368,3 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: ''
   touched: false
-vivaldiRuntimeBug:
-  description: NEW_LOCALE_ITEM
-  message: ''
