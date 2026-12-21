@@ -325,6 +325,11 @@ extName:
 failureReasonBlacklisted:
   description: Shown for blacklisted URLs (in the extension icon tooltip, in the popup)
   message: Чёрный список Violentmonkey
+failureReasonMisfired:
+  description: The "Discard" term refers to the browser's built-in feature to unload tabs.
+  message: >-
+    Инъекция во вкладку не удалась. Нажмите «Обновить вкладку» ниже или
+    воспользуйтесь кнопкой «Отклонить» в меню вкладки.
 failureReasonNoninjectable:
   description: >-
     Shown for URLs that cannot be processed (same places as
@@ -334,6 +339,11 @@ failureReasonNoninjectable:
 
     (частые случаи: интерфейс браузера, расширение, заблокировано политикой,
     сайт поисковика в Opera)
+failureReasonNotPermitted:
+  description: Shown in the popup for URLs that aren't accessible.
+  message: >-
+    Доступ к сайту не разрешён в настройках браузера для расширения и/или
+    политик.
 failureReasonRestarted:
   description: Shown in the popup.
   message: >-
@@ -463,10 +473,6 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: Расширенные
-labelAllSites:
-  description: NEW_LOCALE_ITEM
-  message: ''
-  touched: false
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Разрешить обновление
@@ -1488,8 +1494,3 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: Сайт расширения
   touched: false
-vivaldiRuntimeBug:
-  description: NEW_LOCALE_ITEM
-  message: >-
-    Пожалуйста, закройте вкладку вручную или нажмите «Обновить вкладку» ниже,
-    поскольку вкладка не была внедрена из-за ошибки браузера.

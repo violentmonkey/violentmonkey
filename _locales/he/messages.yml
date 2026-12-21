@@ -311,6 +311,9 @@ extName:
 failureReasonBlacklisted:
   description: Shown for blacklisted URLs (in the extension icon tooltip, in the popup)
   message: ברשימת החסימה בהגדרות של Violentmonkey
+failureReasonMisfired:
+  description: The "Discard" term refers to the browser's built-in feature to unload tabs.
+  message: ''
 failureReasonNoninjectable:
   description: >-
     Shown for URLs that cannot be processed (same places as
@@ -320,6 +323,9 @@ failureReasonNoninjectable:
 
     (דוגמאות נפוצות: ממשק הדפדפן, תוסף, חסום באמצעות מדיניות, אתר מנוע חיפוש
     ב-Opera)
+failureReasonNotPermitted:
+  description: Shown in the popup for URLs that aren't accessible.
+  message: ''
 failureReasonRestarted:
   description: Shown in the popup.
   message: >-
@@ -445,10 +451,6 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: מתקדם
-labelAllSites:
-  description: NEW_LOCALE_ITEM
-  message: ''
-  touched: false
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: אפשר עדכון
@@ -1430,8 +1432,3 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: ''
   touched: false
-vivaldiRuntimeBug:
-  description: NEW_LOCALE_ITEM
-  message: >-
-    אנא השלך את הכרטיסייה ידנית או לחץ על "טען כרטיסייה מחדש" למטה, מכיוון
-    שהכרטיסייה לא הוזרקה עקב באג בדפדפן.

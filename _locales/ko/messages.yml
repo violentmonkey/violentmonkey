@@ -303,6 +303,9 @@ extName:
 failureReasonBlacklisted:
   description: Shown for blacklisted URLs (in the extension icon tooltip, in the popup)
   message: Violentmonkey 블랙리스트 목록에 추가되어 있습니다
+failureReasonMisfired:
+  description: The "Discard" term refers to the browser's built-in feature to unload tabs.
+  message: ''
 failureReasonNoninjectable:
   description: >-
     Shown for URLs that cannot be processed (same places as
@@ -310,6 +313,9 @@ failureReasonNoninjectable:
   message: |-
     Violentmonkey가 이 페이지의 유저스크립트를 실행하지 못했습니다
     (대표적인 원인 예시: 브라우저 UI, 확장 기능, 정책, Opera 내 검색엔진 사이트)
+failureReasonNotPermitted:
+  description: Shown in the popup for URLs that aren't accessible.
+  message: ''
 failureReasonRestarted:
   description: Shown in the popup.
   message: Violentmonkey가 재시작되었습니다. 유저스크립트를 실행하려면 탭을 새로고침하세요.
@@ -432,10 +438,6 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: 고급
-labelAllSites:
-  description: NEW_LOCALE_ITEM
-  message: ''
-  touched: false
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: 업데이트 허용
@@ -1392,6 +1394,3 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: 웹 사이트 방문
   touched: false
-vivaldiRuntimeBug:
-  description: NEW_LOCALE_ITEM
-  message: 브라우저 버그로 인해 탭에 스크립트가 삽입되지 않았으므로 수동으로 탭을 닫거나 아래의 "탭 새로고침"을 클릭하세요.

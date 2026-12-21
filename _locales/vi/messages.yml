@@ -316,11 +316,17 @@ extName:
 failureReasonBlacklisted:
   description: Shown for blacklisted URLs (in the extension icon tooltip, in the popup)
   message: Đã ở trong danh sách đen của Violentmonkey
+failureReasonMisfired:
+  description: The "Discard" term refers to the browser's built-in feature to unload tabs.
+  message: ''
 failureReasonNoninjectable:
   description: >-
     Shown for URLs that cannot be processed (same places as
     failureBlacklistedUrl)
   message: Violentmonkey không hoạt động ở đây.
+failureReasonNotPermitted:
+  description: Shown in the popup for URLs that aren't accessible.
+  message: ''
 failureReasonRestarted:
   description: Shown in the popup.
   message: >-
@@ -447,10 +453,6 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: Nâng cao
-labelAllSites:
-  description: NEW_LOCALE_ITEM
-  message: ''
-  touched: false
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Cho phép cập nhật
@@ -1439,6 +1441,3 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: Truy cập trang web
   touched: false
-vivaldiRuntimeBug:
-  description: NEW_LOCALE_ITEM
-  message: ''

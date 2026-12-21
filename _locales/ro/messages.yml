@@ -322,6 +322,9 @@ extName:
 failureReasonBlacklisted:
   description: Shown for blacklisted URLs (in the extension icon tooltip, in the popup)
   message: Trecut în lista neagră în setările Violentmonkey
+failureReasonMisfired:
+  description: The "Discard" term refers to the browser's built-in feature to unload tabs.
+  message: ''
 failureReasonNoninjectable:
   description: >-
     Shown for URLs that cannot be processed (same places as
@@ -331,6 +334,9 @@ failureReasonNoninjectable:
 
     (exemple uzuale: interfața de utilizator a browserului, o extensie, blocat
     via politici, un site al unui motor de căutare în Opera)
+failureReasonNotPermitted:
+  description: Shown in the popup for URLs that aren't accessible.
+  message: ''
 failureReasonRestarted:
   description: Shown in the popup.
   message: >-
@@ -459,10 +465,6 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: Avansat
-labelAllSites:
-  description: NEW_LOCALE_ITEM
-  message: ''
-  touched: false
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Permite actualizarea
@@ -1445,6 +1447,3 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: Vizitează site-ul web
   touched: false
-vivaldiRuntimeBug:
-  description: NEW_LOCALE_ITEM
-  message: ''

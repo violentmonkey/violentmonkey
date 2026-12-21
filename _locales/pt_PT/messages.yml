@@ -293,6 +293,9 @@ extName:
 failureReasonBlacklisted:
   description: Shown for blacklisted URLs (in the extension icon tooltip, in the popup)
   message: Na lista negra nas definições do Violentmonkey
+failureReasonMisfired:
+  description: The "Discard" term refers to the browser's built-in feature to unload tabs.
+  message: ''
 failureReasonNoninjectable:
   description: >-
     Shown for URLs that cannot be processed (same places as
@@ -300,6 +303,9 @@ failureReasonNoninjectable:
   message: |-
     O Violentmonkey não pode executar scripts de utilizador nesta página
     (exemplos comuns: interface do navegador ou uma extensão)
+failureReasonNotPermitted:
+  description: Shown in the popup for URLs that aren't accessible.
+  message: ''
 failureReasonRestarted:
   description: Shown in the popup.
   message: ''
@@ -413,10 +419,6 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: Avançadas
-labelAllSites:
-  description: NEW_LOCALE_ITEM
-  message: ''
-  touched: false
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: Permitir atualização
@@ -1339,6 +1341,3 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: Visitar website
   touched: false
-vivaldiRuntimeBug:
-  description: NEW_LOCALE_ITEM
-  message: ''

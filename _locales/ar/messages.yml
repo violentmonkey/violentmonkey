@@ -321,6 +321,11 @@ extName:
 failureReasonBlacklisted:
   description: Shown for blacklisted URLs (in the extension icon tooltip, in the popup)
   message: موجود في قائمة الحظر في إعدادات Violentmonkey
+failureReasonMisfired:
+  description: The "Discard" term refers to the browser's built-in feature to unload tabs.
+  message: >-
+    فشل حقن علامة التبويب. انقر على "إعادة تحميل علامة التبويب" أدناه أو استخدم
+    "تجاهل" في قائمة علامة التبويب.
 failureReasonNoninjectable:
   description: >-
     Shown for URLs that cannot be processed (same places as
@@ -330,6 +335,9 @@ failureReasonNoninjectable:
 
     (أمثلة شائعة: واجهة المتصفح، إضافة، محظور عبر سياسات، موقع محرك بحث في
     Opera)
+failureReasonNotPermitted:
+  description: Shown in the popup for URLs that aren't accessible.
+  message: الوصول إلى الموقع غير ممنوع في إعدادات المتصفح للإضافة و/أو السياسات.
 failureReasonRestarted:
   description: Shown in the popup.
   message: >-
@@ -459,10 +467,6 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: متقدم
-labelAllSites:
-  description: NEW_LOCALE_ITEM
-  message: ''
-  touched: false
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: السماح بالتحديث
@@ -1447,8 +1451,3 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: ''
   touched: false
-vivaldiRuntimeBug:
-  description: NEW_LOCALE_ITEM
-  message: >-
-    يرجى إغلاق علامة التبويب يدويًا أو النقر على "إعادة تحميل علامة التبويب"
-    أدناه لأن علامة التبويب لم يتم حقنها بسبب خلل في المتصفح.

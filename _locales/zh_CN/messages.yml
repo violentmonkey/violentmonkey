@@ -303,6 +303,9 @@ extName:
 failureReasonBlacklisted:
   description: Shown for blacklisted URLs (in the extension icon tooltip, in the popup)
   message: 暴力猴黑名单设置阻止运行
+failureReasonMisfired:
+  description: The "Discard" term refers to the browser's built-in feature to unload tabs.
+  message: ''
 failureReasonNoninjectable:
   description: >-
     Shown for URLs that cannot be processed (same places as
@@ -310,6 +313,9 @@ failureReasonNoninjectable:
   message: |-
     暴力猴无法在当前页面执行用户脚本
     （常见原因：浏览器/扩展内置页面、被策略屏蔽、Opera 下的搜索页面需要特殊设置）
+failureReasonNotPermitted:
+  description: Shown in the popup for URLs that aren't accessible.
+  message: ''
 failureReasonRestarted:
   description: Shown in the popup.
   message: 暴力猴已重新启动。请重新载入标签页以执行用户脚本。
@@ -429,10 +435,6 @@ labelAbout:
 labelAdvanced:
   description: Label for button to show advanced settings.
   message: 高级
-labelAllSites:
-  description: NEW_LOCALE_ITEM
-  message: ''
-  touched: false
 labelAllowUpdate:
   description: Option to allow checking updates for a script.
   message: 允许更新
@@ -1386,6 +1388,3 @@ visitWebsite:
   description: Label for link to open Violentmonkey website.
   message: 访问网站
   touched: false
-vivaldiRuntimeBug:
-  description: NEW_LOCALE_ITEM
-  message: ''
