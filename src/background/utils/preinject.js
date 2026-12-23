@@ -120,14 +120,14 @@ addPublicCommands({
       [S_CACHE]: envCache,
     };
   },
-  Run({ ids, reset }, src) {
+  Run({ ids, off, reset }, src) {
     const {
       [kDocumentId]: docId,
       [kTop]: isTop,
       tab: { id: tabId },
     } = src;
-    const hasIds = +ids?.[0];
-    setBadge(ids, reset, src);
+    const hasIds = ids.length;
+    setBadge(ids, off, reset, src);
     if (hasIds) markRun(tabId, src[kFrameId] || 0, ids);
     if (isTop === 3) {
       if (hasIds) {

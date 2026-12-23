@@ -7,6 +7,7 @@ const getPersisted = describeProperty(PageTransitionEvent[PROTO], 'persisted').g
 let pending = topRenderMode === 2; // wait until reified if pre-rendered
 let resolveOnReify;
 let runningIds = [];
+let off;
 let sent;
 
 bridge.onScripts.push(() => {
@@ -44,7 +45,7 @@ export function Run(id, realm) {
 async function report(delay, reset = !sent) {
   while (--delay >= 0) await nextTask();
   // not awaiting to clear `pending` immediately
-  sendCmd('Run', { reset, ids: runningIds });
+  sendCmd('Run', { reset, ids: runningIds, off });
   sendSetPopup(!!pending);
   pending = false;
   sent = true;
@@ -53,7 +54,7 @@ async function report(delay, reset = !sent) {
 export function finish(injectInto) {
   if (pending || sent) return;
   if (injectInto === SKIP_SCRIPTS || injectInto === 'off') {
-    runningIds = injectInto;
+    off = injectInto;
   }
   report();
 }

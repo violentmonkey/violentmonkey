@@ -182,12 +182,13 @@ function resetBadgeData(tabId, isInjected) {
 
 /**
  * @param {number[] | string} ids
+ * @param {?string} off
  * @param {boolean} reset
  * @param {VMMessageSender} src
  */
-export function setBadge(ids, reset, { tab, [kFrameId]: frameId, [kTop]: isTop }) {
+export function setBadge(ids, off, reset, { tab, [kFrameId]: frameId, [kTop]: isTop }) {
   const tabId = tab.id;
-  const injectable = ids === SKIP_SCRIPTS || ids === 'off' ? ids : !!ids;
+  const injectable = off || !!ids;
   /** @type {VMBadgeData} */
   const data = !(reset && isTop) && badges[tabId] || resetBadgeData(tabId, injectable);
   if (Array.isArray(ids)) {
