@@ -89,7 +89,8 @@ export async function addValueOpener(injectedScripts, tabId, frameId) {
     && await storage[S_VALUE].getMulti(injectedScripts);
   for (const script of injectedScripts) {
     const id = valuesById ? script : script.id;
-    const values = valuesById ? valuesById[id] || null : script[VALUES];
+    // {} enables tracking for a script that has not stored anything yet
+    const values = valuesById ? valuesById[id] || {} : script[VALUES];
     if (values) objectSet(openers, [id, tabId, frameId], Object.assign({}, values));
     else delete openers[id];
   }
