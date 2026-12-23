@@ -49,11 +49,11 @@ async function confirmInstall({ code, from, url, fs, parsed }, { tab = {} }) {
     ...incognito && { incognito: 1 },
     ...IS_FIREFOX && tabId != null && { tabId },
   });
-  const { [kWindowId]: windowId } = canReplaceCurTab
+  const { windowId } = canReplaceCurTab
   // The tab may have been closed already, in which case we'll open a new tab
   && await browser.tabs.update(tabId, { url: confirmUrl }).catch(noop)
   || await tabOpen({ url: confirmUrl, active: !!active }, { tab });
-  if (active && windowId !== tab[kWindowId]) {
+  if (active && windowId !== tab.windowId) {
     await browserWindows?.update(windowId, { focused: true });
   }
 }

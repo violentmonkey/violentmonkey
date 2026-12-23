@@ -69,7 +69,8 @@ declare namespace GMReq {
     /** Firefox-only workaround for CSP blocking a blob: URL */
     fileName?: string;
     frame: VMMessageTargetFrame;
-    frameId: number;
+    /** documentId or frameId */
+    frameId: string | number;
     id: string;
     resolve?: (v?: any) => void;
     responseHeaders: string;

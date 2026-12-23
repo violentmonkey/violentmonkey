@@ -38,7 +38,7 @@ addPublicCommands({
     if (src) {
       const op = notifications[notificationId] = {
         tabId: src.tab?.id,
-        [kFrameId]: src[kFrameId],
+        frameId: src.frameId,
       };
       if (+zombieTimeout > 0) op[kZombieTimeout] = +zombieTimeout;
       if (zombieUrl != null) op[kZombieUrl] = vetUrl(zombieUrl, src.url);
@@ -71,7 +71,7 @@ async function notifyOpener(id, isClick) {
     }
   } else {
     sendTabCmd(op.tabId, isClick ? 'NotificationClick' : 'NotificationClose', id, {
-      [kFrameId]: op[kFrameId],
+      frameId: op.frameId,
     });
   }
   if (isClick) {
@@ -86,7 +86,7 @@ export function clearNotifications(tabId, frameId, tabRemoved) {
     const op = notifications[nid];
     if (isObject(op)
     && op.tabId === tabId
-    && (!frameId || op[kFrameId] === frameId)
+    && (!frameId || op.frameId === frameId)
     && !op[kZombie]) {
       const timeout = op[kZombieTimeout];
       if (timeout) {

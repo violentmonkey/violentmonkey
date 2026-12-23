@@ -23,7 +23,7 @@ render(App);
 
 Object.assign(handlers, {
   /** Must be synchronous to prevent the wrong visible popup from responding to the message */
-  Run({ reset }, { [kFrameId]: frameId, tab }) {
+  Run({ reset }, { frameId, tab }) {
     // The tab got reloaded so Run+reset comes right before SetPopup, see cmd-run.js
     if (reset && !frameId && isMyTab(tab)) {
       initialize();
@@ -39,7 +39,7 @@ Object.assign(handlers, {
 if (__.MV3) handlers[cmdPopupPort] = connectPort;
 
 async function setPopup(data, src) {
-  const { [kFrameId]: frameId, url } = src;
+  const { frameId, url } = src;
   /* SetPopup from a sub-frame may come first so we need to wait for the main page
    * because we only show the iframe menu for unique scripts that don't run in the main page */
   const isTop = frameId === 0;

@@ -211,7 +211,7 @@ export function injectContentRealm(toContent, tabId, frameId) {
     const code = scr[__CODE].join('');
     executeScript(tabId, code, `document_${scr[RUN_AT]}`.replace('body', 'start'), frameId)
       .then(
-        scr.meta[UNWRAP] && (() => sendTabCmd(tabId, 'Run', id, { [kFrameId]: frameId })),
+        scr.meta[UNWRAP] && (() => sendTabCmd(tabId, 'Run', id, { frameId })),
         err => markFailed(tabId, frameId, id, `${err?.message || err}`),
       );
   }

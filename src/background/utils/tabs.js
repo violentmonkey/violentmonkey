@@ -44,11 +44,11 @@ export const getFrameDocId = (isTop, docId, frameId) => (
 );
 /** @param {VMMessageSender} src */
 export const getFrameDocIdFromSrc = src => (
-  src[kTop] === 2 && src[kDocumentId] || src[kFrameId]
+  src[kTop] === 2 && src.documentId || src.frameId
 );
 export const getFrameDocIdAsObj = id => +id >= 0
-  ? { [kFrameId]: +id }
-  : { [kDocumentId]: id };
+  ? { frameId: +id }
+  : { documentId: id };
 /**
  * @param {chrome.tabs.Tab} tab
  * @returns {string}
@@ -106,7 +106,7 @@ addPublicCommands({
   },
   TabFocus(_, src) {
     browser.tabs.update(src.tab.id, { active: true }).catch(noop);
-    browserWindows?.update(src.tab[kWindowId], { focused: true }).catch(noop);
+    browserWindows?.update(src.tab.windowId, { focused: true }).catch(noop);
   },
 });
 
@@ -155,7 +155,7 @@ export async function openDashboard(route, src) {
     const tabUrl = tab.url;
     // query() can't handle #hash so it returns tabs both with #hash and without it
     if (tabUrl === url || !route && tabUrl === `${url}#${TAB_SCRIPTS}`) {
-      browserWindows?.update(tab[kWindowId], { focused: true });
+      browserWindows?.update(tab.windowId, { focused: true });
       return browser.tabs.update(tab.id, { active: true });
     }
   }
@@ -190,7 +190,7 @@ export async function tabOpen({
   const isRemoved = src._removed;
   // src.tab may be absent when invoked from popup (e.g. edit/create buttons)
   const srcTab = !isRemoved && src.tab
-    || await getActiveTab(isRemoved && src.tab[kWindowId])
+    || await getActiveTab(isRemoved && src.tab.windowId)
     || {};
   // src.url may be absent when invoked directly as commands.TabOpen
   const srcUrl = src.url;
@@ -203,7 +203,7 @@ export async function tabOpen({
     active: !!active,
     pinned: !!pinned,
   };
-  let windowId = srcTab[kWindowId];
+  let windowId = srcTab.windowId;
   let newTab;
   // Chrome can't open chrome-xxx: URLs in incognito windows
   // TODO: for src._removed maybe create a new window if cookieStoreId of active tab is different
@@ -251,7 +251,7 @@ export async function tabOpen({
       ...tabOpts,
       ...storeId,
       ...canOpenIncognito && {
-        [kWindowId]: windowId,
+        windowId,
         ...insert && srcTab.index != null && { index: srcTab.index + 1 },
         ...openerTabIdSupported && { openerTabId: srcTab.id },
       },
@@ -272,8 +272,8 @@ export async function tabOpen({
     }
   }
   newTab ||= {};
-  if (active && newTab[kWindowId] != null && newTab[kWindowId] !== windowId) {
-    await browserWindows?.update(newTab[kWindowId], { focused: true });
+  if (active && newTab.windowId != null && newTab.windowId !== windowId) {
+    await browserWindows?.update(newTab.windowId, { focused: true });
   }
   if (!isInternal && newTab.id != null && srcTab.id != null) {
     tabOpeners[newTab.id] = srcTab.id;

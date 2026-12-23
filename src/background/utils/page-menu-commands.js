@@ -51,7 +51,7 @@ addPublicCommands({
   SetMenus: setMenus,
 });
 
-export function setMenus(menus, { tab, [kFrameId]: frameId, [kTop]: isTop }, reset) {
+export function setMenus(menus, { tab, frameId, [kTop]: isTop }, reset) {
   if (!tabData || tab?.id == null) {
     return;
   }
@@ -128,7 +128,7 @@ export function handlePageMenuCommand(id, { id: tabId }, frameId) {
       type: 'mouseup',
       button: 2,
     },
-  }, frameId == null ? undefined : { [kFrameId]: frameId });
+  }, frameId == null ? undefined : { frameId });
 }
 
 function onTabRemoved(tabId) {

@@ -36,12 +36,12 @@ export async function initPopup() {
     cachedSetPopup[0] = await augmentSetPopup(
       tabId,
       { ids: {}, menus: {} },
-      { tab, url, [kFrameId]: 0, [kTop]: 1 },
+      { tab, url, frameId: 0, [kTop]: 1 },
     );
   }
   if (!failure[0] && badgeData[INJECT] == null) {
     let state = badgeData[INJECT]
-      && await sendTabCmd(tabId, VIOLENTMONKEY, null, { [kFrameId]: 0 }).catch(noop)
+      && await sendTabCmd(tabId, VIOLENTMONKEY, null, { frameId: 0 }).catch(noop)
       || __.MV3 && await registerInjector() /* returns an error object if failed */;
     state ||= await executeScript(tabId, 'chrome.runtime.onMessage ? true : 0', 'document_start')
       .catch(noop);
@@ -79,7 +79,7 @@ addPublicCommands({
       return; // allowing the visible popup's onMessage to handle this message
     }
     const pr = pending[tabId] ||= promiseResolvers();
-    pr[src[kFrameId]] = true;
+    pr[src.frameId] = true;
     if (src[kTop]) clearTimeout(pr.t); // the top frame will resolve it
     else if (!pr[0]) pr.t ||= setTimeout(resolvePending, 100, tabId); // top may be non-injectable
     augmentSetPopup(tabId, data, src, key);
@@ -113,7 +113,7 @@ async function augmentSetPopup(tabId, data, src, key) {
   if (!key) return msg;
   const port = popupPorts.get(tabId);
   if (port) port.postMessage(msg);
-  else (cache.get(key) || cache.put(key, {}))[src[kFrameId]] = msg;
+  else (cache.get(key) || cache.put(key, {}))[src.frameId] = msg;
 }
 
 function resolvePending(tabId) {

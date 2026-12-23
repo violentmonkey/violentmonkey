@@ -133,12 +133,12 @@ export async function getTab(tabId) {
 /** @return {Promise<chrome.tabs.Tab | void>} */
 export async function getActiveTab(windowId) {
   let res = { active: true };
-  if (windowId != null) res[kWindowId] = windowId; // not supported in Kiwi
+  if (windowId != null) res.windowId = windowId; // not supported in Kiwi
   else res.currentWindow = true;
   [res] = await browser.tabs.query(res);
   // Chrome bug workaround when an undocked devtools window is focused
   if (!res && browserWindows && (res = await browserWindows.getCurrent().catch(noop))) {
-    [res] = await browser.tabs.query({ active: true, [kWindowId]: res.id });
+    [res] = await browser.tabs.query({ active: true, windowId: res.id });
   }
   return res;
 }

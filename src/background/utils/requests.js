@@ -2,7 +2,7 @@ import { keepAlive, noop } from '@/common';
 import browser from '@/common/browser';
 import { kFileName, kXhrType, UA_PROPS, UPLOAD } from '@/common/consts';
 import { sendTabCmd } from '@/common/messaging';
-import { deepEqual, forEachEntry, forEachValue } from '@/common/object';
+import { deepEqual, forEachEntry } from '@/common/object';
 import { kGmDownloadViaApi } from '@/common/options-defaults';
 import { leaseBlobUrl, string2uint8array } from '@/common/util';
 import { initXHR } from '@/offscreen/xhr';
@@ -43,8 +43,8 @@ addPublicCommands({
     const req = requests[id] = /** @type {GMReq.BG} */ {
       id,
       tabId,
+      frameId,
       dl: dlInTab ? 'tab' : dl,
-      [kFrameId]: frameId,
       [kFileName]: fileName,
       frame: getFrameDocIdAsObj(frameId),
     };
@@ -242,23 +242,23 @@ function clearRequest({ id, coreId, resolve, ruleId }) {
 }
 
 export function clearRequestsByTabId(tabId, frameId) {
-  requests::forEachValue(/**@param{GMReq.BG}req*/req => {
+  for (const req of Object.values(requests)) {
     if ((tabId == null || req.tabId === tabId)
-    && (!frameId || req[kFrameId] === frameId)
+    && (!frameId || req.frameId === frameId)
     && req.dl !== true/* also aborts dlInTab because the tab is closed or navigated */) {
       abortRequest(req.id);
     }
-  });
+  }
 }
 
-export function reifyRequests(tabId, documentId) {
+export function reifyRequests(tabId, frameId) {
   const frameObj = getFrameDocIdAsObj(0);
-  requests::forEachValue(req => {
-    if (req.tabId === tabId && req[kFrameId] === documentId) {
-      req[kFrameId] = 0;
+  for (const req of Object.values(requests)) {
+    if (req.tabId === tabId && req.frameId === frameId) {
+      req.frameId = 0;
       req.frame = frameObj;
     }
-  });
+  }
 }
 
 /** Polyfill for browser's inability to send complex types over extension messaging */

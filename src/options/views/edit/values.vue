@@ -189,7 +189,7 @@ const currentObservables = {
 };
 const cutLength = s => (s.length > MAX_LENGTH ? s.slice(0, MAX_LENGTH) : s);
 /** Uses a negative tabId which is recognized in bg::values.js */
-const fakeSender = () => ({ tab: { id: Math.random() - 2 }, [kFrameId]: 0 });
+const fakeSender = () => ({ tab: { id: Math.random() - 2 }, frameId: 0 });
 const conditionNotEdit = { condition: '!edit' };
 const onFocus = evt => keyboardService.setContext('edit', 'selectionEnd' in evt.target);
 

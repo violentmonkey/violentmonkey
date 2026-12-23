@@ -37,10 +37,10 @@ addPublicCommands({
    * @return {Promise<VMInjection>}
    */
   async GetInjected({ url, [FORCE_CONTENT]: forceContent, done }, src) {
-    const { tab, [kFrameId]: frameId, [kTop]: isTop } = src;
+    const { tab, frameId, [kTop]: isTop } = src;
     // MV2 bg context is in spanning incognito mode and serves both normal and incognito tabs
     const { id: tabId, incognito } = tab;
-    const frameDoc = getFrameDocId(isTop, src[kDocumentId], frameId);
+    const frameDoc = getFrameDocId(isTop, src.documentId, frameId);
     const mcp = mcpActive && hasGrant(tabId) && startDocument(tabId, frameId);
     if (!url) url = src.url || tab.url;
     clearFrameData(tabId, frameDoc);
@@ -98,7 +98,7 @@ addPublicCommands({
     url,
   }, src) {
     if (!isApplied) return; // the user disabled injection right after page started loading
-    const { tab, [kFrameId]: frameId } = src;
+    const { tab, frameId } = src;
     const isTop = src[kTop];
     const tabId = tab.id;
     injectContentRealm(items, tabId, frameId);
@@ -111,7 +111,7 @@ addPublicCommands({
     const scripts = prepareScripts(env);
     triageRealms(scripts, forceContent, tabId, frameId);
     recordScripts(tabId, frameId, scripts);
-    addValueOpener(scripts, tabId, getFrameDocId(isTop, src[kDocumentId], frameId));
+    addValueOpener(scripts, tabId, getFrameDocId(isTop, src.documentId, frameId));
     if (isTop < 2/* skip prerendered pages*/ && scripts.length) {
       updateVisitedTime(scripts);
     }
@@ -121,13 +121,9 @@ addPublicCommands({
     };
   },
   Run({ ids, off, reset }, src) {
-    const {
-      [kDocumentId]: docId,
-      [kTop]: isTop,
-      tab: { id: tabId },
-    } = src;
+    const { tab, frameId, [kTop]: isTop } = src;
+    const { id: tabId, documentId: docId = frameId } = tab;
     const hasIds = ids.length;
-    const { tab, [kFrameId]: frameId } = src;
     setBadge(ids, off, reset, tab, frameId, isTop);
     if (hasIds) markRun(tabId, frameId || 0, ids);
     if (isTop === 3) {

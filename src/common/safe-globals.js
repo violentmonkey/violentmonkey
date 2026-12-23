@@ -26,7 +26,4 @@ export const hasOwnProperty = /*@__PURE__*/safeApply.call.bind(({}).hasOwnProper
 export const safeCall = /*@__PURE__*/Object.call.bind(Object.call);
 export const INJECT = 'inject';
 export const IS_APPLIED = 'isApplied';
-export const kDocumentId = 'documentId';
-export const kFrameId = 'frameId';
-export const kWindowId = 'windowId';
 export let IS_FIREFOX_MV2 = !__.MV3 && location.protocol[0] === 'm'/*moz-extension*/;
