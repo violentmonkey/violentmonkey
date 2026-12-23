@@ -177,7 +177,12 @@ function connectPort(cached/*, messageSender*/) {
   port = browser.runtime.connect({
     name: cmdPopup + `:${tabId}:${+!!cached}`,
   });
-  port.onMessage.addListener(initialize); // for non-injectable tab
+  port.onMessage.addListener(onPortMessage);
+}
+
+function onPortMessage(msg) {
+  if (msg) setPopup(...msg); // a sub-frame that wasn't ready for InitPopup
+  else initialize(); // for non-injectable tab
 }
 
 function isMyTab(tab) {
