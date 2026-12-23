@@ -2,6 +2,7 @@ import * as bridge from './bridge';
 import { sendSetPopup } from './gm-api-content';
 import { restoreMcp } from './mcp';
 import { nextTask, sendCmd } from './util';
+import { DOC_TOP_REIFY, DOC_TOP_REIFY_DONE } from '../util';
 
 const getPersisted = describeProperty(PageTransitionEvent[PROTO], 'persisted').get;
 let pending = topRenderMode === 2; // wait until reified if pre-rendered
@@ -23,12 +24,12 @@ function onShown(evt) {
   // isTrusted is `unforgeable` per DOM spec
   if (evt.isTrusted) {
     if (!this) {
-      topRenderMode = 3; // eslint-disable-line no-global-assign
+      topRenderMode = DOC_TOP_REIFY; // eslint-disable-line no-global-assign
       sent = false;
       bridge.setReify(false);
       resolveOnReify();
       report();
-      topRenderMode = 4; // eslint-disable-line no-global-assign
+      topRenderMode = DOC_TOP_REIFY_DONE; // eslint-disable-line no-global-assign
     } else if (evt::getPersisted()) {
       restoreMcp();
       report(0, 'bfcache');

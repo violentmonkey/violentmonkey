@@ -1,6 +1,8 @@
 import { getActiveTab } from '@/common';
 import browser from '@/common/browser';
-import { AREA_INCOGNITO, AREA_TOP, kDownloadMode, kLogCapture, VALUES } from '@/common/consts';
+import {
+  AREA_INCOGNITO, AREA_TOP, DOC_TOP_PRERENDER, DOC_TOP_REIFY, kDownloadMode, kLogCapture, VALUES,
+} from '@/common/consts';
 import { sendTabCmd } from '@/common/messaging';
 import { deepCopy } from '@/common/object';
 import { CACHE_KEYS, getScriptsByURL, PROMISE } from './db';
@@ -41,9 +43,10 @@ addPublicCommands({
     // MV2 bg context is in spanning incognito mode and serves both normal and incognito tabs
     const { id: tabId, incognito } = tab;
     const frameDoc = getFrameDocId(isTop, src.documentId, frameId);
+    const isReal = isTop !== DOC_TOP_PRERENDER;
     const mcp = mcpActive && hasGrant(tabId) && startDocument(tabId, frameId);
     if (!url) url = src.url || tab.url;
-    clearFrameData(tabId, frameDoc);
+    if (isReal) clearFrameData(tabId, frameDoc);
     let skip = skippedTabs[tabId];
     if (skip > 0) { // first time loading the tab after skipScripts was invoked
       if (isTop) {
@@ -74,7 +77,7 @@ addPublicCommands({
       recordScripts(tabId, frameId, scripts, { reset: true });
       addValueOpener(scripts, tabId, frameDoc);
       addMenuConfig(inject);
-      if (isTop < 2/* skip prerendered pages*/ && scripts.length) {
+      if (isReal/* skip prerendered pages*/ && scripts.length) {
         updateVisitedTime(scripts);
       }
       inject.info.gmi[kDownloadMode] = downloadMode;
@@ -126,7 +129,7 @@ addPublicCommands({
     const hasIds = ids.length;
     setBadge(ids, off, reset, tab, frameId, isTop);
     if (hasIds) markRun(tabId, frameId || 0, ids);
-    if (isTop === 3) {
+    if (isTop === DOC_TOP_REIFY) {
       if (hasIds) {
         reifyValueOpener(ids, docId);
         updateVisitedTime(ids, true);

@@ -72,5 +72,5 @@ export let IS_FIREFOX_MV2 = !__.MV3 && global !== window; // true in Firefox con
 /** @type {VMTopRenderMode} */
 export let topRenderMode = window !== top ? 0
   // TODO: revisit when link-preview is shipped in Chrome
-  : document.prerendering && document.visibilityState === 'hidden' ? 2
-    : 1;
+  : document.prerendering && document.visibilityState === 'hidden' ? 2/*DOC_TOP_PRERENDER*/
+    : 1/*DOC_TOP*/;

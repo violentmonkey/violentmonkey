@@ -1,6 +1,8 @@
 import { browserWindows, getActiveTab, i18n, makePause, noop } from '@/common';
 import browser from '@/common/browser';
-import { AREA_INCOGNITO, AREA_TOP, ROUTE_NEW_SCRIPT, TAB_SCRIPTS } from '@/common/consts';
+import {
+  AREA_INCOGNITO, AREA_TOP, DOC_TOP_PRERENDER, ROUTE_NEW_SCRIPT, TAB_SCRIPTS,
+} from '@/common/consts';
 import { extensionOptionsPage, extensionRoot } from '@/common/consts-ext';
 import { sendTabCmd } from '@/common/messaging';
 import { addOwnCommands, addPublicCommands, commands, init } from './init';
@@ -40,11 +42,11 @@ export const getFrameArea = (tab, isTop) =>
   (IS_FIREFOX && tab.incognito ? AREA_INCOGNITO : 0);
 /** @returns {string|number} documentId for a pre-rendered top page, frameId otherwise */
 export const getFrameDocId = (isTop, docId, frameId) => (
-  isTop === 2 && docId || frameId
+  isTop === DOC_TOP_PRERENDER && docId || frameId
 );
 /** @param {VMMessageSender} src */
 export const getFrameDocIdFromSrc = src => (
-  src[kTop] === 2 && src.documentId || src.frameId
+  src[kTop] === DOC_TOP_PRERENDER && src.documentId || src.frameId
 );
 export const getFrameDocIdAsObj = id => +id >= 0
   ? { frameId: +id }

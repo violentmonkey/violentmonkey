@@ -1,7 +1,7 @@
 import { executeScript, extensionDetailsUrl, registerInjector } from '@/common/browser-scripts-api';
 import { getActiveTab, i18n, isEmpty, noop, promiseResolvers } from '@/common';
 import browser from '@/common/browser';
-import { cmdPopup, cmdPopupPort, kDiscard, kMainFrame } from '@/common/consts';
+import { cmdPopup, cmdPopupPort, DOC_TOP, kDiscard, kMainFrame } from '@/common/consts';
 import { extensionManifestAction } from '@/common/consts-ext';
 import { sendTabCmd } from '@/common/messaging';
 import broadcast from './broadcast';
@@ -36,7 +36,7 @@ export async function initPopup() {
     cachedSetPopup[0] = await augmentSetPopup(
       tabId,
       { ids: {}, menus: {} },
-      { tab, url, frameId: 0, [kTop]: 1 },
+      { tab, url, frameId: 0, [kTop]: DOC_TOP },
     );
   }
   if (!failure[0] && badgeData[INJECT] == null) {
