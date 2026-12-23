@@ -2,8 +2,10 @@ import { isEmpty, keepAlive, makePause } from '@/common';
 import { VALUES } from '@/common/consts';
 import { sendTabCmd } from '@/common/messaging';
 import { forEachEntry, forEachValue, nest, objectGet, objectSet } from '@/common/object';
+import { isGmStorageGranted } from '@/common/script';
 import { getScript } from './db';
 import { addOwnCommands, addPublicCommands } from './init';
+import { scriptMap } from './script';
 import storage, { S_VALUE, S_VALUE_PRE } from './storage';
 import { cachedStorageApi } from './storage-cache';
 import { getFrameDocIdAsObj, getFrameDocIdFromSrc } from './tabs';
@@ -89,7 +91,9 @@ export async function addValueOpener(injectedScripts, tabId, frameId) {
     && await storage[S_VALUE].getMulti(injectedScripts);
   for (const script of injectedScripts) {
     const id = valuesById ? script : script.id;
-    const values = valuesById ? valuesById[id] || null : script[VALUES];
+    const values = valuesById
+      ? valuesById[id] || id in scriptMap && isGmStorageGranted(scriptMap[id].meta) && {}
+      : script[VALUES];
     if (values) objectSet(openers, [id, tabId, frameId], Object.assign({}, values));
     else delete openers[id];
   }
