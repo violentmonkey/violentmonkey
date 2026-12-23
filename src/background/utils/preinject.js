@@ -127,8 +127,9 @@ addPublicCommands({
       tab: { id: tabId },
     } = src;
     const hasIds = ids.length;
-    setBadge(ids, off, reset, src);
-    if (hasIds) markRun(tabId, src[kFrameId] || 0, ids);
+    const { tab, [kFrameId]: frameId } = src;
+    setBadge(ids, off, reset, tab, frameId, isTop);
+    if (hasIds) markRun(tabId, frameId || 0, ids);
     if (isTop === 3) {
       if (hasIds) {
         reifyValueOpener(ids, docId);
@@ -138,7 +139,7 @@ addPublicCommands({
       clearNotifications(tabId);
     }
     if (reset === 'bfcache' && hasIds) {
-      addValueOpener(ids, tabId, getFrameDocId(isTop, docId, src[kFrameId]));
+      addValueOpener(ids, tabId, getFrameDocId(isTop, docId, frameId));
     }
     if (reset) {
       setMenus({}, src, reset);

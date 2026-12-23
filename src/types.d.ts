@@ -173,7 +173,7 @@ declare type VMBadgeMode = 'unique' | 'total' | ''
 
 declare type VMBadgeData = {
   /** Map: frameId -> number of scripts in this frame */
-  frameIds: { [frameId: string]: number };
+  frames: { [frameId: string]: number };
   icon: string;
   /** all ids (using an array because chrome.storage.session doesn't support Set */
   ids: number[];

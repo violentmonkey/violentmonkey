@@ -173,7 +173,7 @@ function resetBadgeData(tabId, isInjected) {
   data.total = 0;
   data.unique = 0;
   data.ids = [];
-  data[kFrameId] = undefined;
+  data.frames = undefined;
   data[INJECT] = isInjected;
   // Notify popup about non-injectable tab
   if (!isInjected) popupPorts.get(tabId)?.postMessage(null);
@@ -181,31 +181,29 @@ function resetBadgeData(tabId, isInjected) {
 }
 
 /**
- * @param {number[] | string} ids
+ * @param {number[]} ids
  * @param {?string} off
  * @param {boolean} reset
- * @param {VMMessageSender} src
+ * @param {chrome.tabs.Tab} tab
+ * @param {number} frameId
+ * @param {number} isTop
  */
-export function setBadge(ids, off, reset, { tab, [kFrameId]: frameId, [kTop]: isTop }) {
+export function setBadge(ids, off, reset, tab, frameId, isTop) {
   const tabId = tab.id;
-  const injectable = off || !!ids;
+  const injectable = off || true;
   /** @type {VMBadgeData} */
   const data = !(reset && isTop) && badges[tabId] || resetBadgeData(tabId, injectable);
-  if (Array.isArray(ids)) {
-    const {
-      ids: idMap,
-      [kFrameId]: totalMap = data[kFrameId] = {},
-    } = data;
-    // uniques
-    for (const id of ids) {
-      if (!idMap.includes(id)) idMap.push(id);
-    }
-    data.unique = idMap.length;
-    // totals
-    data.total = 0;
-    totalMap[frameId] = ids.length;
-    for (const id in totalMap) data.total += totalMap[id];
+  const idMap = data.ids;
+  const totalMap = data.frames ||= {};
+  // uniques
+  for (const id of ids) {
+    if (!idMap.includes(id)) idMap.push(id);
   }
+  data.unique = idMap.length;
+  // totals
+  data.total = 0;
+  totalMap[frameId] = ids.length;
+  for (const id in totalMap) data.total += totalMap[id];
   if (isTop) {
     data[INJECT] = injectable;
   }
