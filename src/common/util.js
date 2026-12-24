@@ -99,26 +99,22 @@ export function dataUri2text(url) {
   const i = url.indexOf(','); // a non-base64 data: uri may have many `,`
   const meta = url.slice(0, i);
   const body = url.slice(i + 1);
-  if (HAS_BASE64_RE.test(meta)) {
-    const b64 = unescape(body);
-    return utf8ToString(atob(b64), b64);
-  }
-  return percentDecode(body);
+  if (!HAS_BASE64_RE.test(meta)) return percentDecode(body);
+  const b64 = unescape(body);
+  const decoded = atob(b64);
+  return NON_ASCII_RE.test(decoded)
+    ? new TextDecoder().decode(string2uint8array(decoded, b64))
+    : decoded;
 }
 
-/** Unlike decodeURIComponent this keeps a stray `%` as is, same as browsers do */
 export function percentDecode(str) {
-  return str.replace(PERCENT_ENCODED_RE, s => utf8ToString(unescape(s)));
-}
-
-/**
- * @param {string} str - a binary string i.e. one byte per character
- * @param {string} [b64str]
- */
-function utf8ToString(str, b64str) {
-  return NON_ASCII_RE.test(str)
-    ? new TextDecoder().decode(string2uint8array(str, b64str))
-    : str;
+  try {
+    return decodeURIComponent(str);
+  } catch {
+    // Keeping a stray `%` as is, same as browsers do
+    return str.replace(PERCENT_ENCODED_RE,
+      s => new TextDecoder().decode(string2uint8array(unescape(s))));
+  }
 }
 
 export function string2uint8array(str, b64str) {
