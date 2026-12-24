@@ -7,6 +7,7 @@ import {
 
 const HAS_BASE64_RE = /(^|;)\s*base64\s*(;|$)/;
 const NON_ASCII_RE = /[\x80-\xFF]/;
+const PERCENT_ENCODED_RE = /(%[\da-f]{2})+/gi;
 
 export const makeOptionsDataQuery = (a, b) => ({
   id: a === TAB_SCRIPTS && (+b || b === ROUTE_NEW_SCRIPT /* fake id to skip data */),
@@ -98,11 +99,26 @@ export function dataUri2text(url) {
   const i = url.indexOf(','); // a non-base64 data: uri may have many `,`
   const meta = url.slice(0, i);
   const body = url.slice(i + 1);
-  const isB64 = HAS_BASE64_RE.test(meta);
-  const decoded = isB64 ? atob(body) : decodeURIComponent(body);
-  return NON_ASCII_RE.test(decoded)
-    ? new TextDecoder().decode(string2uint8array(decoded, isB64 && body))
-    : decoded;
+  if (HAS_BASE64_RE.test(meta)) {
+    const b64 = unescape(body);
+    return utf8ToString(atob(b64), b64);
+  }
+  return percentDecode(body);
+}
+
+/** Unlike decodeURIComponent this keeps a stray `%` as is, same as browsers do */
+export function percentDecode(str) {
+  return str.replace(PERCENT_ENCODED_RE, s => utf8ToString(unescape(s)));
+}
+
+/**
+ * @param {string} str - a binary string i.e. one byte per character
+ * @param {string} [b64str]
+ */
+function utf8ToString(str, b64str) {
+  return NON_ASCII_RE.test(str)
+    ? new TextDecoder().decode(string2uint8array(str, b64str))
+    : str;
 }
 
 export function string2uint8array(str, b64str) {

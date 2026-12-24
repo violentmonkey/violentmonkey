@@ -14,7 +14,7 @@
         <dt v-text="type"/>
         <dd class="ellipsis flex-1">
           <a :href="fullUrl" target="_blank">&nearr;</a>
-          <span v-text="decodeURIComponent(url)"/>
+          <span v-text="percentDecode(url)"/>
         </dd>
         <dd v-if="contents" v-text="formatLength(contents, type)" class="ml-2"/>
       </dl>
@@ -46,7 +46,7 @@ import { sendCmdDirectly } from '@/common/messaging';
 import { getFullUrl, makeDataUri } from '@/common/string';
 import VmCode from '@/common/ui/code';
 import { focusMe, hasKeyModifiers } from '@/common/ui/index';
-import { dataUri2text, formatByteLength } from '@/common/util';
+import { dataUri2text, formatByteLength, percentDecode } from '@/common/util';
 
 const props = defineProps(['value', 'cmOptions', 'commands', 'install', 'updatedDep']);
 const $body = ref();
