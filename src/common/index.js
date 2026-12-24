@@ -101,9 +101,9 @@ export const isDataUri = /*@__PURE__*/isDataUriRe.test.bind(isDataUriRe);
 export const isValidHttpUrl = url => isHttpOrHttpsRe.test(url) && tryUrl(url);
 export const isRemote = url => url && !isLocalUrlRe.test(tryDecodeURI(url));
 /** decodeURI throws on a stray `%` and on non-UTF8 sequences, both are valid in a URL */
-const tryDecodeURI = url => {
+export const tryDecodeURI = (url, decode = decodeURI) => {
   try {
-    return decodeURI(url);
+    return decode(url);
   } catch {
     return url;
   }

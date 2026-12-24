@@ -7,7 +7,7 @@ import {
 
 const HAS_BASE64_RE = /(^|;)\s*base64\s*(;|$)/;
 const NON_ASCII_RE = /[\x80-\xFF]/;
-const PERCENT_ENCODED_RE = /(%[\da-f]{2})+/gi;
+const STRAY_PERCENT_RE = /%(?![\da-f]{2})/gi;
 
 export const makeOptionsDataQuery = (a, b) => ({
   id: a === TAB_SCRIPTS && (+b || b === ROUTE_NEW_SCRIPT /* fake id to skip data */),
@@ -99,22 +99,19 @@ export function dataUri2text(url) {
   const i = url.indexOf(','); // a non-base64 data: uri may have many `,`
   const meta = url.slice(0, i);
   const body = url.slice(i + 1);
-  if (!HAS_BASE64_RE.test(meta)) return percentDecode(body);
+  if (!HAS_BASE64_RE.test(meta)) {
+    try {
+      return decodeURIComponent(body);
+    } catch {
+      // Keeping a stray `%` as is, same as browsers do
+      return decodeURIComponent(body.replace(STRAY_PERCENT_RE, '%25'));
+    }
+  }
   const b64 = unescape(body);
   const decoded = atob(b64);
   return NON_ASCII_RE.test(decoded)
     ? new TextDecoder().decode(string2uint8array(decoded, b64))
     : decoded;
-}
-
-export function percentDecode(str) {
-  try {
-    return decodeURIComponent(str);
-  } catch {
-    // Keeping a stray `%` as is, same as browsers do
-    return str.replace(PERCENT_ENCODED_RE,
-      s => new TextDecoder().decode(string2uint8array(unescape(s))));
-  }
 }
 
 export function string2uint8array(str, b64str) {

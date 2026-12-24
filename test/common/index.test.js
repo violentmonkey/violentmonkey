@@ -1,6 +1,6 @@
-import { debounce, getUniqId, isRemote } from '@/common';
+import { debounce, getUniqId, isRemote, tryDecodeURI } from '@/common';
 import { dumpQuery, getLocaleString, loadQuery } from '@/common/string';
-import { compareVersion, dataUri2text, percentDecode, throttle } from '@/common/util';
+import { compareVersion, dataUri2text, throttle } from '@/common/util';
 
 jest.useFakeTimers();
 
@@ -57,8 +57,10 @@ test('dataUri2text', () => {
   }
 });
 
-test('percentDecode', () => {
-  expect(percentDecode('https://foo/%E4%B8%AD%20%2F?q=100%')).toBe('https://foo/中 /?q=100%');
+test('tryDecodeURI', () => {
+  expect(tryDecodeURI('https://foo/%E4%B8%AD%20%2F')).toBe('https://foo/中 %2F');
+  expect(tryDecodeURI('https://foo/%E4%B8%AD%20%2F', decodeURIComponent)).toBe('https://foo/中 /');
+  expect(tryDecodeURI('https://foo/%20?q=100%', decodeURIComponent)).toBe('https://foo/%20?q=100%');
 });
 
 test('compareVersion', () => {
