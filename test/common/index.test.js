@@ -59,8 +59,8 @@ test('dataUri2text', () => {
 
 test('tryDecodeURI', () => {
   expect(tryDecodeURI('https://foo/%E4%B8%AD%20%2F')).toBe('https://foo/中 %2F');
-  expect(tryDecodeURI('https://foo/%E4%B8%AD%20%2F', decodeURIComponent)).toBe('https://foo/中 /');
-  expect(tryDecodeURI('https://foo/%20?q=100%', decodeURIComponent)).toBe('https://foo/%20?q=100%');
+  expect(tryDecodeURI('https://foo/%E4%B8%AD%20%2F', true)).toBe('https://foo/中 /');
+  expect(tryDecodeURI('https://foo/%20?q=100%', true)).toBe('https://foo/%20?q=100%');
 });
 
 test('compareVersion', () => {

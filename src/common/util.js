@@ -99,19 +99,20 @@ export function dataUri2text(url) {
   const i = url.indexOf(','); // a non-base64 data: uri may have many `,`
   const meta = url.slice(0, i);
   const body = url.slice(i + 1);
-  if (!HAS_BASE64_RE.test(meta)) {
+  let res;
+  if (HAS_BASE64_RE.test(meta)) {
+    const b64 = unescape(body);
+    res = atob(b64);
+    if (NON_ASCII_RE.test(res)) res = new TextDecoder().decode(string2uint8array(res, b64));
+  } else {
     try {
-      return decodeURIComponent(body);
+      res = decodeURIComponent(body);
     } catch {
       // Keeping a stray `%` as is, same as browsers do
-      return decodeURIComponent(body.replace(STRAY_PERCENT_RE, '%25'));
+      res = decodeURIComponent(body.replace(STRAY_PERCENT_RE, '%25'));
     }
   }
-  const b64 = unescape(body);
-  const decoded = atob(b64);
-  return NON_ASCII_RE.test(decoded)
-    ? new TextDecoder().decode(string2uint8array(decoded, b64))
-    : decoded;
+  return res;
 }
 
 export function string2uint8array(str, b64str) {

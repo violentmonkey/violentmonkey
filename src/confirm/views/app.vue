@@ -28,14 +28,14 @@
             <span v-tooltip.right="i18n('editNavCode')" class="abs-center">
               <icon name="code"/>
             </span>
-            <span class="ellipsis" v-text="info.url ? tryDecodeURI(info.url, decodeURIComponent) : '...'"/>
+            <span class="ellipsis" v-text="info.url ? tryDecodeURI(info.url, true) : '...'"/>
           </div>
           <a v-for="([url, icon, title]) in icons" :key="icon"
              class="flex" target="_blank" :href="url">
             <span v-tooltip.right="title" class="abs-center">
               <icon :name="icon"/>
             </span>
-            <span class="ellipsis" v-text="tryDecodeURI(url, decodeURIComponent)"/>
+            <span class="ellipsis" v-text="tryDecodeURI(url, true)"/>
           </a>
           <p class="descr" v-text="descr"/>
           <div class="lists flex flex-wrap" :data-collapsed="!listsShown">

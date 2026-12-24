@@ -14,7 +14,7 @@
         <dt v-text="type"/>
         <dd class="ellipsis flex-1">
           <a :href="fullUrl" target="_blank">&nearr;</a>
-          <span v-text="tryDecodeURI(url, decodeURIComponent)"/>
+          <span v-text="tryDecodeURI(url, true)"/>
         </dd>
         <dd v-if="contents" v-text="formatLength(contents, type)" class="ml-2"/>
       </dl>
