@@ -1,6 +1,6 @@
-import { debounce, getUniqId, isRemote } from '@/common';
+import { debounce, getUniqId, isRemote, tryDecodeURI } from '@/common';
 import { dumpQuery, getLocaleString, loadQuery } from '@/common/string';
-import { compareVersion, throttle } from '@/common/util';
+import { compareVersion, dataUri2text, throttle } from '@/common/util';
 
 jest.useFakeTimers();
 
@@ -23,15 +23,44 @@ test('isRemote', () => {
     isRemote('https://example.example/a.user.js'),
     isRemote('http://example.invalid/a.user.js'),
     isRemote('https://example.localhost/a.user.js'),
+    isRemote('data:image/svg+xml,<svg width="100%"/>'),
+    isRemote('http://localhost/a.user.js?q=100%'),
   ].forEach(f => {
     expect(f).toBeFalsy();
   });
   [
     isRemote('http://www.google.com'),
     isRemote('https://www.google.com'),
+    isRemote('https://www.google.com/?q=100%'),
+    isRemote('https://www.google.com/?q=%D6%D0'), // non-UTF8
   ].forEach(t => {
     expect(t).toBeTruthy();
   });
+});
+
+test('dataUri2text', () => {
+  const b64 = 'bGV0IHMgPSAiw6nihpIiOyA='; // let s = "é→";
+  for (const [uri, text] of [
+    ['data:,a,b', 'a,b'],
+    ['data:text/javascript,let%20a%20=%201%3B', 'let a = 1;'],
+    // a stray %
+    ['data:text/javascript,x=10%3', 'x=10%3'],
+    ['data:text/css,a{width:50%}%20b{width:100%25}', 'a{width:50%} b{width:100%}'],
+    // characters in the 80-FF range, encoded and raw
+    ['data:text/javascript,"%C3%A9"', '"é"'],
+    ['data:text/javascript,"%C2%B7%E4%B8%AD%F0%9F%98%80"', '"·中😀"'],
+    ['data:text/javascript,"é·中😀"', '"é·中😀"'],
+    [`data:text/javascript;base64,${b64}`, 'let s = "é→"; '],
+    [`data:text/javascript;base64,${b64.replace('=', '%3D')}`, 'let s = "é→"; '],
+  ]) {
+    expect(dataUri2text(uri)).toBe(text);
+  }
+});
+
+test('tryDecodeURI', () => {
+  expect(tryDecodeURI('https://foo/%E4%B8%AD%20%2F')).toBe('https://foo/中 %2F');
+  expect(tryDecodeURI('https://foo/%E4%B8%AD%20%2F', true)).toBe('https://foo/中 /');
+  expect(tryDecodeURI('https://foo/%20?q=100%', true)).toBe('https://foo/%20?q=100%');
 });
 
 test('compareVersion', () => {

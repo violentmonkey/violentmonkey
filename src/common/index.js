@@ -99,7 +99,15 @@ export const isCdnUrlRe = regex('i')`^https://(
 export const isDataUri = /*@__PURE__*/isDataUriRe.test.bind(isDataUriRe);
 /** @return {URL | false | void} */
 export const isValidHttpUrl = url => isHttpOrHttpsRe.test(url) && tryUrl(url);
-export const isRemote = url => url && !isLocalUrlRe.test(decodeURI(url));
+export const isRemote = url => url && !isLocalUrlRe.test(tryDecodeURI(url));
+/** decodeURI throws on a stray `%` and on non-UTF8 sequences, both are valid in a URL */
+export const tryDecodeURI = (url, isComponent) => {
+  try {
+    return isComponent ? decodeURIComponent(url) : decodeURI(url);
+  } catch {
+    return url;
+  }
+};
 
 /** @type {Set<Promise>} */
 const alivePromises = (__.DEV || __.DEBUG) && __.SW && (global.alivePromises = new Set());

@@ -14,7 +14,7 @@
         <dt v-text="type"/>
         <dd class="ellipsis flex-1">
           <a :href="fullUrl" target="_blank">&nearr;</a>
-          <span v-text="decodeURIComponent(url)"/>
+          <span v-text="tryDecodeURI(url, true)"/>
         </dd>
         <dd v-if="contents" v-text="formatLength(contents, type)" class="ml-2"/>
       </dl>
@@ -41,7 +41,7 @@
 
 <script setup>
 import { computed, nextTick, onActivated, onDeactivated, ref, watch, watchEffect } from 'vue';
-import { i18n } from '@/common';
+import { i18n, tryDecodeURI } from '@/common';
 import { sendCmdDirectly } from '@/common/messaging';
 import { getFullUrl, makeDataUri } from '@/common/string';
 import VmCode from '@/common/ui/code';

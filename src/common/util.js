@@ -7,6 +7,7 @@ import {
 
 const HAS_BASE64_RE = /(^|;)\s*base64\s*(;|$)/;
 const NON_ASCII_RE = /[\x80-\xFF]/;
+const STRAY_PERCENT_RE = /%(?![\da-f]{2})/gi;
 
 export const makeOptionsDataQuery = (a, b) => ({
   id: a === TAB_SCRIPTS && (+b || b === ROUTE_NEW_SCRIPT /* fake id to skip data */),
@@ -98,11 +99,20 @@ export function dataUri2text(url) {
   const i = url.indexOf(','); // a non-base64 data: uri may have many `,`
   const meta = url.slice(0, i);
   const body = url.slice(i + 1);
-  const isB64 = HAS_BASE64_RE.test(meta);
-  const decoded = isB64 ? atob(body) : decodeURIComponent(body);
-  return NON_ASCII_RE.test(decoded)
-    ? new TextDecoder().decode(string2uint8array(decoded, isB64 && body))
-    : decoded;
+  let res;
+  if (HAS_BASE64_RE.test(meta)) {
+    const b64 = unescape(body);
+    res = atob(b64);
+    if (NON_ASCII_RE.test(res)) res = new TextDecoder().decode(string2uint8array(res, b64));
+  } else {
+    try {
+      res = decodeURIComponent(body);
+    } catch {
+      // Keeping a stray `%` as is, same as browsers do
+      res = decodeURIComponent(body.replace(STRAY_PERCENT_RE, '%25'));
+    }
+  }
+  return res;
 }
 
 export function string2uint8array(str, b64str) {

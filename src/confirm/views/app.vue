@@ -28,14 +28,14 @@
             <span v-tooltip.right="i18n('editNavCode')" class="abs-center">
               <icon name="code"/>
             </span>
-            <span class="ellipsis" v-text="info.url ? decodeURIComponent(info.url) : '...'"/>
+            <span class="ellipsis" v-text="info.url ? tryDecodeURI(info.url, true) : '...'"/>
           </div>
           <a v-for="([url, icon, title]) in icons" :key="icon"
              class="flex" target="_blank" :href="url">
             <span v-tooltip.right="title" class="abs-center">
               <icon :name="icon"/>
             </span>
-            <span class="ellipsis" v-text="decodeURIComponent(url)"/>
+            <span class="ellipsis" v-text="tryDecodeURI(url, true)"/>
           </a>
           <p class="descr" v-text="descr"/>
           <div class="lists flex flex-wrap" :data-collapsed="!listsShown">
@@ -120,7 +120,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { vTooltip } from '@/common/ui/tooltip';
-import { debounce, i18n, isRemote, makePause, noop } from '@/common';
+import { debounce, i18n, isRemote, makePause, noop, tryDecodeURI } from '@/common';
 import browser from '@/common/browser';
 import { cmdFetchSelf, FMT_SIZE_KB_MB, TAB_SCRIPTS } from '@/common/consts';
 import { extensionOptionsPage } from '@/common/consts-ext';
