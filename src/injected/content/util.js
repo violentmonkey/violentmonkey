@@ -10,6 +10,7 @@ export * from './util-task';
 export const elemByTag = (tag, i) => getOwnProp(document::getElementsByTagName(tag), i || 0);
 const {
   TextDecoder: SafeTextDecoder,
+  encodeURI: safeEncodeURI,
   unescape: safeUnescape,
 } = global;
 const { createElementNS } = document;
@@ -77,16 +78,20 @@ export const decodeResource = (raw, isBlob) => {
   const pos = raw::stringIndexOf(',');
   const isData = pos > 0 && raw::slice(0, 5)::toLowerCase() === 'data:';
   const mimeType = pos < 0 ? '' : raw::slice(isData ? 5/*data:*/ : 0, pos);
-  const mimeData = pos < 0 ? raw : raw::slice(pos + 1);
+  let mimeData = pos < 0 ? raw : raw::slice(pos + 1);
   if (isBlob === false) {
     return isData ? raw : `data:${mimeType};base64,${mimeData}`;
   }
   const isBase64 = !isData || mimeType && mimeType::toLowerCase()::stringIndexOf('base64') >= 0;
   let bytes, str;
+  if (isData) {
+    // The inner part turns literal non-ASCII characters into UTF-8 bytes and keeps any %XX as is
+    mimeData = safeUnescape(isBase64 ? mimeData : safeUnescape(safeEncodeURI(mimeData)));
+  }
   if (isBase64 && U8_fromBase64) {
     bytes = U8_fromBase64(mimeData);
   } else {
-    str = (isBase64 ? safeAtob : safeUnescape)(mimeData);
+    str = isBase64 ? safeAtob(mimeData) : mimeData;
     bytes = nonAsciiRe::regexpExec(str) && stringToBytes(str);
   }
   return isBlob ? createObjectURL(makeSafeBlob(bytes || str, mimeType)) :

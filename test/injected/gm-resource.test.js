@@ -37,3 +37,16 @@ test('@resource decoding keeps bytes in non-base64 data urls', async () => {
 test('@resource decoding of an invalid data url', () => {
   expect(decodeResource('data:text/plain,invalid%ZZ%2')).toEqual('invalid%ZZ%2');
 });
+
+test('@resource decoding of data urls with literal characters', async () => {
+  for (const [url, text] of [
+    ['data:text/plain,é', 'é'],
+    ['data:text/plain,·中😀', '·中😀'],
+    ['data:text/plain,%C3%A9中 50%', 'é中 50%'],
+    ['data:text/plain,%25C3', '%C3'],
+    [DATA_URL.replace('=', '%3D'), RESOURCE_TEXT],
+  ]) {
+    expect(decodeResource(url)).toEqual(text);
+    expect(await blobAsText(URL.blobCache[decodeResource(url, true)])).toEqual(text);
+  }
+});
