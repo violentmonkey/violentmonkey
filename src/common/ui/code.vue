@@ -127,6 +127,8 @@ let theme, userOpts;
 let maxDisplayLength;
 let placeholders = new Map();
 let placeholderId = 0;
+// Non-reactive vars outside of reactive() search state to avoid a meaningless Vue proxy
+let searchQueryFilled, searchPrevQuery, searchPrevRe, searchPrevGen, searchCursor;
 
 const props = defineProps({
   active: Boolean,
@@ -344,7 +346,7 @@ function findFillQuery(force) {
     // use the currently selected text if it's within one line
     if (sel?.length === 1 && sel[0].anchor.line === sel[0].head.line && !sel[0].empty()) {
       const query = cm.getSelection();
-      search.queryFilled = !!query;
+      searchQueryFilled = !!query;
       search.query = query;
     }
     search.show = true;
@@ -363,49 +365,47 @@ function doSearch(opts) {
 function doSearchInternal({ reversed, wrapAround, pos } = {}) {
   const { caseSensitive, useRegex } = search.options;
   const gen = cm.doc.history.generation;
+  const hasPos = pos;
   let retry = wrapAround ? 2 : 1;
   let { query } = search;
-  let cur, error;
+  let error;
   if (!query) {
-    search.prevQuery = query;
+    searchPrevQuery = query;
     return;
   }
-  const hasPos = pos != null;
   if (!pos || typeof pos === 'string') {
     pos = cm.getCursor(pos || (reversed ? 'from' : 'to'));
   }
   do {
-    const queryChanged = query !== search.prevQuery;
+    const queryChanged = query !== searchPrevQuery;
     if (queryChanged) {
       if (useRegex) {
         try {
-          query = search.prevRe = RegExp(query.normalize('NFD'), (caseSensitive ? '' : 'i') + 'gu');
+          query = searchPrevRe = RegExp(query.normalize('NFD'), (caseSensitive ? '' : 'i') + 'gu');
         } catch (err) {
           error = err;
         }
       }
       search.error = error;
       if (error) return;
-      cur = cm.getSearchCursor(query, pos, { caseFold: !caseSensitive });
-      search.cursor = cur;
-      search.prevQuery = query;
+      searchCursor = cm.getSearchCursor(query, pos, { caseFold: !caseSensitive });
+      searchPrevQuery = query;
     } else if (useRegex) {
-      query = search.prevRe;
+      query = searchPrevRe;
     }
-    cur ||= search.cursor;
     // An explicit pos starts a new search from there instead of continuing from the current match
     if (hasPos) {
-      cur.pos = { from: pos, to: pos };
+      searchCursor.pos = { from: pos, to: pos };
     }
-    if (queryChanged || gen !== search.prevGen) {
-      search.prevGen = gen;
+    if (queryChanged || gen !== searchPrevGen) {
+      searchPrevGen = gen;
       search.num = getRealContent().normalize('NFD').match(
         useRegex ? query : RegExp(query.normalize('NFD').replace(ESC_STR_RE, '\\$&'), (caseSensitive ? '' : 'i') + 'gu')
       )?.length || 0;
     }
-    if (cur.find(reversed)) {
-      const from = cur.from();
-      const to = cur.to();
+    if (searchCursor.find(reversed)) {
+      const from = searchCursor.from();
+      const to = searchCursor.to();
       reveal(from, to);
       if (!cm.findMarks(from, to, m => m[PLACEHOLDER_SYM]).length) {
         cm.setSelection(from, to, { scroll: false });
@@ -418,7 +418,7 @@ function doSearchInternal({ reversed, wrapAround, pos } = {}) {
         line: reversed ? cm.doc.size : 0,
         ch: 0,
       };
-      cur.pos = { from: pos, to: pos };
+      searchCursor.pos = { from: pos, to: pos };
     }
   } while (retry);
 }
@@ -456,7 +456,7 @@ function replace(all) {
     let opts = { pos: { line: 0, ch: 0 } };
     cm.operation(() => {
       while (doSearchInternal(opts)) {
-        search.cursor.replace(replace);
+        searchCursor.replace(replace);
         opts = undefined;
       }
     });
@@ -553,8 +553,8 @@ function setupOptionHooks() {
 function watchSearch() {
   disposers.push(
     watch(() => search.query, () => {
-      if (!search.queryFilled) searchAgain();
-      else search.queryFilled = null;
+      if (!searchQueryFilled) searchAgain();
+      else searchQueryFilled = null;
     }),
     watch(() => search.options, searchAgain, { deep: true }),
     watch(() => search.replace, saveSearchLater),
