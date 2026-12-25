@@ -176,7 +176,7 @@ let initialized;
 </script>
 
 <script setup>
-import { onActivated, onDeactivated, watch, watchEffect } from 'vue';
+import { nextTick, onActivated, onDeactivated, watch, watchEffect } from 'vue';
 import Dropdown from '@/common/ui/dropdown';
 import { vTooltip } from '@/common/ui/tooltip';
 import { i18n, debounce } from '@/common';
@@ -195,7 +195,7 @@ import ScriptSortModes from '@/common/ui/script-sort-modes';
 import { insertTextWithUndo } from '@/common/ui/util';
 import { formatByteLength } from '@/common/util';
 import {
-  filtersShowAllSites, formatSizesStr, setLocationHash, SIZE_TITLES, store,
+  filtersShowAllSites, formatSizesStr, processScrollTop, setLocationHash, SIZE_TITLES, store,
 } from '../../utils';
 import { onHashChange, onUpdate, refreshUI, sortScripts, scheduleSearch } from './render';
 import {
@@ -368,6 +368,7 @@ watch(() => route.paths[1], async id => {
   } else {
     if (id) activate(true); // bad id rejected by onHashChange
     resetList();
+    nextTick(processScrollTop); // only here, because updating a script must not scroll the list
   }
   initialized = true;
 }, { immediate: true });
