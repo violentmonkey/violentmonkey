@@ -370,6 +370,7 @@ function doSearchInternal({ reversed, wrapAround, pos } = {}) {
     search.prevQuery = query;
     return;
   }
+  const hasPos = pos != null;
   if (!pos || typeof pos === 'string') {
     pos = cm.getCursor(pos || (reversed ? 'from' : 'to'));
   }
@@ -392,6 +393,10 @@ function doSearchInternal({ reversed, wrapAround, pos } = {}) {
       query = search.prevRe;
     }
     cur ||= search.cursor;
+    // An explicit pos starts a new search from there instead of continuing from the current match
+    if (hasPos) {
+      cur.pos = { from: pos, to: pos };
+    }
     if (queryChanged || gen !== search.prevGen) {
       search.prevGen = gen;
       search.num = getRealContent().normalize('NFD').match(
@@ -461,7 +466,7 @@ function replace(all) {
     doSearch({ pos: 'from' });
     if (sel.somethingSelected() && sel.equals(cm.doc.sel)) {
       cm.replaceSelection(replace);
-      doSearch();
+      doSearch({ pos: 'to' });
     }
   }
 }
