@@ -78,7 +78,7 @@ export async function onHashChange(skipRender) {
 
 export async function renderScripts() {
   if (!canRenderScripts.value
-    || state.batchRender.limit === RENDER_ALL && nextTick(processScrollTop)
+    || state.batchRender.limit === RENDER_ALL
     /* Skip rendering as the editor is being closed right now and we only have 1 script,
        we'll render in the next call after all scripts data is requested. */
     || store.script) return;
