@@ -579,12 +579,11 @@ export function createSyncService({
     });
     // Add tombstones for locally deleted scripts
     localRemoved.forEach((item) => {
-      const uri = item.props.uri;
-      if (!localSnapshot.items[uri]) {
-        localSnapshot.items[uri] = {
-          lastModified: item.props.lastModified || 0,
-          deleted: true,
-        };
+      const { uri, lastModified = 0 } = item.props;
+      const existing = localSnapshot.items[uri];
+      // The Recycle Bin may hold several copies of a script, the latest removal wins
+      if (!existing || existing.deleted && existing.lastModified < lastModified) {
+        localSnapshot.items[uri] = { lastModified, deleted: true };
       }
     });
     // Include active items from remoteData with metadata
@@ -794,6 +793,8 @@ export function createSyncService({
           remoteChanged = true;
           return pluginScript.list().then((scripts) => {
             scripts.forEach((script) => {
+              // A copy in the Recycle Bin has the same uri but a stale position
+              if (script.config.removed) return;
               const remoteInfo = items[script.props.uri];
               if (remoteInfo) remoteInfo.position = script.props.position;
             });
