@@ -154,7 +154,7 @@ function parseRaw(req, msg, propName) {
     // if (propName === kResponseXML && responseType && responseType !== kDocument) {
     //   throw new SafeError('responseXML failed: responseType must be "document" or "" or absent.');
     // }
-    if (responseType) {
+    if (responseType && !isString(res)) {
       delete req[kRaw];
     }
     req[propName] = res;
