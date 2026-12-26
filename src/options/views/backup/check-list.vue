@@ -6,20 +6,20 @@
              :indeterminate.prop="!!model.length && model.length < items.length"
              @change="model = $event.target.checked ? items.map(({ id }) => id) : []">
       <span v-text="`${i18n('sideMenuScripts')} (${model.length} / ${items.length})`"/>
+      <IconChevron class="icon"/>
     </summary>
-    <ul>
-      <li v-for="{ id, name } in items" :key="id">
-        <label>
-          <input type="checkbox" :value="id" v-model="model">
-          <span class="ellipsis" v-text="name" :title="name"/>
-        </label>
-      </li>
-    </ul>
+    <div>
+      <label v-for="{ id, name } in items" :key="id">
+        <input type="checkbox" :value="id" v-model="model">
+        <span class="ellipsis" v-text="name" :title="name"/>
+      </label>
+    </div>
   </details>
 </template>
 
 <script setup>
 import { i18n } from '@/common';
+import IconChevron from '~icons/mdi/chevron-down';
 
 defineProps({
   /** @type {{ id: string | number, name: string }[]} */
@@ -36,39 +36,43 @@ const model = defineModel({ type: Array });
   flex-shrink: 0;
   border: 1px solid var(--fill-3);
   border-radius: .25rem;
+  summary,
+  label {
+    display: flex; // also hides the native marker of summary
+    align-items: center;
+    gap: .4rem;
+    padding: .25rem .75rem;
+    > input {
+      margin: 0;
+    }
+    > span {
+      flex: 1;
+      min-width: 0;
+    }
+  }
   summary {
-    padding: .5rem .75rem;
+    padding-block: .5rem;
     background: var(--fill-1);
     cursor: pointer;
     user-select: none;
-    > input {
-      margin: 0 .4rem;
-      vertical-align: middle;
-    }
-    > span {
-      vertical-align: middle;
+    > .icon {
+      transition: transform .25s;
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
     }
   }
-  ul {
+  &[open] > summary > .icon {
+    transform: rotate(180deg);
+  }
+  > div {
     max-height: 40vh;
-    margin: 0;
     padding: .25rem 0;
     overflow-y: auto;
-    list-style: none;
     border-top: 1px solid var(--fill-3);
   }
-  label {
-    display: flex;
-    align-items: baseline;
-    padding: .25rem .75rem;
-    &:hover {
-      background: var(--fill-1);
-    }
-  }
-  label > span {
-    flex: 1;
-    min-width: 0;
-    margin-left: .25rem;
+  label:hover {
+    background: var(--fill-1);
   }
 }
 </style>

@@ -36,7 +36,7 @@ const ALL_BATCH_ACTIONS = {
   },
   [EXPORT]: {
     iconComponent: IconExport,
-    tooltip: [i18n('batchActionExport')],
+    tooltip: [i18n('buttonExportData')],
     /** Has its own confirmation and doesn't change anything */
     dialog: scripts => showExportDialog(scripts.filter(s => !s.config.removed)),
   },

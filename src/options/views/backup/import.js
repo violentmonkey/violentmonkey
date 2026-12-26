@@ -14,7 +14,10 @@ import { state, UNDO } from '../tab-installed/vars';
 const TM = 'Tampermonkey';
 let undoPort;
 
-/** @param {File} file */
+/**
+ * Only lists the scripts, their contents are unzipped in `importBackup`
+ * @param {File} file
+ */
 export async function loadBackup(file) {
   const [vmName, files, scriptTimes] = await zipOrUnzip(file);
   let vm = {};
@@ -25,21 +28,32 @@ export async function loadBackup(file) {
     error = `${vmName}: ${err.message}`; // the scripts can still be imported
   }
   if (!isObject(vm.settings)) delete vm.settings;
-  return { name: file.name, vm, files, scriptTimes, error };
+  return { file, vm, scriptTimes, error };
 }
 
 /**
  * @param {Awaited<ReturnType<typeof loadBackup>>} backup
  * @param {string[]} selected - names of the script files
  * @param {{ text: string, name: string, type: string }[]} reports - reactive
+ * @return {Promise<boolean | void>} true if there's something to undo
  */
 export async function importBackup(backup, selected, reports) {
-  report('', backup.name, 'info');
+  report('', backup.file.name, 'info');
   report('', '', 'info'); // deps
   if (backup.error) report(backup.error);
-  const { vm, files, scriptTimes } = backup;
+  const { file, vm, scriptTimes } = backup;
   const now = Date.now();
   const importScriptData = options.get('importScriptData');
+  let files = {};
+  if (selected.length) try {
+    [, files] = await zipOrUnzip(file, selected.flatMap(filename => {
+      const name = filename.slice(0, -kUserJs.length);
+      return [filename, name + kOptionsJson, importScriptData && name + kStorageJson];
+    }).filter(Boolean));
+  } catch (err) {
+    report(err, file.name); // e.g. the file was moved or changed after opening the dialog
+    return;
+  }
   const optionsNames = [];
   const storageNames = [];
   const total = selected.length;
@@ -101,6 +115,7 @@ export async function importBackup(backup, selected, reports) {
   sendCmdDirectly('CheckPosition');
   reportProgress();
   state.batchAction[UNDO] = undoImport;
+  return true;
 
   async function readScript(filename, time) {
     let decodedTime;

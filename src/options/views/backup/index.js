@@ -38,7 +38,7 @@ export async function showImportDialog(file) {
 export function pickBackup() {
   const input = document.createElement('input');
   input.type = 'file';
-  input.accept = '.zip';
+  input.accept = 'application/zip,.zip'; // the MIME type is for Android
   input.onchange = () => showImportDialog(input.files[0]);
   input.click();
 }

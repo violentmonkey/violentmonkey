@@ -20,6 +20,11 @@
                   @click="store.showSync = true; setLocationHash(TAB_SETTINGS)"/>
               </template>
             </Dropdown>
+            <a class="btn-ghost" tabindex="0" :class="{ disabled: store.batch }"
+               @click="store.batch || pickBackup()"
+               v-tooltip.bottom.start="i18n('buttonImportData')">
+              <IconImport class="icon" />
+            </a>
             <a class="btn-ghost" tabindex="0" @click="handleActionUpdate(null, $event.target)"
                v-tooltip.bottom.start="i18n('updateScriptsAll')">
               <Icon name="refresh" />
@@ -52,8 +57,9 @@
             <!-- Shown even with no scripts listed so that removing all of them can be undone -->
             <a v-if="state.batchAction.undo" class="btn-ghost" tabindex="0"
                @click.prevent="state.batchAction.undo"
-               v-tooltip.bottom.start="i18n('buttonUndo')">
+               v-tooltip.bottom.start="i18n(isUndoImport ? 'buttonUndoImport' : 'buttonUndo')">
               <Icon name="undo" />
+              <span class="btn-text ml-1" v-if="isUndoImport" v-text="i18n('buttonUndoImport')" />
             </a>
           </div>
         </div>
@@ -177,7 +183,7 @@ let initialized;
 </script>
 
 <script setup>
-import { nextTick, onActivated, onDeactivated, watch, watchEffect } from 'vue';
+import { computed, nextTick, onActivated, onDeactivated, watch, watchEffect } from 'vue';
 import Dropdown from '@/common/ui/dropdown';
 import { vTooltip } from '@/common/ui/tooltip';
 import { i18n, debounce } from '@/common';
@@ -189,6 +195,7 @@ import { route } from '@/common/router';
 import { ALL_SITES_TAG } from '@/common/script';
 import { EXTERNAL_LINK_PROPS, showConfirmation, vFocus } from '@/common/ui';
 import Icon from '@/common/ui/icon';
+import IconImport from '~icons/mdi/import';
 import IconSort from '~icons/mdi/sort-ascending';
 import SettingCheck from '@/common/ui/setting-check';
 import { onMediaWidth, NARROW_WIDTH, customCssText } from '@/common/ui/style';
@@ -213,6 +220,7 @@ import {
 } from './vars';
 import ScriptItem from './script-item';
 import { pickBackup } from '../backup';
+import { undoImport } from '../backup/import';
 import Edit from '../edit';
 
 const NEW_LINKS = [
@@ -226,9 +234,8 @@ const NEW_LINKS = [
     { href: `https://greasyfork.org/scripts`, ...EXTERNAL_LINK_PROPS }],
   [i18n('buttonInstallFromURL'),
     { tabIndex: 0, onclick: handleInstallFromURL }],
-  [i18n('buttonImportData'),
-    { tabIndex: 0, onclick: pickBackup }],
 ];
+const isUndoImport = computed(() => state.batchAction.undo === undoImport);
 const columnsForTableMode = [];
 const columnsForCardsMode = [];
 const disposables = [];

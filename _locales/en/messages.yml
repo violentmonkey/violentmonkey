@@ -25,9 +25,6 @@ batchActionEnable:
 batchActionEnableConfirm:
   description: Tooltip for batch enable (confirm click).
   message: Confirm enabling all scripts
-batchActionExport:
-  description: Tooltip for batch export.
-  message: Export all scripts
 batchActionRemove:
   description: Tooltip for batch remove (first click).
   message: Remove all scripts
@@ -174,6 +171,9 @@ buttonSyncPushOnce:
 buttonUndo:
   description: Button to undo removement of a script.
   message: Undo
+buttonUndoImport:
+  description: Button to undo the latest import from a zip.
+  message: Undo import
 buttonUpdate:
   description: Button to update a script.
   message: Update

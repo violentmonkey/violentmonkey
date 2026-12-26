@@ -1,7 +1,7 @@
 <template>
   <backup-dialog :title="i18n('buttonImportData')" @submit="onSubmit" @close="running || emit('close')">
     <template v-if="!reports.length">
-      <div class="subtle" style="overflow-wrap: anywhere" v-text="backup.name"/>
+      <div class="subtle" style="overflow-wrap: anywhere" v-text="backup.file.name"/>
       <check-list v-if="items.length" :items open v-model="selected"/>
       <div class="backup-dialog-options">
         <setting-check name="importScriptData" :label="i18n('labelImportScriptData')"/>
@@ -9,12 +9,12 @@
                        v-model="withSettings" :disabled="!backup.vm.settings"/>
       </div>
     </template>
-    <table v-else class="import-report">
-      <tr v-for="({ type, name, text }, i) in reports" :key="i" :data-type="type">
-        <td v-text="name" v-if="name"/>
-        <td v-text="text" :colspan="name ? null : 2"/>
-      </tr>
-    </table>
+    <div v-else class="import-report">
+      <div v-for="({ type, name, text }, i) in reports" :key="i" :data-type="type">
+        <span v-text="name" v-if="name" :title="name"/>
+        <span v-text="text" :title="text"/>
+      </div>
+    </div>
     <template #buttons>
       <template v-if="!reports.length">
         <button type="submit" v-text="i18n('buttonOK')"
@@ -23,7 +23,7 @@
       </template>
       <template v-else>
         <button type="button" v-text="i18n('buttonClose')" :disabled="running" @click="emit('close')"/>
-        <button type="button" v-text="i18n('buttonUndo')" :disabled="running" class="has-error"
+        <button type="button" v-text="i18n('buttonUndo')" v-if="imported" class="has-error"
                 :title="i18n('confirmUndoImport')" @click="onUndo"/>
       </template>
     </template>
@@ -48,6 +48,7 @@ const props = defineProps({
 const emit = defineEmits(['close']);
 const reports = reactive([]);
 const running = ref(false);
+const imported = ref();
 const withSettings = ref();
 const items = [...props.backup.scriptTimes.keys()]
   .map(id => ({ id, name: id.slice(0, -kUserJs.length) }));
@@ -58,7 +59,9 @@ async function onSubmit() {
   running.value = true;
   // eslint-disable-next-line vue/no-mutating-props
   props.backdrop.close = false;
-  await runInBatch(importBackup, props.backup, selected.value, reports);
+  await runInBatch(async () => {
+    imported.value = await importBackup(props.backup, selected.value, reports);
+  });
   // eslint-disable-next-line vue/no-mutating-props
   props.backdrop.close = true;
   running.value = false;
@@ -73,10 +76,22 @@ async function onUndo() {
   white-space: pre-wrap;
   font-size: 90%;
   color: #c80;
-  td {
+  > div {
+    display: flex;
+    gap: 1em;
+    min-height: 1.5em;
     padding: 1px .5em 3px;
-    vertical-align: top; // in case of super long multiline text
+  }
+  span {
+    flex: 1;
+    min-width: 0;
     overflow-wrap: anywhere;
+  }
+  // The progress changes constantly so it must not affect the layout
+  [data-type="info"] > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   [data-type="critical"] {
     color: #fff;
