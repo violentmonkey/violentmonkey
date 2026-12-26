@@ -43,6 +43,21 @@ test('parseMeta', () => {
   }));
 });
 
+test('parseMeta resource names', () => {
+  expect(parseMeta(`\
+// ==UserScript==
+// @resource logo https://example.com/logo.png
+// @resource 样式 https://example.com/zh.css
+// @resource $css  https://example.com/a b.css
+// @resource nameOnly
+// ==/UserScript==
+`).resources).toEqual({
+    logo: 'https://example.com/logo.png',
+    样式: 'https://example.com/zh.css',
+    $css: 'https://example.com/a b.css',
+  });
+});
+
 test('parseMetaIrregularities', () => {
   const baseMetaFoo = {
     ...baseMeta,
