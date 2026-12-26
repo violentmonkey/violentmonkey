@@ -159,6 +159,9 @@ buttonSaved:
 buttonShowEditorState:
   description: Button to show the list of currently used CodeMirror options.
   message: Show editor state
+buttonShowErrors:
+  description: Button to show errors after an import.
+  message: Show errors
 buttonSupport:
   description: Button to open support page.
   message: Support page
@@ -171,9 +174,6 @@ buttonSyncPushOnce:
 buttonUndo:
   description: Button to undo removement of a script.
   message: Undo
-buttonUndoImport:
-  description: Button to undo the latest import from a zip.
-  message: Undo import
 buttonUpdate:
   description: Button to update a script.
   message: Update

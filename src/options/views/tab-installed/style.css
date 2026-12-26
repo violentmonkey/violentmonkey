@@ -183,12 +183,6 @@ $minSearchWidth: 5em;
   align-items: center;
   border-right: 1px solid var(--fill-5);
   padding: 0 0.5rem;
-  .btn-text {
-    white-space: nowrap;
-    @media (max-width: 767px) {
-      display: none;
-    }
-  }
   sub {
     position: absolute;
     color: var(--fill-7);

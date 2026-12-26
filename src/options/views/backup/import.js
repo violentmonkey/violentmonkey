@@ -1,18 +1,33 @@
+import { reactive, ref } from 'vue';
 import { getUniqId, i18n } from '@/common';
 import { listenOnce } from '@/common/browser';
 import { cmdUndoImport, kOrigTag, kTag, RUN_AT_RE } from '@/common/consts';
 import { sendCmdDirectly } from '@/common/messaging';
 import options from '@/common/options';
+import { route, setRoute } from '@/common/router';
 import { showConfirmation } from '@/common/ui';
 import { ensureArray } from '@/common/util';
 import { kOptionsJson, kStorageJson, kUserJs, zipOrUnzip } from '@/common/zip';
 import {
   kComment, kDownloadURL, kExclude, kInclude, kMatch, kOrigExclude, kOrigInclude, kOrigMatch,
+  processScrollTop, runInBatch,
 } from '../../utils';
 import { state, UNDO } from '../tab-installed/vars';
 
-const TM = 'Tampermonkey';
 let undoPort;
+/** Shown above the script list, which can still be used during the import */
+export const importStatus = ref(/** @type {?ReturnType<typeof createStatus>} */ null);
+
+const createStatus = total => reactive({
+  running: true,
+  canUndo: false,
+  done: 0,
+  total,
+  depsDone: 0,
+  depsTotal: 0,
+  /** @type {{ text: string, name: string, type: string }[]} */
+  errors: [],
+});
 
 /**
  * Only lists the scripts, their contents are unzipped in `importBackup`
@@ -34,12 +49,18 @@ export async function loadBackup(file) {
 /**
  * @param {Awaited<ReturnType<typeof loadBackup>>} backup
  * @param {string[]} selected - names of the script files
- * @param {{ text: string, name: string, type: string }[]} reports - reactive
- * @return {Promise<boolean | void>} true if there's something to undo
  */
-export async function importBackup(backup, selected, reports) {
-  report('', backup.file.name, 'info');
-  report('', '', 'info'); // deps
+export async function startImport(backup, selected) {
+  if (route.hash) { // a zip can be dropped on any tab
+    processScrollTop(true);
+    setRoute('');
+  }
+  const status = importStatus.value = createStatus(selected.length);
+  await runInBatch(importBackup, backup, selected, status);
+  status.running = false;
+}
+
+async function importBackup(backup, selected, status) {
   if (backup.error) report(backup.error);
   const { file, vm, scriptTimes } = backup;
   const now = Date.now();
@@ -56,28 +77,19 @@ export async function importBackup(backup, selected, reports) {
   }
   const optionsNames = [];
   const storageNames = [];
-  const total = selected.length;
   const uriMap = {};
   const scripts = { ...vm.scripts };
   const values = {};
-  let depsDone = 0;
-  let depsTotal = 0;
   const depsPortId = getUniqId();
   chrome.runtime.onConnect.addListener(port => {
     if (port.name !== depsPortId) return;
-    port.onMessage.addListener(([url, done]) => {
-      if (done) ++depsDone; else ++depsTotal;
-      reports[1].name = i18n('msgLoadingDependency', [depsDone, depsTotal]);
-      if (depsDone === depsTotal) {
-        url = i18n('buttonOK');
-        port.disconnect();
-      } else if (!done) {
-        url += '...';
-      }
-      reports[1].text = url;
+    port.onMessage.addListener(([, done]) => {
+      if (done) ++status.depsDone; else ++status.depsTotal;
+      if (status.depsDone === status.depsTotal) port.disconnect();
     });
   });
   // Each import is undone separately, so the previous snapshot of the db is discarded
+  state.batchAction[UNDO] = null;
   undoPort?.disconnect();
   undoPort = chrome.runtime.connect({ name: cmdUndoImport });
   await new Promise(resolveOnUndoMessage);
@@ -113,9 +125,7 @@ export async function importBackup(backup, selected, reports) {
     sendCmdDirectly('SetValueStores', values);
   }
   sendCmdDirectly('CheckPosition');
-  reportProgress();
-  state.batchAction[UNDO] = undoImport;
-  return true;
+  status.canUndo = true;
 
   async function readScript(filename, time) {
     let decodedTime;
@@ -147,7 +157,7 @@ export async function importBackup(backup, selected, reports) {
     files[filename] = '';
     try {
       uriMap[name] = (await sendCmdDirectly('ParseScript', data)).update.props.uri;
-      reportProgress(filename);
+      status.done += 1;
     } catch (e) {
       report(e, filename, 'script');
     }
@@ -161,7 +171,6 @@ export async function importBackup(backup, selected, reports) {
     const tags = opts.tags;
     const origTags = ovr.orig_tags;
     const hasOrigTags = !origTags?.length || tags?.length && origTags.every(t => tags.includes(t));
-    reports[0].text = TM;
     /** @type {VMScript} */
     scripts[name] = {
       config: {
@@ -191,32 +200,31 @@ export async function importBackup(backup, selected, reports) {
   }
   function readScriptStorage(filename) {
     const name = filename.slice(0, -kStorageJson.length);
-    reports[0].text = TM;
     if (uriMap[name]) values[uriMap[name]] = files[filename].data;
     files[filename] = '';
   }
   function report(text, name, type = 'critical') {
-    reports.push({ text, name, type });
-  }
-  function reportProgress(filename = '') {
-    const count = Object.keys(uriMap).length;
-    const text = i18n('msgImported', [count === total ? count : `${count} / ${total}`]);
-    reports[0].name = text; // keeping the message in the first column so it doesn't jump around
-    reports[0].text = filename;
-    return text;
+    status.errors.push({ text, name, type });
   }
   function toStringArray(data) {
     return ensureArray(data).filter(item => typeof item === 'string');
   }
 }
 
-/** @return {Promise<boolean>} true if confirmed and reverted */
+/** Also discards the snapshot of the db, so the import can't be undone anymore */
+export function closeImport() {
+  importStatus.value = null;
+  undoPort?.disconnect();
+  undoPort = null;
+}
+
 export async function undoImport() {
-  if (!await showConfirmation(i18n('confirmUndoImport'))) return false;
-  if (state.batchAction[UNDO] === undoImport) state.batchAction[UNDO] = null;
+  if (!await showConfirmation(i18n('confirmUndoImport'))) return;
+  importStatus.value.canUndo = false;
+  state.batchAction[UNDO] = null; // the db is reverted so there's nothing to undo
   undoPort.postMessage(true);
   await new Promise(resolveOnUndoMessage);
-  return true;
+  importStatus.value = null;
 }
 
 function resolveOnUndoMessage(resolve) {

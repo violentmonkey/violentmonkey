@@ -1,19 +1,18 @@
-import { h, reactive } from 'vue';
+import { h } from 'vue';
 import { i18n } from '@/common';
 import { showErrorMessage, showModal } from '@/common/ui';
 import { store } from '../../utils';
 import ExportDialog from './export-dialog';
 import { loadBackup } from './import';
 import ImportDialog from './import-dialog';
+import ImportErrors from './import-errors';
 
 function showDialog(component, props) {
-  const backdrop = reactive({ close: true });
   const modal = showModal(() => h(component, {
     ...props,
-    backdrop,
     onClose: () => modal.close(),
   }), {
-    backdrop,
+    backdrop: { close: true },
     transition: 'in-out',
   });
 }
@@ -33,6 +32,11 @@ export async function showImportDialog(file) {
   } catch (err) {
     showErrorMessage(err);
   }
+}
+
+/** @param {{ text: string, name: string, type: string }[]} errors */
+export function showImportErrors(errors) {
+  showDialog(ImportErrors, { errors });
 }
 
 export function pickBackup() {

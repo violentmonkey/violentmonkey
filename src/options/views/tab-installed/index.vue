@@ -56,9 +56,8 @@
             <!-- Shown even with no scripts listed so that removing all of them can be undone -->
             <a v-if="state.batchAction.undo" class="btn-ghost" tabindex="0"
                @click.prevent="state.batchAction.undo"
-               v-tooltip.bottom.start="i18n(isUndoImport ? 'buttonUndoImport' : 'buttonUndo')">
+               v-tooltip.bottom.start="i18n('buttonUndo')">
               <Icon name="undo" />
-              <span class="btn-text ml-1" v-if="isUndoImport" v-text="i18n('buttonUndoImport')" />
             </a>
           </div>
         </div>
@@ -131,6 +130,7 @@
           </Dropdown>
         </div>
       </header>
+      <ImportStatus v-if="!showRecycle"/>
       <div v-if="showRecycle" class="hint mx-1 my-1 flex flex-col">
         <span v-text="i18n('hintRecycleBin')"/>
         <a v-if="store.removedScripts.length" v-text="i18n('buttonEmptyRecycleBin')" tabindex="0"
@@ -182,7 +182,7 @@ let initialized;
 </script>
 
 <script setup>
-import { computed, nextTick, onActivated, onDeactivated, watch, watchEffect } from 'vue';
+import { nextTick, onActivated, onDeactivated, watch, watchEffect } from 'vue';
 import Dropdown from '@/common/ui/dropdown';
 import { vTooltip } from '@/common/ui/tooltip';
 import { i18n, debounce } from '@/common';
@@ -219,7 +219,7 @@ import {
 } from './vars';
 import ScriptItem from './script-item';
 import { pickBackup } from '../backup';
-import { undoImport } from '../backup/import';
+import ImportStatus from '../backup/import-status';
 import Edit from '../edit';
 
 const NEW_LINKS = [
@@ -234,7 +234,6 @@ const NEW_LINKS = [
   [i18n('buttonInstallFromURL'),
     { tabIndex: 0, onclick: handleInstallFromURL }],
 ];
-const isUndoImport = computed(() => state.batchAction.undo === undoImport);
 const columnsForTableMode = [];
 const columnsForCardsMode = [];
 const disposables = [];
