@@ -2,6 +2,7 @@ import { i18n, tryUrl } from '.';
 import { HOMEPAGE_URL, INFERRED, kTag, RUN_AT_RE, SUPPORT_URL } from './consts';
 import { extensionRoot } from './consts-ext';
 import { getLocaleString } from './string';
+import { compareVersion } from './util';
 
 /** Built-in tag of the scripts that run on all sites, shown when its option is on */
 export const ALL_SITES_TAG = /*@__PURE__*/i18n('allSitesTag');
@@ -121,6 +122,14 @@ export function getScriptUpdateUrl(script, { all, allowedOnly, enabledOnly } = {
     const url = downloadURL || updateURL;
     if (url) return all ? [downloadURL?.href, updateURL?.href] : url.href;
   }
+}
+
+/**
+ * @param {VMScript} script
+ * @return {string | void} version found by the last check unless it was installed since then
+ */
+export function getScriptNewVersion({ meta, props: { newVersion } }) {
+  if (newVersion && compareVersion(meta.version, newVersion) < 0) return newVersion;
 }
 
 /**
