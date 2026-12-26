@@ -143,7 +143,7 @@
           <icon :name="icon"/>
         </a>
         <!-- Using v-if to actually hide it because FF is slow to apply :not(:empty) CSS -->
-        <div class="script-message" v-if="script.message" v-text="script.message"
+        <div class="script-message" v-if="message" v-text="message"
              :title="script.error"/>
       </template>
     </div>
@@ -253,6 +253,10 @@ const canUpdateDeps = computed(() => {
 });
 const description = computed(() => {
   return props.script.custom[kDescription] || getLocaleString(props.script.meta, kDescription);
+});
+const message = computed(() => {
+  const { message: msg, $newVersion: version } = props.script;
+  return msg || version && i18n('labelNewVersion', version);
 });
 const labelEnable = computed(() => {
   return isEnabled.value ? i18n('buttonDisable') : i18n('buttonEnable');

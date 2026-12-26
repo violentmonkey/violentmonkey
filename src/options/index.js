@@ -9,7 +9,7 @@ import { sendCmdDirectly } from '@/common/messaging';
 import { bgData } from '@/common/options';
 import { route } from '@/common/router';
 import {
-  getScriptsTags, getScriptTags, getScriptUpdateUrl, isAllSitesScript,
+  getScriptNewVersion, getScriptsTags, getScriptTags, getScriptUpdateUrl, isAllSitesScript,
 } from '@/common/script';
 import { render } from '@/common/ui';
 import '@/common/ui/favicon';
@@ -68,6 +68,7 @@ function initScript(script, sizes, code, showAllSites = filtersShowAllSites.valu
   if (code) $cache.code = code;
   script.$canUpdate = getScriptUpdateUrl(script)
     && (script.config.shouldUpdate ? 1 : -1 /* manual */);
+  script.$newVersion = script.$canUpdate && getScriptNewVersion(script);
   loadScriptIcon(script, store, true, $cache);
 }
 

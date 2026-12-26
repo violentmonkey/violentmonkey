@@ -5,18 +5,23 @@ import {
 import {
   getMissedCronTime, getNextCronTime, normalizeUpdateCron,
 } from '@/common/cron';
-import { kUpdateCron, kUpdateEnabledScriptsOnly } from '@/common/options-defaults';
+import { kUpdateCheckOnly, kUpdateCron, kUpdateEnabledScriptsOnly } from '@/common/options-defaults';
 import { getScriptName, getScriptUpdateUrl } from '@/common/script';
 import { trueJoin } from '@/common/string';
 import { compareVersion } from '@/common/util';
 import broadcast from './broadcast';
-import { fetchResources, getScriptById, notifyToOpenScripts, parseScript } from './db';
+import {
+  fetchResources, getScriptById, notifyToOpenScripts, parseScript, updateScriptInfo,
+} from './db';
 import { addOwnCommands, init } from './init';
 import { aliveScripts, parseMeta } from './script';
 import { getOption, hookOptions, setOption } from './options';
+import storage from './storage';
 import { requestNewer } from './storage-fetch';
 
 const processes = {};
+/** Same as `processes`, but these don't install anything */
+const checks = {};
 const FAST_CHECK = {
   ...NO_CACHE,
   // Smart servers like OUJS send a subset of the metablock without code
@@ -52,9 +57,13 @@ addOwnCommands({
  * @param {number[]} [_.ids] - when omitted, all scripts are checked
  * @param {boolean} [_.auto] - scheduled auto update
  * @param {boolean} [_.force] - force (ignore checks)
+ * @param {boolean} [_.checkOnly] - remember the new version instead of installing it
  * @return {Promise<number>} number of updated scripts
  */
-async function checkUpdate({ ids, force, auto } = {}) {
+async function checkUpdate({
+  ids, force, auto,
+  checkOnly = auto && getOption(kUpdateCheckOnly),
+} = {}) {
   const isAll = auto || !ids;
   const scripts = isAll ? aliveScripts : ids.map(getScriptById).filter(Boolean);
   const scriptsNum = __.DEBUG && scripts.length;
@@ -64,6 +73,7 @@ async function checkUpdate({ ids, force, auto } = {}) {
     enabledOnly: isAll && getOption(kUpdateEnabledScriptsOnly),
   };
   const opts = {
+    checkOnly,
     force,
     [FETCH_OPTS]: {
       ...NO_CACHE,
@@ -75,7 +85,9 @@ async function checkUpdate({ ids, force, auto } = {}) {
     const curId = script.props.id;
     const urls = getScriptUpdateUrl(script, urlOpts);
     return urls
-      ? processes[curId] ??= doCheckUpdate(curId, script, urls, opts)
+      ? processes[curId]
+        || checkOnly && checks[curId]
+        || ((checkOnly ? checks : processes)[curId] = doCheckUpdate(curId, script, urls, opts))
       : force && fetchResources(script, { update: {}, ...opts });
   }).filter(Boolean);
   const results = await Promise.all(jobs);
@@ -103,10 +115,13 @@ async function doCheckUpdate(id, script, urls, opts) {
   let msgOk;
   let msgErr;
   try {
+    // Installing after a running check so that the check won't report the version we install here
+    if (!opts.checkOnly) await checks[id];
     const { update } = await parseScript({
       id,
       code: await downloadUpdate(script, urls, opts),
       bumpDate: true,
+      props: { newVersion: null },
       update: { [kChecking]: false },
       ...opts,
     });
@@ -115,6 +130,9 @@ async function doCheckUpdate(id, script, urls, opts) {
   } catch (update) {
     msgErr = update.error
       || !update[kChecking] && await fetchResources(script, opts);
+    if (opts.checkOnly && await saveNewVersion(script, update.newVersion)) {
+      msgOk = `${getScriptName(script)}: ${update.message}`;
+    }
     if (__.DEBUG) console.error(update);
   } finally {
     if (canNotify(script) && (msgOk || msgErr)) {
@@ -124,9 +142,24 @@ async function doCheckUpdate(id, script, urls, opts) {
         err: !!msgErr,
       };
     }
-    delete processes[id];
+    delete (opts.checkOnly ? checks : processes)[id];
   }
   return res;
+}
+
+/**
+ * @param {VMScript} script
+ * @param {?string} [version] - null = no update, undefined = unknown e.g. a network error
+ * @return {Promise<boolean>} true if this version wasn't reported yet
+ */
+async function saveNewVersion(script, version) {
+  const { id, newVersion } = script.props;
+  // Forgetting the response's ETag, otherwise the next update won't see anything new to install
+  if (version) await storage.mod.remove(getScriptUpdateUrl(script, { all: true }));
+  if (version === undefined || version === (newVersion ?? null)
+  || !getScriptById(id)/* deleted while checking */) return false;
+  await updateScriptInfo(id, { props: { newVersion: version } });
+  return !!version;
 }
 
 async function downloadUpdate(script, urls, opts) {
@@ -146,8 +179,12 @@ async function downloadUpdate(script, urls, opts) {
     const { version, [__CODE]: metaStr } = data ? parseMeta(data, { retMetaStr: true }) : {};
     if (compareVersion(meta.version, version) >= 0) {
       announce(i18n('msgNoUpdate'), { [kChecking]: false });
+      if (version) update.newVersion = null;
     } else if (!downloadURL) {
       announce(i18n('msgNewVersion'), { [kChecking]: false });
+    } else if (opts.checkOnly) {
+      announce(i18n('labelNewVersion', version), { [kChecking]: false });
+      update.newVersion = version;
     } else if (downloadURL === updateURL && data?.replace(METABLOCK_RE, '').trim()) {
       // Code is present, so this is not a smart server, hence the response is the entire script
       announce(i18n('msgUpdated'));

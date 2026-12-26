@@ -260,6 +260,8 @@ declare interface VMScript {
     id: number;
     lastModified: number;
     lastUpdated: number;
+    /** A version found by a check that didn't install it, may be already installed since then */
+    newVersion?: string;
     position: number;
     uri: string;
     uuid: string;
@@ -293,6 +295,8 @@ declare interface UIScriptCache {
 declare interface UIScript extends VMScript {
   $cache: Partial<UIScriptCache>;
   $canUpdate: 1 | -1 | void;
+  /** Version of the available update that isn't installed yet */
+  $newVersion?: string;
   safeIcon: string | null;
   noIcon: '' | null;
 }
