@@ -7,7 +7,7 @@ import { trueJoin } from '@/common/string';
 import { showConfirmation, showErrorMessage } from '@/common/ui';
 import { ensureArray, readBlob } from '@/common/util';
 import { computed } from 'vue';
-import IconExport from '~icons/mdi/tray-arrow-down';
+import IconExport from '~icons/ri/download-2-fill';
 import { processScrollTop, runInBatch, store } from '../../utils';
 import { showExportDialog } from '../backup';
 import { onUpdate } from './render';

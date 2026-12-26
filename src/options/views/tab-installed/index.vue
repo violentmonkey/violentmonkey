@@ -194,7 +194,7 @@ import { route } from '@/common/router';
 import { ALL_SITES_TAG } from '@/common/script';
 import { EXTERNAL_LINK_PROPS, showConfirmation, vFocus } from '@/common/ui';
 import Icon from '@/common/ui/icon';
-import IconImport from '~icons/mdi/tray-arrow-up';
+import IconImport from '~icons/ri/upload-2-fill';
 import IconSort from '~icons/mdi/sort-ascending';
 import SettingCheck from '@/common/ui/setting-check';
 import { onMediaWidth, NARROW_WIDTH, customCssText } from '@/common/ui/style';
