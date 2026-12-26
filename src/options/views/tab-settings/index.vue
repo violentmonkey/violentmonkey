@@ -48,10 +48,7 @@
       </div>
     </section>
     <section class="mb-2c">
-      <h3 v-text="i18n('labelBackupMaintenance')" :class="{bright: store.isEmpty === 1}"/>
-      <vm-import></vm-import>
-      <vm-export></vm-export>
-      <hr>
+      <h3 v-text="i18n('labelMaintenance')"/>
       <vm-maintenance/>
     </section>
     <vm-sync></vm-sync>
@@ -166,8 +163,6 @@ import SettingCheck from '@/common/ui/setting-check';
 import SettingCron from '@/common/ui/setting-cron.vue';
 import SettingsPopup from '@/common/ui/settings-popup.vue';
 import SettingText from '@/common/ui/setting-text';
-import VmImport from './vm-import';
-import VmExport from './vm-export';
 import VmMaintenance from './vm-maintenance';
 import VmSync from './vm-sync';
 import VmMcp from './vm-mcp';

@@ -64,6 +64,7 @@ export default {
   showBadge: 'unique',
   badgeColor: '#880088',
   badgeColorBlocked: '#888888',
+  exportSettings: true,
   exportValues: true,
   exportNameTemplate: '[violentmonkey]_YYYY-MM-DD_HH.mm.ss',
   [EXPOSE]: { // use percent-encoding for '.'

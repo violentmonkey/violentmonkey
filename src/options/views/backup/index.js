@@ -1,0 +1,44 @@
+import { h, reactive } from 'vue';
+import { i18n } from '@/common';
+import { showErrorMessage, showModal } from '@/common/ui';
+import { store } from '../../utils';
+import ExportDialog from './export-dialog';
+import { loadBackup } from './import';
+import ImportDialog from './import-dialog';
+
+function showDialog(component, props) {
+  const backdrop = reactive({ close: true });
+  const modal = showModal(() => h(component, {
+    ...props,
+    backdrop,
+    onClose: () => modal.close(),
+  }), {
+    backdrop,
+    transition: 'in-out',
+  });
+}
+
+/** @param {UIScript[]} scripts */
+export function showExportDialog(scripts) {
+  showDialog(ExportDialog, { scripts });
+}
+
+/** @param {File} file */
+export async function showImportDialog(file) {
+  if (!file || store.batch || document.querySelector('.backup-dialog')) return;
+  try {
+    const backup = await loadBackup(file);
+    if (!backup.scriptTimes.size && !backup.vm.settings) throw i18n('labelNoSearchScripts');
+    showDialog(ImportDialog, { backup });
+  } catch (err) {
+    showErrorMessage(err);
+  }
+}
+
+export function pickBackup() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.zip';
+  input.onchange = () => showImportDialog(input.files[0]);
+  input.click();
+}

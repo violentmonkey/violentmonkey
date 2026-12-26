@@ -1,6 +1,6 @@
 <template>
-  <section class="mb-1c">
-    <h3 v-text="i18n('labelSync')" :class="{ bright: store.isEmpty === 1 }" />
+  <section class="mb-1c" ref="$el">
+    <h3 v-text="i18n('labelSync')" :class="{ bright: store.showSync }" />
     <div class="flex flex-wrap center-items mr-2c">
       <div class="flex center-items">
         <span class="mr-1" v-text="i18n('labelSyncService')"></span>
@@ -271,7 +271,7 @@ import { resolveGitServer } from '@/common/git-sync';
 import hookSetting from '@/common/hook-setting';
 import { sendCmdDirectly } from '@/common/messaging';
 import options from '@/common/options';
-import { computed, ref, watchEffect } from 'vue';
+import { computed, nextTick, onActivated, onDeactivated, ref, watchEffect } from 'vue';
 import { vTooltip } from '@/common/ui/tooltip';
 import SettingCheck from '@/common/ui/setting-check';
 import { store } from '../../utils';
@@ -310,6 +310,7 @@ const SYNC_NONE = {
 };
 
 //#region refs
+const $el = ref();
 const rAuthType = ref();
 const rCanAuthorize = ref();
 const rCanRevoke = ref();
@@ -328,6 +329,14 @@ const rUrlInvalid = computed(
   () => !!rUserConfig.value?.[REPO_URL]?.trim() && !rServer.value,
 );
 //#endregion
+onActivated(async () => {
+  if (!store.showSync) return;
+  await nextTick(); // let the app restore the scroll position first
+  $el.value.scrollIntoView();
+});
+onDeactivated(() => {
+  store.showSync = false;
+});
 hookSetting(SYNC_CURRENT, (value) => {
   rCurrentName.value = value || '';
 });

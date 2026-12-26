@@ -25,6 +25,9 @@ batchActionEnable:
 batchActionEnableConfirm:
   description: Tooltip for batch enable (confirm click).
   message: Confirm enabling all scripts
+batchActionExport:
+  description: Tooltip for batch export.
+  message: Export all scripts
 batchActionRemove:
   description: Tooltip for batch remove (first click).
   message: Remove all scripts
@@ -483,12 +486,6 @@ labelAutoUpdate:
   description: Option to allow automatically checking scripts for updates
   message: Check for script updates every $1 day(s), use 0 to disable
   touched: false
-labelBackup:
-  description: Label of the import/export section in settings.
-  message: Backup
-labelBackupMaintenance:
-  description: Label of the import/export/maintenance section in settings.
-  message: Backup and maintenance
 labelBadge:
   description: Label for option to show number on badge.
   message: 'Badge:'
@@ -579,6 +576,9 @@ labelExcludeMatch:
 labelExportScriptData:
   description: Option to export script data along with scripts.
   message: Export script data
+labelExportSettings:
+  description: Option to export settings along with scripts.
+  message: Export settings
 labelExposeStatus:
   description: Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
   message: >-
@@ -675,6 +675,9 @@ labelLastUpdatedAt:
 labelLineNumber:
   description: Label for line number jumper.
   message: 'Line no.: '
+labelMaintenance:
+  description: Label of the maintenance section in settings.
+  message: Maintenance
 labelMatch:
   description: Label of @match rules.
   message: '@match rules'
@@ -822,6 +825,9 @@ labelSearch:
 labelSearchScript:
   description: Placeholder for script search box.
   message: Search scripts...
+labelSelectAll:
+  description: Checkbox to select/deselect all scripts when exporting/importing.
+  message: Select all
 labelSettings:
   description: Label shown on the top of settings page
   message: Settings

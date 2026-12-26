@@ -14,7 +14,6 @@ export const filtersShowAllSites = ref();
  * @prop {{}} [cache]
  * @prop {boolean} [downloads]
  * @prop {boolean} [incognito] - whether incognito is allowed
- * @prop {number} [isEmpty]
  * @prop {boolean} [needRefresh] - whether removed scripts need to be filtered from `store.scripts`
  * @prop {boolean | 'all'} [loaded]
  * @prop {number} [now]
@@ -22,6 +21,7 @@ export const filtersShowAllSites = ref();
  * @prop {UIScript} [script]
  * @prop {UIScript[]} scripts
  * @prop {UIScript[]} removedScripts
+ * @prop {boolean} [showSync] - scroll to the sync section when the settings tab is opened
  * @prop {{}[]} [sync]
  * @prop {?string[]} [tags]
  * @prop {?string} [title]
