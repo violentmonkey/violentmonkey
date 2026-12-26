@@ -16,10 +16,14 @@
                 <a class="dropdown-menu-item"
                   v-for="([text, props], i) in NEW_LINKS" :key="i" v-text="text" v-bind="props"/>
                 <a class="dropdown-menu-item" v-if="isEmpty"
-                  v-text="`${i18n('buttonImportData')} / ${i18n('labelSync')}...`"
-                  @click="store.isEmpty = 1; setLocationHash(TAB_SETTINGS)"/>
+                  :href="`#${TAB_SETTINGS}?target=sync`" v-text="`${i18n('labelSync')}...`"/>
               </template>
             </Dropdown>
+            <a class="btn-ghost" tabindex="0" :class="{ disabled: store.batch }"
+               @click="store.batch || pickBackup()"
+               v-tooltip.bottom.start="i18n('buttonImportData')">
+              <IconImport class="icon" />
+            </a>
             <a class="btn-ghost" tabindex="0" @click="handleActionUpdate(null, $event.target)"
                v-tooltip.bottom.start="i18n('updateScriptsAll')">
               <Icon name="refresh" />
@@ -28,7 +32,7 @@
           <div v-if="filteredScripts.length || state.batchAction.undo" class="btn-group filtered">
             <template v-if="filteredScripts.length">
               <a
-                v-for="({ icon, num, tooltip }, key) in batchActions" :key
+                v-for="({ icon, iconComponent, num, tooltip }, key) in batchActions" :key
                 v-tooltip.bottom.start="tooltip[state.batchAction.action === key ? 1 : 0]"
                 class="btn-ghost"
                 :class="{
@@ -39,7 +43,8 @@
                 tabindex="0"
                 @click.prevent="handleBatchAction"
               >
-                <Icon :name="icon" />
+                <Icon :name="icon" v-if="icon" />
+                <component :is="iconComponent" class="icon" v-else />
                 <sub v-text="num" v-if="num" />
                 <span class="ml-1" v-if="state.batchAction.action === key">❗</span>
               </a>
@@ -125,6 +130,7 @@
           </Dropdown>
         </div>
       </header>
+      <ImportStatus v-if="!showRecycle"/>
       <div v-if="showRecycle" class="hint mx-1 my-1 flex flex-col">
         <span v-text="i18n('hintRecycleBin')"/>
         <a v-if="store.removedScripts.length" v-text="i18n('buttonEmptyRecycleBin')" tabindex="0"
@@ -188,6 +194,7 @@ import { route } from '@/common/router';
 import { ALL_SITES_TAG } from '@/common/script';
 import { EXTERNAL_LINK_PROPS, showConfirmation, vFocus } from '@/common/ui';
 import Icon from '@/common/ui/icon';
+import IconImport from '~icons/ri/upload-2-fill';
 import IconSort from '~icons/mdi/sort-ascending';
 import SettingCheck from '@/common/ui/setting-check';
 import { onMediaWidth, NARROW_WIDTH, customCssText } from '@/common/ui/style';
@@ -195,7 +202,7 @@ import ScriptSortModes from '@/common/ui/script-sort-modes';
 import { insertTextWithUndo } from '@/common/ui/util';
 import { formatByteLength } from '@/common/util';
 import {
-  filtersShowAllSites, formatSizesStr, processScrollTop, setLocationHash, SIZE_TITLES, store,
+  filtersShowAllSites, formatSizesStr, processScrollTop, SIZE_TITLES, store,
 } from '../../utils';
 import { onHashChange, onUpdate, refreshUI, sortScripts, scheduleSearch } from './render';
 import {
@@ -211,6 +218,8 @@ import {
   selectedScript, showHotkeys, showRecycle, showVisit, sortedScripts, sortModes, state, viewTable,
 } from './vars';
 import ScriptItem from './script-item';
+import { pickBackup } from '../backup';
+import ImportStatus from '../backup/import-status';
 import Edit from '../edit';
 
 const NEW_LINKS = [

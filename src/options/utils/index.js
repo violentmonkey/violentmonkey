@@ -14,7 +14,6 @@ export const filtersShowAllSites = ref();
  * @prop {{}} [cache]
  * @prop {boolean} [downloads]
  * @prop {boolean} [incognito] - whether incognito is allowed
- * @prop {number} [isEmpty]
  * @prop {boolean} [needRefresh] - whether removed scripts need to be filtered from `store.scripts`
  * @prop {boolean | 'all'} [loaded]
  * @prop {number} [now]
@@ -65,7 +64,7 @@ export const INCOGNITO_TITLES = [
   /*1*/i18n('toggleIncognitoOnly'),
   /*?*/i18n('toggleIncognito'),
 ];
-const scrollPos = {};
+export const scrollPos = {};
 /** Prevent wrapping for big space-separated numbers */
 export const formatSizesStr = str => str.trim().replace(/\x20/g, '\xA0');
 export let K_SAVE; // deduced from the current CodeMirror keymap

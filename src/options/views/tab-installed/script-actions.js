@@ -7,10 +7,12 @@ import { trueJoin } from '@/common/string';
 import { showConfirmation, showErrorMessage } from '@/common/ui';
 import { ensureArray, readBlob } from '@/common/util';
 import { computed } from 'vue';
+import IconExport from '~icons/ri/download-2-fill';
 import { processScrollTop, runInBatch, store } from '../../utils';
+import { showExportDialog } from '../backup';
 import { onUpdate } from './render';
 import {
-  activeTags, CLICK_TAG, filteredScripts, newScriptCodeHolder, refList, REMOVE, RESTORE,
+  activeTags, CLICK_TAG, EXPORT, filteredScripts, newScriptCodeHolder, refList, REMOVE, RESTORE,
   SCROLL_DELTA, showRecycle, sortedScripts, state, TOGGLE, TOGGLE_OFF, TOGGLE_ON, UNDO, UPDATE,
 } from './vars';
 
@@ -31,6 +33,12 @@ const ALL_BATCH_ACTIONS = {
     tooltip: [i18n('batchActionUpdate'), i18n('batchActionUpdateConfirm')],
     fn: handleActionUpdate,
     [UNDO]: false,
+  },
+  [EXPORT]: {
+    iconComponent: IconExport,
+    tooltip: [i18n('buttonExportData')],
+    /** Has its own confirmation and doesn't change anything */
+    dialog: scripts => showExportDialog(scripts.filter(s => !s.config.removed)),
   },
   [REMOVE]: {
     icon: 'trash',
@@ -224,6 +232,12 @@ export function handleBatchAction(e) {
   const button = getDataBatchAction(e);
   const stateBA = state.batchAction;
   let action = button?.dataset.batchAction;
+  const { dialog } = batchActions.value[action] || {};
+  if (dialog) {
+    stateBA.action = null;
+    dialog(filteredScripts.value);
+    return;
+  }
   if (stateBA.action === action) {
     // Confirmed
     const baVal = batchActions.value[action] || {};

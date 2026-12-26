@@ -1,20 +1,28 @@
 <template>
-  <div class="export flex-1">
-    <div class="flex flex-wrap center-items mr-1c">
-      <button v-text="i18n('buttonExportData')" @click="handleExport" :disabled="exporting"/>
-      <setting-text name="exportNameTemplate" v-model="tpl" has-reset :has-save="false" :rows="1"
-                    class="tpl flex flex-1 center-items ml-1c"/>
-      <vm-date-info/>
-      <span hidden v-text="fileName"/>
+  <backup-dialog :title="i18n('buttonExportData')" @submit="handleExport" @close="emit('close')">
+    <div class="export-name">
+      <div class="flex center-items">
+        <setting-text name="exportNameTemplate" v-model="tpl" has-reset :has-save="false" :rows="1"
+                      class="flex flex-1 center-items mr-1"/>
+        <vm-date-info/>
+      </div>
+      <small class="subtle" v-text="fileName"/>
     </div>
-    <div class="mt-1">
-      <setting-check name="exportValues" :label="i18n('labelExportScriptData')" />
+    <div class="backup-dialog-options">
+      <setting-check name="exportValues" :label="i18n('labelExportScriptData')"/>
+      <setting-check name="exportSettings" :label="i18n('labelExportSettings')"/>
     </div>
-  </div>
+    <check-list :items v-model="selected"/>
+    <template #buttons>
+      <button type="submit" v-text="i18n('buttonOK')" :disabled="exporting || !selected.length"/>
+      <button type="button" v-text="i18n('buttonCancel')" @click="emit('close')"/>
+    </template>
+  </backup-dialog>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue';
+import { i18n } from '@/common';
 import { formatDate } from '@/common/date';
 import { downloadBlob } from '@/common/download';
 import { sendCmdDirectly } from '@/common/messaging';
@@ -24,8 +32,17 @@ import { getScriptName } from '@/common/script';
 import SettingCheck from '@/common/ui/setting-check';
 import SettingText from '@/common/ui/setting-text';
 import { vmZipEntryName, zipOrUnzip } from '@/common/zip';
-import VmDateInfo from './vm-date-info';
+import VmDateInfo from '../tab-settings/vm-date-info';
+import BackupDialog from './dialog';
+import CheckList from './check-list';
 
+const props = defineProps({
+  /** @type {UIScript[]} */
+  scripts: Array,
+});
+const emit = defineEmits(['close']);
+const items = props.scripts.map(({ props: { id }, $cache: { name } }) => ({ id, name }));
+const selected = ref(items.map(({ id }) => id));
 const tpl = ref();
 const exporting = ref(false);
 const fileName = computed(() => tpl.value && `${
@@ -36,6 +53,7 @@ async function handleExport() {
   try {
     exporting.value = true;
     downloadBlob(await exportData(), fileName.value);
+    emit('close');
   } finally {
     exporting.value = false;
   }
@@ -47,7 +65,8 @@ function normalizeFilename(name) {
 
 async function exportData() {
   const withValues = options.get('exportValues');
-  const items = await sendCmdDirectly('ExportZip', {
+  const exported = await sendCmdDirectly('ExportZip', {
+    ids: selected.value,
     values: withValues,
   });
   const names = {};
@@ -55,12 +74,14 @@ async function exportData() {
   const vmValues = {};
   const vm = {
     scripts: vmScripts,
-    settings: options.get(),
   };
   const files = {};
-  delete vm.settings.sync;
+  if (options.get('exportSettings')) {
+    vm.settings = options.get();
+    delete vm.settings.sync;
+  }
   if (withValues) vm.values = vmValues;
-  for (const item of items) {
+  for (const item of exported) {
     const { code, values, /**@type{VMScript}*/...script } = item;
     let name = normalizeFilename(getScriptName(script));
     if (names[name]) {
@@ -93,25 +114,22 @@ async function exportData() {
 </script>
 
 <style>
-.export {
-  .modal-content {
-    width: 13rem;
+.export-name {
+  textarea {
+    flex: 1;
+    height: auto;
+    min-width: 0;
+    resize: none;
+    white-space: nowrap;
+    overflow: hidden;
   }
-  .tpl {
-    max-width: 30em;
-    &:focus-within ~ [hidden] {
-      display: initial;
-    }
-    textarea {
-      height: auto;
-      resize: none;
-      white-space: nowrap;
-      overflow: hidden;
-      min-width: 10em;
-    }
-    button[disabled] { // Hide a disabled `reset` button
-      display: none;
-    }
+  button[disabled] { // Hide a disabled `reset` button
+    display: none;
+  }
+  small {
+    display: block;
+    margin-top: .25rem;
+    overflow-wrap: anywhere;
   }
 }
 </style>

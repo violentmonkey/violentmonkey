@@ -47,13 +47,13 @@ import { kShowRecycle, processScrollTop, setLocationHash, store } from '../utils
 import Installed from './tab-installed';
 import Settings from './tab-settings';
 import About from './tab-about';
+import { showImportDialog } from './backup';
 
 const kTabRecycle = TAB_RECYCLE; // exposing an implicit global for template
-const i18nSettings = i18n('sideMenuSettings');
 const tabs = {
   // key: [comp, long label, short label]
   '': [Installed, i18n('sideMenuInstalled'), i18n('sideMenuScripts')],
-  [TAB_SETTINGS]: [Settings, i18nSettings + ' | ' + i18n('labelBackup'), i18nSettings],
+  [TAB_SETTINGS]: [Settings, i18n('sideMenuSettings')],
   [TAB_ABOUT]: [About, i18n('sideMenuAbout')],
   [TAB_RECYCLE]: [Installed, i18n('buttonRecycleBin')],
   __proto__: null,
@@ -89,9 +89,18 @@ if (__.MV3) {
   });
 }
 addEventListener('dragover', evt => {
-  if (route.hash !== TAB_SETTINGS
-    && /^application\/(zip|x-zip-compressed)$/.test(evt.dataTransfer.items[0]?.type)) {
-    setLocationHash(TAB_SETTINGS);
+  const { items, types } = evt.dataTransfer;
+  // The real type may be unknown until the file is dropped
+  if (!store.script && types.includes('Files')
+  && /^$|[/-]zip\b|x-moz-file/.test(items[0]?.type || '')) {
+    evt.preventDefault();
+  }
+}, true);
+addEventListener('drop', evt => {
+  const file = evt.dataTransfer.files[0];
+  if (!store.script && file && /\.zip$/i.test(file.name)) {
+    evt.preventDefault();
+    showImportDialog(file);
   }
 }, true);
 addEventListener('popstate', processScrollTop); // remember pos
