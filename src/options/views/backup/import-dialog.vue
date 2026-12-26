@@ -19,6 +19,7 @@
 import { ref } from 'vue';
 import { i18n } from '@/common';
 import SettingCheck from '@/common/ui/setting-check';
+import { getSortCollator } from '@/common/ui/util';
 import { kUserJs } from '@/common/zip';
 import { store } from '../../utils';
 import BackupDialog from './dialog';
@@ -30,15 +31,19 @@ const props = defineProps({
 });
 const emit = defineEmits(['close']);
 const withSettings = ref();
-const items = [...props.backup.scriptTimes.keys()]
-  .map(id => ({ id, name: id.slice(0, -kUserJs.length) }));
-const selected = ref(items.map(({ id }) => id));
+const collator = getSortCollator();
+const ids = [...props.backup.scriptTimes.keys()];
+const items = ids
+  .map(id => ({ id, name: id.slice(0, -kUserJs.length) }))
+  .sort((a, b) => collator.compare(a.name, b.name));
+const selected = ref(ids);
 let submitted;
 
 function onSubmit() {
   if (submitted) return; // the dialog is still shown while it's fading out
   submitted = true;
-  startImport(props.backup, selected.value);
+  // Keeping the order in the zip as it's used for scripts without a stored position
+  startImport(props.backup, ids.filter(id => selected.value.includes(id)));
   emit('close');
 }
 </script>
