@@ -16,8 +16,7 @@
                 <a class="dropdown-menu-item"
                   v-for="([text, props], i) in NEW_LINKS" :key="i" v-text="text" v-bind="props"/>
                 <a class="dropdown-menu-item" v-if="isEmpty"
-                  tabindex="0" v-text="`${i18n('labelSync')}...`"
-                  @click="store.showSync = true; setLocationHash(TAB_SETTINGS)"/>
+                  :href="`#${TAB_SETTINGS}?target=sync`" v-text="`${i18n('labelSync')}...`"/>
               </template>
             </Dropdown>
             <a class="btn-ghost" tabindex="0" :class="{ disabled: store.batch }"
@@ -203,7 +202,7 @@ import ScriptSortModes from '@/common/ui/script-sort-modes';
 import { insertTextWithUndo } from '@/common/ui/util';
 import { formatByteLength } from '@/common/util';
 import {
-  filtersShowAllSites, formatSizesStr, processScrollTop, setLocationHash, SIZE_TITLES, store,
+  filtersShowAllSites, formatSizesStr, processScrollTop, SIZE_TITLES, store,
 } from '../../utils';
 import { onHashChange, onUpdate, refreshUI, sortScripts, scheduleSearch } from './render';
 import {

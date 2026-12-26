@@ -21,7 +21,6 @@ export const filtersShowAllSites = ref();
  * @prop {UIScript} [script]
  * @prop {UIScript[]} scripts
  * @prop {UIScript[]} removedScripts
- * @prop {boolean} [showSync] - scroll to the sync section when the settings tab is opened
  * @prop {{}[]} [sync]
  * @prop {?string[]} [tags]
  * @prop {?string} [title]

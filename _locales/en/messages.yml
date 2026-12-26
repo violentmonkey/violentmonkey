@@ -413,6 +413,11 @@ headerRecycleBin:
 helpForLocalFile:
   description: Label of the checkbox.
   message: Show help when a local script can't be installed
+hintBackupMoved:
+  description: Temporary hint in the Maintenance section of settings, where import/export used to be.
+  message: >-
+    Import and export are now in the toolbar of the script list. You can also
+    drop a zip file on this page to import it.
 hintForBatchAction:
   description: Hint shown next to the buttons for batch actions.
   message: for $1 matching scripts
