@@ -1,5 +1,5 @@
 <template>
-  <details class="check-list" :open>
+  <details class="check-list">
     <summary>
       <input type="checkbox" :title="i18n('labelSelectAll')" :aria-label="i18n('labelSelectAll')"
              :checked="model.length === items.length"
@@ -24,8 +24,6 @@ import IconChevron from '~icons/mdi/chevron-down';
 defineProps({
   /** @type {{ id: string | number, name: string }[]} */
   items: Array,
-  /** Whether the list is initially expanded */
-  open: Boolean,
 });
 /** ids of the checked items */
 const model = defineModel({ type: Array });

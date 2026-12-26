@@ -1,7 +1,7 @@
 <template>
   <backup-dialog :title="i18n('buttonImportData')" @submit="onSubmit" @close="emit('close')">
     <div class="subtle" style="overflow-wrap: anywhere" v-text="backup.file.name"/>
-    <check-list v-if="items.length" :items open v-model="selected"/>
+    <check-list v-if="items.length" :items v-model="selected"/>
     <div class="backup-dialog-options">
       <setting-check name="importScriptData" :label="i18n('labelImportScriptData')"/>
       <setting-check name="importSettings" :label="i18n('labelImportSettings')"
