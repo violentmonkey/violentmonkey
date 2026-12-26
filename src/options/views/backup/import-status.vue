@@ -54,6 +54,9 @@ const allDone = computed(() => status.value.done === status.value.total);
   .ml-auto {
     margin-left: auto;
   }
+  .has-error {
+    color: var(--error-color);
+  }
   @media (max-width: 640px) {
     top: 8rem; // the header is wrapped
   }
