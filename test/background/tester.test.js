@@ -1,5 +1,6 @@
 import {
-  ERR_GLOB_HOST_SUFFIX, MatchTest, resetBlacklist, testBlacklist, testScript, testScriptDetailed,
+  ERR_GLOB_HOST_SUFFIX, MatchTest, resetBlacklist, resetBlacklistNet, testBlacklist,
+  testBlacklistNet, testScript, testScriptDetailed,
 } from '@/background/utils/tester';
 import cache from '@/background/utils/cache';
 import { ERR_BAD_PATTERN } from '@/common/consts';
@@ -613,5 +614,27 @@ www.google.com
       expect(testBlacklist(url)).toBeTruthy();
     });
     expect(testBlacklist('http://www.google.com/')).toBeFalsy();
+  });
+
+  test('should apply the first matching rule', () => {
+    const url = 'https://www.google.com/';
+    resetBlacklist(`\
+@match *://www.google.com/*
+www.google.com
+`);
+    expect(testBlacklist(url)).toBeFalsy();
+    resetBlacklist(`\
+www.google.com
+@match *://www.google.com/*
+`);
+    expect(testBlacklist(url)).toBe('www.google.com');
+  });
+
+  test('should not be affected by the same rule in the other blacklist', () => {
+    const url = 'https://www.google.com/';
+    resetBlacklist('www.google.com');
+    resetBlacklistNet('@match *://www.google.com/*');
+    expect(testBlacklist(url)).toBe('www.google.com');
+    expect(testBlacklistNet(url)).toBeFalsy();
   });
 });
