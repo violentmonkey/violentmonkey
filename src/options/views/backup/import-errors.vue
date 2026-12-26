@@ -1,7 +1,7 @@
 <template>
   <backup-dialog :title="i18n('buttonImportData')" @submit="emit('close')" @close="emit('close')">
     <div class="import-errors">
-      <div v-for="({ type, name, text }, i) in errors" :key="i" :data-type="type">
+      <div v-for="({ name, text }, i) in errors" :key="i">
         <span v-text="name" v-if="name"/>
         <span v-text="text"/>
       </div>
@@ -17,7 +17,7 @@ import { i18n } from '@/common';
 import BackupDialog from './dialog';
 
 defineProps({
-  /** @type {{ text: string, name: string, type: string }[]} */
+  /** @type {{ text: string, name: string }[]} */
   errors: Array,
 });
 const emit = defineEmits(['close']);
@@ -27,7 +27,6 @@ const emit = defineEmits(['close']);
 .import-errors {
   white-space: pre-wrap;
   font-size: 90%;
-  color: #c80;
   > div {
     display: flex;
     gap: 1em;
@@ -38,17 +37,6 @@ const emit = defineEmits(['close']);
     flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
-  }
-  [data-type="critical"] {
-    color: #fff;
-    background-color: red;
-    font-weight: bold;
-  }
-  [data-type="script"] {
-    color: red;
-  }
-  @media (prefers-color-scheme: dark) {
-    color: #a83;
   }
 }
 </style>

@@ -25,7 +25,7 @@ const createStatus = total => reactive({
   total,
   depsDone: 0,
   depsTotal: 0,
-  /** @type {{ text: string, name: string, type: string }[]} */
+  /** @type {{ text: string, name: string }[]} */
   errors: [],
 });
 
@@ -104,7 +104,7 @@ async function importBackup(backup, selected, status) {
         files[jsonName] = JSON.parse(files[jsonName]);
         names.push(jsonName);
       } catch (e) {
-        report(e, jsonName, null);
+        report(e, jsonName);
       }
     }
   }
@@ -159,7 +159,7 @@ async function importBackup(backup, selected, status) {
       uriMap[name] = (await sendCmdDirectly('ParseScript', data)).update.props.uri;
       status.done += 1;
     } catch (e) {
-      report(e, filename, 'script');
+      report(e, filename);
     }
   }
   function readScriptOptions(filename) {
@@ -203,8 +203,8 @@ async function importBackup(backup, selected, status) {
     if (uriMap[name]) values[uriMap[name]] = files[filename].data;
     files[filename] = '';
   }
-  function report(text, name, type = 'critical') {
-    status.errors.push({ text, name, type });
+  function report(text, name) {
+    status.errors.push({ text, name });
   }
   function toStringArray(data) {
     return ensureArray(data).filter(item => typeof item === 'string');

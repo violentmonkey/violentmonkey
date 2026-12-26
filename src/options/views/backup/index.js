@@ -34,7 +34,7 @@ export async function showImportDialog(file) {
   }
 }
 
-/** @param {{ text: string, name: string, type: string }[]} errors */
+/** @param {{ text: string, name: string }[]} errors */
 export function showImportErrors(errors) {
   showDialog(ImportErrors, { errors });
 }
