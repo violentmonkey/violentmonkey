@@ -244,6 +244,7 @@ import IconCloudUpload from '~icons/mdi/cloud-upload';
 import IconCloudDownload from '~icons/mdi/cloud-download';
 import IconSync from '~icons/mdi/sync';
 import { i18n } from '@/common';
+import { TAB_SETTINGS } from '@/common/consts';
 import {
   ACCESS_KEY_ID,
   ANONYMOUS,
@@ -272,10 +273,10 @@ import hookSetting from '@/common/hook-setting';
 import { sendCmdDirectly } from '@/common/messaging';
 import options from '@/common/options';
 import { route } from '@/common/router';
-import { computed, nextTick, onActivated, ref, watchEffect } from 'vue';
+import { computed, onActivated, ref, watchEffect } from 'vue';
 import { vTooltip } from '@/common/ui/tooltip';
 import SettingCheck from '@/common/ui/setting-check';
-import { store } from '../../utils';
+import { scrollPos, store } from '../../utils';
 import {
   SYNC_AUTHORIZED,
   SYNC_AUTHORIZING,
@@ -331,10 +332,9 @@ const rUrlInvalid = computed(
 );
 //#endregion
 const isTarget = computed(() => route.query.target === 'sync');
-onActivated(async () => {
-  if (!isTarget.value) return;
-  await nextTick(); // let the app restore the scroll position first
-  $el.value.scrollIntoView();
+onActivated(() => {
+  // The app will restore this position in nextTick
+  if (isTarget.value) scrollPos[TAB_SETTINGS] = $el.value.offsetTop;
 });
 hookSetting(SYNC_CURRENT, (value) => {
   rCurrentName.value = value || '';
