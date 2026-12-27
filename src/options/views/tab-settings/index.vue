@@ -47,14 +47,14 @@
         <setting-check name="notifyUpdatesGlobal" :label="i18n('labelNotifyUpdatesGlobal')" />
       </div>
     </section>
+    <vm-sync/>
+    <vm-mcp/>
     <section class="mb-2c">
       <h3 v-text="i18n('labelMaintenance')"/>
       <vm-maintenance/>
       <!-- TODO: remove after a few releases -->
       <p class="subtle" v-text="i18n('hintBackupMoved')"/>
     </section>
-    <vm-sync></vm-sync>
-    <vm-mcp/>
     <details v-for="(obj, key) in {showAdvanced: settings}" :key :open="obj[key]">
       <summary class="h3" @click.prevent="obj[key] = !obj[key]">
         <h2 v-text="i18n('labelAdvanced')" class="inline-block"/>
