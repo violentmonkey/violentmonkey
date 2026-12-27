@@ -36,6 +36,7 @@
     "@babel/preset-env": "^7.29.7",
     "@babel/preset-typescript": "^7.29.7",
     "@iconify-json/mdi": "^1.2.3",
+    "@iconify-json/ri": "^1.2.10",
     "@iconify-json/tabler": "^1.2.49",
     "@iconify-json/tdesign": "^1.2.20",
     "@types/chrome": "^0.3.10",

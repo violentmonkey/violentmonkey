@@ -159,6 +159,9 @@ buttonSaved:
 buttonShowEditorState:
   description: Button to show the list of currently used CodeMirror options.
   message: Show editor state
+buttonShowErrors:
+  description: Button to show errors after an import.
+  message: Show errors
 buttonSupport:
   description: Button to open support page.
   message: Support page
@@ -410,6 +413,11 @@ headerRecycleBin:
 helpForLocalFile:
   description: Label of the checkbox.
   message: Show help when a local script can't be installed
+hintBackupMoved:
+  description: Temporary hint in the Maintenance section of settings, where import/export used to be.
+  message: >-
+    Import and export are now in the toolbar of the script list. You can also
+    drop a zip file on this page to import it.
 hintForBatchAction:
   description: Hint shown next to the buttons for batch actions.
   message: for $1 matching scripts
@@ -483,12 +491,6 @@ labelAutoUpdate:
   description: Option to allow automatically checking scripts for updates
   message: Check for script updates every $1 day(s), use 0 to disable
   touched: false
-labelBackup:
-  description: Label of the import/export section in settings.
-  message: Backup
-labelBackupMaintenance:
-  description: Label of the import/export/maintenance section in settings.
-  message: Backup and maintenance
 labelBadge:
   description: Label for option to show number on badge.
   message: 'Badge:'
@@ -579,6 +581,9 @@ labelExcludeMatch:
 labelExportScriptData:
   description: Option to export script data along with scripts.
   message: Export script data
+labelExportSettings:
+  description: Option to export settings along with scripts.
+  message: Export settings
 labelExposeStatus:
   description: Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
   message: >-
@@ -675,6 +680,9 @@ labelLastUpdatedAt:
 labelLineNumber:
   description: Label for line number jumper.
   message: 'Line no.: '
+labelMaintenance:
+  description: Label of the maintenance section in settings.
+  message: Maintenance
 labelMatch:
   description: Label of @match rules.
   message: '@match rules'
@@ -822,6 +830,9 @@ labelSearch:
 labelSearchScript:
   description: Placeholder for script search box.
   message: Search scripts...
+labelSelectAll:
+  description: Checkbox to select/deselect all scripts when exporting/importing.
+  message: Select all
 labelSettings:
   description: Label shown on the top of settings page
   message: Settings

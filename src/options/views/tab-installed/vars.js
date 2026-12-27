@@ -27,6 +27,7 @@ export const RENDER_ALL = 1e9;
 // script actions
 export const CLICK_TAG = 'clickTag';
 export const EDIT = 'edit';
+export const EXPORT = 'export';
 export const REMOVE = 'remove';
 export const RESTORE = 'restore';
 export const SCROLL_DELTA = 'scrollDelta';

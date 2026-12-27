@@ -88,10 +88,10 @@ addOwnCommands({
   /** @return {VMScript} */
   GetScript: getScript,
   GetSizes: getSizes,
-  async ExportZip({ values }) {
+  async ExportZip({ ids, values }) {
     if (storageChanging) await storageChanging;
     // Freezing the contents for the duration of async storage read.
-    const scripts = deepCopy(aliveScripts);
+    const scripts = deepCopy(aliveScripts.filter(({ props }) => ids.includes(props.id)));
     const keys = [];
     for (const { props: { id } } of scripts) {
       keys.push(S_CODE_PRE + id);
