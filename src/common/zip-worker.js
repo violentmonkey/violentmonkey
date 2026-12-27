@@ -10,7 +10,7 @@ global.onmessage = onClientMessage.bind(null, async ({ data: [data, names] }) =>
     const buf = await (__.MV3 ? data.arrayBuffer() : data.arrayBuffer?.() || readBlob(data, true));
     const files = unzipSync(new Uint8Array(buf), {
       filter: ({ name: filename, mtime, originalSize }) => originalSize < 100e6 && (
-        names ? names.includes(filename) :
+        names ? names.has(filename) :
         filename.toLowerCase() === vmZipEntryName ? vm = filename :
         filename.endsWith(kUserJs) && scriptTimes.set(filename, mtime) && false
       ),

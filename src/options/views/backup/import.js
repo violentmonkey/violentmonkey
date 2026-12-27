@@ -67,10 +67,10 @@ async function importBackup(backup, selected, status) {
   const importScriptData = options.get('importScriptData');
   let files = {};
   if (selected.length) try {
-    [, files] = await zipOrUnzip(file, selected.flatMap(filename => {
+    [, files] = await zipOrUnzip(file, new Set(selected.flatMap(filename => {
       const name = filename.slice(0, -kUserJs.length);
       return [filename, name + kOptionsJson, importScriptData && name + kStorageJson];
-    }).filter(Boolean));
+    }).filter(Boolean)));
   } catch (err) {
     report(err, file.name); // e.g. the file was moved or changed after opening the dialog
     return;

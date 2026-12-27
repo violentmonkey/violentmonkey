@@ -8,7 +8,7 @@ export const kStorageJson = '.storage.json';
 
 /**
  * @param {Blob | import('fflate').Zippable} data
- * @param {string[]} [names] - files to unzip; if omitted, only the manifest is unzipped
+ * @param {Set<string>} [names] - files to unzip; if omitted, only the manifest is unzipped
  */
 export async function zipOrUnzip(data, names) {
   const path = __.PUBLIC_LIB + 'zip-worker.js';
