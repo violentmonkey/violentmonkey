@@ -17,10 +17,6 @@ module.exports = {
     }],
   ],
   plugins: [
-    isTest && ['@babel/plugin-transform-runtime', {
-      useESModules: false,
-      version: '^7.5.0',
-    }],
     isTest && ['babel-plugin-module-resolver', {
       alias,
       extensions,
