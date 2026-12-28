@@ -56,7 +56,10 @@ export const {
   reset: resetBlacklist,
   test: testBlacklist,
 } = blacklist[BLACKLIST];
-export const testBlacklistNet = blacklist[BLACKLIST_NET].test;
+export const {
+  reset: resetBlacklistNet,
+  test: testBlacklistNet,
+} = blacklist[BLACKLIST_NET];
 // Context start
 let batchErrors;
 let curUrl;
@@ -397,9 +400,11 @@ function CreateBlacklist() {
         const m = (isInc || mode === '@exclude') && emplace(cacheInc, rule, autoReg)
           || !mode && !rule.includes('/') && emplace(cacheMat, `*://${rule}/*`, MatchTest.try) // domain
           || emplace(cacheMat, rule, MatchTest.try); // @match and @exclude-match
-        m.reject = !(mode === '@match' || isInc); // @include and @match = whitelist
-        m.text = text;
-        rules.push(m);
+        rules.push({
+          m, // cached and shared with other scripts and lists, so it must not be modified
+          reject: !(mode === '@match' || isInc), // @include and @match = whitelist
+          text,
+        });
       } catch (err) {
         errors.push(err);
       }
@@ -413,7 +418,7 @@ function CreateBlacklist() {
     let res = cache[url];
     if (res === undefined) {
       if (curUrl !== url) setContext(url);
-      res = rules.find(m => m.test(url));
+      res = rules.find(rule => rule.m.test(url));
       res = res?.reject && res.text;
       updateCache(url, res || false);
     }
