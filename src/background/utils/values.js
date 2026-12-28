@@ -1,7 +1,7 @@
 import { isEmpty, keepAlive, makePause } from '@/common';
 import { VALUES } from '@/common/consts';
 import { sendTabCmd } from '@/common/messaging';
-import { forEachEntry, forEachValue, nest, objectGet, objectSet } from '@/common/object';
+import { forEachEntry, forEachValue } from '@/common/object';
 import { isGmStorageGranted } from '@/common/script';
 import { getScript } from './db';
 import { addOwnCommands, addPublicCommands } from './init';
@@ -10,7 +10,7 @@ import storage, { S_VALUE, S_VALUE_PRE } from './storage';
 import { cachedStorageApi } from './storage-cache';
 import { getFrameDocIdAsObj, getFrameDocIdFromSrc } from './tabs';
 
-/** { scriptId: { tabId: { frameId: {key: raw}, ... }, ... } } */
+/** @type {{ [scriptId:string]: { [tabId:string]: { [frameId:string]: { [key:string]: ?string}}}}}*/
 const openers = {};
 const keepers = {};
 let chain = Promise.resolve();
@@ -20,7 +20,7 @@ let toSend = {};
 
 addOwnCommands({
   async GetValueStore(id, { tab }) {
-    const frames = nest(nest(openers, id), tab.id);
+    const frames = (openers[id] ||= {})[tab.id] ||= {};
     const values = frames[0] ||= await storage[S_VALUE].getOne(id) || {};
     return values;
   },
@@ -44,10 +44,10 @@ addOwnCommands({
 addPublicCommands({
   UpdateValue(what, src) {
     for (const id in what) {
-      const values = objectGet(openers, [id, src.tab.id, getFrameDocIdFromSrc(src)]);
+      const values = openers[id]?.[src.tab.id]?.[getFrameDocIdFromSrc(src)];
       // preventing the weird case of message arriving after the page navigated
       if (!values) return;
-      const hub = nest(toSend, id);
+      const hub = toSend[id] ||= {};
       const data = what[id];
       for (const key in data) {
         const raw = data[key];
@@ -95,7 +95,7 @@ export async function addValueOpener(injectedScripts, tabId, frameId) {
     const values = valuesById
       ? valuesById[id] || id in scriptMap && isGmStorageGranted(scriptMap[id].meta) && {}
       : script[VALUES];
-    if (values) objectSet(openers, [id, tabId, frameId], Object.assign({}, values));
+    if (values) ((openers[id] ||= {})[tabId] ||= {})[frameId] = { ...values };
     else delete openers[id];
   }
 }
@@ -122,10 +122,9 @@ function commit(flushNow) {
 async function broadcast() {
   const toTabs = {};
   let num = 0;
-  toSend::forEachEntry(groupByTab, toTabs);
+  groupByTab(toTabs);
   toSend = {};
   for (const [tabId, frames] of Object.entries(toTabs)) {
-    if (tabId < 0) continue; // value editor
     for (const [frameId, toFrame] of Object.entries(frames)) {
       if (!isEmpty(toFrame)) {
         // Not awaiting because the tab may be busy/sleeping
@@ -151,21 +150,23 @@ function addDeletedKeys(id, store) {
   return res || store;
 }
 
-/** @this {Object} accumulator */
-function groupByTab([id, valuesToSend]) {
-  const entriesToSend = Object.entries(valuesToSend);
-  openers[id]::forEachEntry(([tabId, frames]) => {
-    // Script values editor watches for changes differently, so only its copy is updated here,
-    // otherwise its next UpdateValue would write the old values
-    const toFrames = tabId < 0 ? {} : nest(this, tabId);
-    frames::forEachEntry(([frameId, last]) => {
-      const toScript = nest(nest(toFrames, frameId), id);
-      entriesToSend.forEach(([key, raw]) => {
-        if (raw !== last[key]) {
-          if (raw) last[key] = raw; else delete last[key];
-          toScript[key] = raw;
+function groupByTab(toTabs) {
+  for (const id in toSend) {
+    const entriesToSend = Object.entries(toSend[id]);
+    if (!entriesToSend.length) continue;
+    for (const [tabId, frames] of Object.entries(openers[id])) {
+      // Script values editor watches for changes differently, so only its copy is updated here,
+      // otherwise its next UpdateValue would write the old values
+      const toFrames = tabId < 0 ? {} : toTabs[tabId] ||= {};
+      for (const [frameId, last] of Object.entries(frames)) {
+        const toScript = (toFrames[frameId] ||= {})[id] ||= {};
+        for (const [key, raw] of entriesToSend) {
+          if (raw !== last[key]) {
+            if (raw) last[key] = raw; else delete last[key];
+            toScript[key] = raw;
+          }
         }
-      });
-    });
-  });
+      }
+    }
+  }
 }
