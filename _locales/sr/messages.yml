@@ -159,6 +159,9 @@ buttonSaved:
 buttonShowEditorState:
   description: Button to show the list of currently used CodeMirror options.
   message: Прикажи подешавања уређивача
+buttonShowErrors:
+  description: Button to show errors after an import.
+  message: ''
 buttonSupport:
   description: Button to open support page.
   message: Страница подршке
@@ -392,6 +395,11 @@ headerRecycleBin:
 helpForLocalFile:
   description: Label of the checkbox.
   message: ''
+hintBackupMoved:
+  description: >-
+    Temporary hint in the Maintenance section of settings, where import/export
+    used to be.
+  message: ''
 hintForBatchAction:
   description: Hint shown next to the buttons for batch actions.
   message: за $1 одговарајуће скрипте
@@ -466,12 +474,6 @@ labelAutoUpdate:
   description: Option to allow automatically checking scripts for updates
   message: ''
   touched: false
-labelBackup:
-  description: Label of the import/export section in settings.
-  message: ''
-labelBackupMaintenance:
-  description: Label of the import/export/maintenance section in settings.
-  message: Прављење резервних копија и одржавање
 labelBadge:
   description: Label for option to show number on badge.
   message: 'Приказ на значки:'
@@ -562,6 +564,9 @@ labelExcludeMatch:
 labelExportScriptData:
   description: Option to export script data along with scripts.
   message: Извези податке скрипти
+labelExportSettings:
+  description: Option to export settings along with scripts.
+  message: ''
 labelExposeStatus:
   description: Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
   message: Изложите инсталирану верзију на сајтовима каталога корисничких скрипта:$1
@@ -644,6 +649,9 @@ labelLastUpdatedAt:
 labelLineNumber:
   description: Label for line number jumper.
   message: 'Број линије:'
+labelMaintenance:
+  description: Label of the maintenance section in settings.
+  message: ''
 labelMatch:
   description: Label of @match rules.
   message: Правила подударања
@@ -789,6 +797,9 @@ labelSearch:
 labelSearchScript:
   description: Placeholder for script search box.
   message: Претрага скрипти...
+labelSelectAll:
+  description: Checkbox to select/deselect all scripts when exporting/importing.
+  message: ''
 labelSettings:
   description: Label shown on the top of settings page
   message: Подешавања
