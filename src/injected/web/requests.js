@@ -19,6 +19,13 @@ const EVENTS_TO_NOTIFY = [
   'readystatechange',
   'timeout',
 ];
+/** Events that settle the promise in async mode, only the first one counts */
+const EVENTS_TO_SETTLE = [
+  'abort',
+  ERROR,
+  LOAD,
+  'timeout',
+];
 const OPTS_TO_KEEP = [
   'context',
   kResponseType,
@@ -223,9 +230,12 @@ export function onRequestCreate(opts, context, fileName) {
   }
   if (context.async) {
     const { resolve, reject } = res = SafePromiseWithResolvers();
-    const { [LOAD]: onload, [ERROR]: onerror } = cb[0];
-    cb[0][LOAD] = onload ? v => { resolve(v); onload(v); } : (events[0][LOAD] = true, resolve);
-    cb[0][ERROR] = onerror ? v => { reject(v); onerror(v); } : (events[0][ERROR] = true, reject);
+    for (const key of EVENTS_TO_SETTLE) {
+      const settle = key === LOAD ? resolve : reject;
+      const userCb = cb[0][key];
+      cb[0][key] = userCb ? v => { settle(v); userCb(v); } : settle;
+      events[0][key] = true;
+    }
     res = res.promise;
   } else {
     res = {};
