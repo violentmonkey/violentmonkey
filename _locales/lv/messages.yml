@@ -159,6 +159,9 @@ buttonSaved:
 buttonShowEditorState:
   description: Button to show the list of currently used CodeMirror options.
   message: Rādīt redaktora stāvokli
+buttonShowErrors:
+  description: Button to show errors after an import.
+  message: ''
 buttonSupport:
   description: Button to open support page.
   message: Atbalsta lapa
@@ -370,6 +373,11 @@ headerRecycleBin:
 helpForLocalFile:
   description: Label of the checkbox.
   message: Rādīt palīdzību, kad vietēju skriptu nevar uzstādīt
+hintBackupMoved:
+  description: >-
+    Temporary hint in the Maintenance section of settings, where import/export
+    used to be.
+  message: ''
 hintForBatchAction:
   description: Hint shown next to the buttons for batch actions.
   message: $1 atbilstošus skriptus
@@ -440,12 +448,6 @@ labelAutoUpdate:
   description: Option to allow automatically checking scripts for updates
   message: ''
   touched: false
-labelBackup:
-  description: Label of the import/export section in settings.
-  message: Rezerves kopēšana
-labelBackupMaintenance:
-  description: Label of the import/export/maintenance section in settings.
-  message: Rezerves kopēšana un apkope
 labelBadge:
   description: Label for option to show number on badge.
   message: ''
@@ -536,6 +538,9 @@ labelExcludeMatch:
 labelExportScriptData:
   description: Option to export script data along with scripts.
   message: Izgūt skripta datus
+labelExportSettings:
+  description: Option to export settings along with scripts.
+  message: ''
 labelExposeStatus:
   description: Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
   message: ''
@@ -618,6 +623,9 @@ labelLastUpdatedAt:
 labelLineNumber:
   description: Label for line number jumper.
   message: 'Rindas Nr.: '
+labelMaintenance:
+  description: Label of the maintenance section in settings.
+  message: ''
 labelMatch:
   description: Label of @match rules.
   message: ''
@@ -763,6 +771,9 @@ labelSearch:
 labelSearchScript:
   description: Placeholder for script search box.
   message: Meklēt skriptus...
+labelSelectAll:
+  description: Checkbox to select/deselect all scripts when exporting/importing.
+  message: ''
 labelSettings:
   description: Label shown on the top of settings page
   message: Iestatījumi

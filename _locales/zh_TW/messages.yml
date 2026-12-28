@@ -157,6 +157,9 @@ buttonSaved:
 buttonShowEditorState:
   description: Button to show the list of currently used CodeMirror options.
   message: 顯示編輯器狀態
+buttonShowErrors:
+  description: Button to show errors after an import.
+  message: ''
 buttonSupport:
   description: Button to open support page.
   message: 技術支援
@@ -383,6 +386,11 @@ headerRecycleBin:
 helpForLocalFile:
   description: Label of the checkbox.
   message: 無法安裝本機腳本時顯示說明
+hintBackupMoved:
+  description: >-
+    Temporary hint in the Maintenance section of settings, where import/export
+    used to be.
+  message: ''
 hintForBatchAction:
   description: Hint shown next to the buttons for batch actions.
   message: 對 $1 個符合的腳本
@@ -456,12 +464,6 @@ labelAutoUpdate:
   description: Option to allow automatically checking scripts for updates
   message: 每 $1 天檢查腳本更新，設定為 0 則停用
   touched: false
-labelBackup:
-  description: Label of the import/export section in settings.
-  message: 備份
-labelBackupMaintenance:
-  description: Label of the import/export/maintenance section in settings.
-  message: 備份與維護
 labelBadge:
   description: Label for option to show number on badge.
   message: 徽章顯示：
@@ -552,6 +554,9 @@ labelExcludeMatch:
 labelExportScriptData:
   description: Option to export script data along with scripts.
   message: 匯出腳本資料
+labelExportSettings:
+  description: Option to export settings along with scripts.
+  message: ''
 labelExposeStatus:
   description: Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
   message: 在使用者腳本目錄網站上顯示已安裝版本：$1
@@ -638,6 +643,9 @@ labelLastUpdatedAt:
 labelLineNumber:
   description: Label for line number jumper.
   message: 行號：
+labelMaintenance:
+  description: Label of the maintenance section in settings.
+  message: ''
 labelMatch:
   description: Label of @match rules.
   message: '@match 規則'
@@ -783,6 +791,9 @@ labelSearch:
 labelSearchScript:
   description: Placeholder for script search box.
   message: 搜尋腳本…
+labelSelectAll:
+  description: Checkbox to select/deselect all scripts when exporting/importing.
+  message: ''
 labelSettings:
   description: Label shown on the top of settings page
   message: 設定

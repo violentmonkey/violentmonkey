@@ -157,6 +157,9 @@ buttonSaved:
 buttonShowEditorState:
   description: Button to show the list of currently used CodeMirror options.
   message: Bewerkstatus tonen
+buttonShowErrors:
+  description: Button to show errors after an import.
+  message: ''
 buttonSupport:
   description: Button to open support page.
   message: Ondersteuningspagina
@@ -405,6 +408,11 @@ headerRecycleBin:
 helpForLocalFile:
   description: Label of the checkbox.
   message: ''
+hintBackupMoved:
+  description: >-
+    Temporary hint in the Maintenance section of settings, where import/export
+    used to be.
+  message: ''
 hintForBatchAction:
   description: Hint shown next to the buttons for batch actions.
   message: voor $1 overeenkomende scripts
@@ -478,12 +486,6 @@ labelAutoUpdate:
   description: Option to allow automatically checking scripts for updates
   message: Elke $1 dag(en) controleren op updates (0 = uitschakelen)
   touched: false
-labelBackup:
-  description: Label of the import/export section in settings.
-  message: Back-ups
-labelBackupMaintenance:
-  description: Label of the import/export/maintenance section in settings.
-  message: Reservekopie en onderhoud
 labelBadge:
   description: Label for option to show number on badge.
   message: 'Embleem:'
@@ -574,6 +576,9 @@ labelExcludeMatch:
 labelExportScriptData:
   description: Option to export script data along with scripts.
   message: Scriptgegevens exporteren
+labelExportSettings:
+  description: Option to export settings along with scripts.
+  message: ''
 labelExposeStatus:
   description: Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
   message: 'Geïnstalleerde versies tonen aan gebruikersscriptsites: $1'
@@ -663,6 +668,9 @@ labelLastUpdatedAt:
 labelLineNumber:
   description: Label for line number jumper.
   message: 'Regelnummer: '
+labelMaintenance:
+  description: Label of the maintenance section in settings.
+  message: ''
 labelMatch:
   description: Label of @match rules.
   message: '@match-regels'
@@ -808,6 +816,9 @@ labelSearch:
 labelSearchScript:
   description: Placeholder for script search box.
   message: Zoeken naar scripts...
+labelSelectAll:
+  description: Checkbox to select/deselect all scripts when exporting/importing.
+  message: ''
 labelSettings:
   description: Label shown on the top of settings page
   message: Instellingen

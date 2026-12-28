@@ -159,6 +159,9 @@ buttonSaved:
 buttonShowEditorState:
   description: Button to show the list of currently used CodeMirror options.
   message: Εμφάνιση κατάστασης επεξεργαστή κειμένου
+buttonShowErrors:
+  description: Button to show errors after an import.
+  message: ''
 buttonSupport:
   description: Button to open support page.
   message: Βοήθεια
@@ -423,6 +426,11 @@ headerRecycleBin:
 helpForLocalFile:
   description: Label of the checkbox.
   message: ''
+hintBackupMoved:
+  description: >-
+    Temporary hint in the Maintenance section of settings, where import/export
+    used to be.
+  message: ''
 hintForBatchAction:
   description: Hint shown next to the buttons for batch actions.
   message: θα εφαρμοστεί σε $1 script
@@ -501,12 +509,6 @@ labelAutoUpdate:
     Έλεγχος για ενημερώσεις κάθε $1 ημέρα/ημέρες (πληκτρολογήστε 0 για
     απενεργοποίηση)
   touched: false
-labelBackup:
-  description: Label of the import/export section in settings.
-  message: ''
-labelBackupMaintenance:
-  description: Label of the import/export/maintenance section in settings.
-  message: Αντίγραφα ασφαλείας και συντήρηση
 labelBadge:
   description: Label for option to show number on badge.
   message: 'Σήμα:'
@@ -597,6 +599,9 @@ labelExcludeMatch:
 labelExportScriptData:
   description: Option to export script data along with scripts.
   message: Εξαγωγή δεδομένων script
+labelExportSettings:
+  description: Option to export settings along with scripts.
+  message: ''
 labelExposeStatus:
   description: Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
   message: >-
@@ -687,6 +692,9 @@ labelLastUpdatedAt:
 labelLineNumber:
   description: Label for line number jumper.
   message: 'Αριθμός γραμμής: '
+labelMaintenance:
+  description: Label of the maintenance section in settings.
+  message: ''
 labelMatch:
   description: Label of @match rules.
   message: Κανόνες @match
@@ -832,6 +840,9 @@ labelSearch:
 labelSearchScript:
   description: Placeholder for script search box.
   message: Αναζήτηση σεναρίων...
+labelSelectAll:
+  description: Checkbox to select/deselect all scripts when exporting/importing.
+  message: ''
 labelSettings:
   description: Label shown on the top of settings page
   message: Ρυθμίσεις
