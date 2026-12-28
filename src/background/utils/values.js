@@ -21,7 +21,7 @@ let toSend = {};
 addOwnCommands({
   async GetValueStore(id, { tab }) {
     const frames = nest(nest(openers, id), tab.id);
-    const values = frames[0] || (frames[0] = await storage[S_VALUE].getOne(id) || {});
+    const values = frames[0] ||= await storage[S_VALUE].getOne(id) || {};
     return values;
   },
   /**
@@ -29,13 +29,14 @@ addOwnCommands({
    */
   SetValueStores(data) {
     toCommit = {};
-    data::forEachEntry(([id, store = {}]) => {
+    for (let id in data) {
       id = getScript({ id: +id, uri: id })?.props.id;
       if (id) {
-        toCommit[S_VALUE_PRE + id] = store;
-        toSend[id] = withDeletedKeys(id, store);
+        let store = data[id];
+        toCommit[S_VALUE_PRE + id] = store || {};
+        toSend[id] = store && !isEmpty(store) ? addDeletedKeys(id, store) : {};
       }
-    });
+    }
     commit(true);
   },
 });
@@ -124,6 +125,7 @@ async function broadcast() {
   toSend::forEachEntry(groupByTab, toTabs);
   toSend = {};
   for (const [tabId, frames] of Object.entries(toTabs)) {
+    if (tabId < 0) continue; // value editor
     for (const [frameId, toFrame] of Object.entries(frames)) {
       if (!isEmpty(toFrame)) {
         // Not awaiting because the tab may be busy/sleeping
@@ -134,17 +136,19 @@ async function broadcast() {
   }
 }
 
-/** Adds `null` for the keys that are still present in the open tabs, but not in the new `store` */
-function withDeletedKeys(id, store) {
-  const res = { ...store };
+function addDeletedKeys(id, store) {
+  let res;
   openers[id]::forEachValue(frames => {
     frames::forEachValue(values => {
       for (const key in values) {
-        if (!hasOwnProperty(store, key)) res[key] = null;
+        if (!hasOwnProperty(store, key)) {
+          res ||= { ...store };
+          res[key] = null;
+        }
       }
     });
   });
-  return res;
+  return res || store;
 }
 
 /** @this {Object} accumulator */
