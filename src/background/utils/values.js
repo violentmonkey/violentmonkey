@@ -21,7 +21,7 @@ let toSend = {};
 addOwnCommands({
   async GetValueStore(id, { tab }) {
     const frames = nest(nest(openers, id), tab.id);
-    const values = frames[0] || (frames[0] = await storage[S_VALUE].getOne(id));
+    const values = frames[0] || (frames[0] = await storage[S_VALUE].getOne(id) || {});
     return values;
   },
   /**
@@ -33,7 +33,7 @@ addOwnCommands({
       id = getScript({ id: +id, uri: id })?.props.id;
       if (id) {
         toCommit[S_VALUE_PRE + id] = store;
-        toSend[id] = store;
+        toSend[id] = withDeletedKeys(id, store);
       }
     });
     commit(true);
@@ -134,12 +134,26 @@ async function broadcast() {
   }
 }
 
+/** Adds `null` for the keys that are still present in the open tabs, but not in the new `store` */
+function withDeletedKeys(id, store) {
+  const res = { ...store };
+  openers[id]::forEachValue(frames => {
+    frames::forEachValue(values => {
+      for (const key in values) {
+        if (!hasOwnProperty(store, key)) res[key] = null;
+      }
+    });
+  });
+  return res;
+}
+
 /** @this {Object} accumulator */
 function groupByTab([id, valuesToSend]) {
   const entriesToSend = Object.entries(valuesToSend);
   openers[id]::forEachEntry(([tabId, frames]) => {
-    if (tabId < 0) return; // script values editor watches for changes differently
-    const toFrames = nest(this, tabId);
+    // Script values editor watches for changes differently, so only its copy is updated here,
+    // otherwise its next UpdateValue would write the old values
+    const toFrames = tabId < 0 ? {} : nest(this, tabId);
     frames::forEachEntry(([frameId, last]) => {
       const toScript = nest(nest(toFrames, frameId), id);
       entriesToSend.forEach(([key, raw]) => {
