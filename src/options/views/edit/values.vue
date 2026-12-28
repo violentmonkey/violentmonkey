@@ -501,7 +501,9 @@ function onChange(isChanged, str = cm.getValue()) {
   try {
     if (cur.isAll && !/^\s*{/.test(str)) throw 'Expected { at position 0';
     if (cur.jsonPaused) return;
-    cur.jsonValue = cur.isStr && editAsString.value ? str : JSON.parse(str);
+    cur.jsonValue = cur.isStr && editAsString.value ? str
+      : str ? JSON.parse(str)
+        : undefined;
   } catch (e) {
     const re = /(position\s+)(\d+)|$/;
     const pos = cm.posFromIndex(+`${e}`.match(re)[2] || 0);
