@@ -31,36 +31,31 @@ configLoader
   // Load from `process.env`
   .env();
 
-const pickEnvs = (items) => {
-  return Object.assign({}, ...items.map(key => ({
-    [`__.${key}`]: JSON.stringify(configLoader.get(key)),
-  })));
-};
-
+// ❗Strings here are passed as-is, values can't be `undefined`
 const defsObj = {
-  ...pickEnvs([
-    'SYNC_GOOGLE_DESKTOP_ID',
-    'SYNC_GOOGLE_DESKTOP_SECRET',
-    'SYNC_ONEDRIVE_CLIENT_ID',
-    'SYNC_ONEDRIVE_ACCOUNT_TYPE',
-    'SYNC_DROPBOX_CLIENT_ID',
-  ]),
-  ...Object.fromEntries(Object.entries({
-    INIT_FUNC_NAME,
-    MV3,
-    PUBLIC_LIB: PUBLIC_LIB + '/',
-    CODEMIRROR_THEMES: getCodeMirrorThemes(),
-    DEBUG: +process.env.DEBUG || 0,
-    DEV: !isProd,
-    TEST: process.env.BABEL_ENV === 'test',
-    VM_VER: getVersion(),
-    VM_VER_COMMIT: gitDescribe().replace(/^[^-]+(?:-\d+(-)g)?/, '$1'), // "-6b78bbd" or ""
-  }).map(([k, v]) => ['__.' + k, v])),
   __VUE_OPTIONS_API__: true,
   __VUE_PROD_DEVTOOLS__: false,
   __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false,
   IS_FIREFOX: !MV3 && IS_FIREFOX_MV2,
 };
+// ❗Stringified as __.KEY
+for (const [k, v] of Object.entries({
+  CODEMIRROR_THEMES: getCodeMirrorThemes(),
+  DEBUG: +process.env.DEBUG || 0,
+  DEV: !isProd,
+  INIT_FUNC_NAME,
+  MV3,
+  PUBLIC_LIB: PUBLIC_LIB + '/',
+  SYNC_DROPBOX_CLIENT_ID: configLoader,
+  SYNC_GOOGLE_DESKTOP_ID: configLoader,
+  SYNC_GOOGLE_DESKTOP_SECRET: configLoader,
+  SYNC_ONEDRIVE_ACCOUNT_TYPE: configLoader,
+  SYNC_ONEDRIVE_CLIENT_ID: configLoader,
+  TEST: process.env.BABEL_ENV === 'test',
+  VM_VER: getVersion(),
+  VM_VER_COMMIT: gitDescribe().replace(/^[^-]+(?:-\d+(-)g)?/, '$1'), // "-6b78bbd" or ""
+})) defsObj['__.' + k] = JSON.stringify(v === configLoader ? v.get(k, '') : v ?? null);
+
 // avoid running webpack bootstrap in a potentially hacked environment
 // after documentElement was replaced which triggered reinjection of content scripts
 const skipReinjectionHeader = `if (window["${INIT_FUNC_NAME}"] !== 1)`;
@@ -93,7 +88,6 @@ const buildConfig = (page, entry, globalsScope, wrap, init) => {
   if (entry) config.entry = { [page]: entry };
   if (init) init(config, vars);
   if (wrap) addWrapperWithGlobals(globalsScope, config, vars, wrap);
-  for (const v in vars) vars[v] = JSON.stringify(vars[v]);
   config.plugins.push(new rspack.DefinePlugin(vars), !EXT && skipExtensionModules);
   return config;
 };
