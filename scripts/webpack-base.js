@@ -1,6 +1,6 @@
 const { resolve } = require('path');
 const { rspack } = require('@rspack/core');
-const { alias, extensions, isProd, DIST, MV3 } = require('./common');
+const { alias, extensions, isCI, isProd, DIST, MV3 } = require('./common');
 const { getBrowserTargets } = require('./manifest-helper');
 const deepmerge = require('deepmerge');
 const minimizer = isProd ? require('./webpack-minimizer') : [];
@@ -31,13 +31,20 @@ const getBaseConfig = (
   devtool: isProd && !+process.env.DEBUG
     ? false
     : `${injected ? 'inline-' : ''}source-map`,
-  experiments: { css: !page },
+  experiments: {
+    css: !page,
+    newCache: true,
+  },
   output: {
     path: resolve(DIST),
     publicPath: '/',
     filename: '[name].js',
     cssFilename: '[name].css',
     hashFunction: 'xxhash64',
+  },
+  cache: !isCI && {
+    name: `${MV3 ? 3 : 2}${isProd ? '' : 'd'}${+process.env.DEBUG || ''}-${page || 'pages'}`,
+    type: 'persistent',
   },
   node: {
     global: false,
