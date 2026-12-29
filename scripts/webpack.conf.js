@@ -1,14 +1,12 @@
 const fs = require('node:fs');
 const { resolve } = require('path');
-const webpack = require('webpack');
-const { ListBackgroundScriptsPlugin } = require('./manifest-helper');
+const { rspack } = require('@rspack/core');
 const { getVersion, gitDescribe } = require('./version-helper');
 const { isProd, MV3 } = require('./common');
 const { configLoader } = require('./config-helper');
-const { getBaseConfig, PUBLIC_LIB } = require('./webpack-base');
+const { getBaseConfig, PAGES, PUBLIC_LIB } = require('./webpack-base');
 const ForbidNamespaceFallbackPlugin = require('./webpack-forbid-ns-fallback-plugin');
-const GroupAssetsPlugin = require('./webpack-group-assets-plugin');
-const { VueLoaderPlugin } = require('vue-loader');
+const { VueLoaderPlugin } = require('rspack-vue-loader');
 const { GLOBALS, addWrapperWithGlobals, getCodeMirrorThemes } = require('./webpack-util');
 
 // Avoiding collisions with globals of a content-mode userscript
@@ -22,13 +20,6 @@ const pgInjectedWeb = 'injected-web';
 const pgOffscreen = 'offscreen';
 const pgSW = 'sw';
 const pgZipWorker = 'zip-worker';
-const PAGES = {
-  confirm: true,
-  options: true,
-  popup: true,
-};
-
-global.localStorage = {}; // workaround for node 25 and HtmlWebpackPlugin's `...global`
 
 configLoader
   // Default values
@@ -59,12 +50,12 @@ const defsObj = {
     MV3,
     PUBLIC_LIB: PUBLIC_LIB + '/',
     CODEMIRROR_THEMES: getCodeMirrorThemes(),
-    DEBUG: +process.env.DEBUG,
+    DEBUG: +process.env.DEBUG || 0,
     DEV: !isProd,
     TEST: process.env.BABEL_ENV === 'test',
     VM_VER: getVersion(),
     VM_VER_COMMIT: gitDescribe().replace(/^[^-]+(?:-\d+(-)g)?/, '$1'), // "-6b78bbd" or ""
-  }).map(([k, v]) => ['__.' + k, /string|object/.test(typeof v) ? JSON.stringify(v) : v])),
+  }).map(([k, v]) => ['__.' + k, v])),
   __VUE_OPTIONS_API__: true,
   __VUE_PROD_DEVTOOLS__: false,
   __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false,
@@ -73,9 +64,12 @@ const defsObj = {
 // avoid running webpack bootstrap in a potentially hacked environment
 // after documentElement was replaced which triggered reinjection of content scripts
 const skipReinjectionHeader = `if (window["${INIT_FUNC_NAME}"] !== 1)`;
-const skipExtensionModules = new webpack.NormalModuleReplacementPlugin(
-  /\/consts-ext$/,
-  'data:text,');
+const skipExtensionModules = new rspack.NormalModuleReplacementPlugin(/\/consts-ext(\.js)?$/,
+  'data:text/javascript,' + encodeURIComponent(
+    fs.readFileSync(resolve('./src/common/consts-ext.js'), 'utf8')
+      .replace(/(?<=export const \S+ = )[^]+?(?=[\r\n]export |$)/g, 'undefined;')
+  )
+);
 const ownWrappers = (getGlobals) => ({
   header: () => '"use strict";{' + getGlobals(),
   footer: '}',
@@ -99,7 +93,8 @@ const buildConfig = (page, entry, globalsScope, wrap, init) => {
   if (entry) config.entry = { [page]: entry };
   if (init) init(config, vars);
   if (wrap) addWrapperWithGlobals(globalsScope, config, vars, wrap);
-  config.plugins.push(new webpack.DefinePlugin(vars), !EXT && skipExtensionModules);
+  for (const v in vars) vars[v] = JSON.stringify(vars[v]);
+  config.plugins.push(new rspack.DefinePlugin(vars), !EXT && skipExtensionModules);
   return config;
 };
 
@@ -107,13 +102,9 @@ module.exports = [
   buildConfig('', '', GLOBALS.common, ownWrappers, (config) => {
     config.plugins.push(
       new VueLoaderPlugin(),
-      new GroupAssetsPlugin(),
-      require('unplugin-icons/webpack')(),
+      require('unplugin-icons/rspack')(),
     );
-    config.entry = {};
-    for (const [p, opts] of Object.entries(PAGES)) {
-      if (opts) config.entry[p + '/index'] = { import: './src/' + p, ...opts };
-    }
+    config.entry = Object.fromEntries(PAGES.map(p => [p + '/index', './src/' + p]));
     config.resolve.alias = {
       ...config.resolve.alias,
       '../css/css$': 'cm5-css-mode-mod',
@@ -130,22 +121,22 @@ module.exports = [
         html: false,
       },
     };
-    config.plugins.push(new ListBackgroundScriptsPlugin({
-      minify: false, // keeping readable
-    }));
   }),
 
   MV3 && buildConfig(pgSW, './src/background/sw', GLOBALS.common, ownWrappers, (config) => {
     config.plugins.push(
-      new webpack.NormalModuleReplacementPlugin(/\/tld-impl$/, (r) => { r.request += '-mv3'; }),
+      new rspack.NormalModuleReplacementPlugin(/\/tld-impl$/, (r) => { r.request += '-mv3'; }),
     );
   }),
 
   MV3 && buildConfig(pgOffscreen, './src/offscreen', GLOBALS.common, ownWrappers, (config) => {
-    const dir = `${config.output.path}/offscreen`;
-    config.output.filename = 'offscreen/index.js';
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir);
-    fs.writeFileSync(`${dir}/index.html`, '<script src=index.js></script>', 'utf8');
+    config.output.filename = `${pgOffscreen}/index.js`;
+    config.plugins.push(new rspack.HtmlRspackPlugin({
+      filename: `${pgOffscreen}/index.html`,
+      chunks: [`${pgOffscreen}/index`],
+      inject: false,
+      templateContent: '<meta charset=utf-8><script src=index.js></script>',
+    }));
   }),
 
   MV3 && buildConfig('tld', 'tldts', GLOBALS.minimal, null, (config) => {

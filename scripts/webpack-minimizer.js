@@ -1,3 +1,4 @@
+const { rspack } = require('@rspack/core');
 const TerserPlugin = require('terser-webpack-plugin');
 const deepmerge = require('deepmerge');
 
@@ -17,13 +18,15 @@ const MIN = {
   },
 };
 module.exports = [
-  '...', // keep the built-in CSS/HTML minimizers
-  new TerserPlugin({
+  // ❗ Not using '...' because the built-in JS minimizer is applied ignoring these options
+  new rspack.LightningCssMinimizerRspackPlugin(),
+  new rspack.SwcJsMinimizerRspackPlugin({
     include: 'public/',
     ...MIN,
   }),
-  new TerserPlugin(deepmerge.all([{}, MIN, {
-    exclude: 'public/',
+  // Using Terser as SWC aggressively inlines in potentially hot paths and doesn't drop leftovers
+  new TerserPlugin(deepmerge(MIN, {
+    include: /injected|zip/,
     terserOptions: {
       toplevel: true, // drop unused global vars and funcs
       compress: {
@@ -32,5 +35,13 @@ module.exports = [
         unsafe_arrows: true, // it's 'safe' since we don't rely on function prototypes
       },
     },
-  }])),
+  })),
+  new rspack.SwcJsMinimizerRspackPlugin(deepmerge(MIN, {
+    exclude: ['public/', /injected|zip/],
+    terserOptions: {
+      compress: {
+        unsafe_arrows: true, // it's 'safe' since we don't rely on function prototypes
+      },
+    },
+  })),
 ];

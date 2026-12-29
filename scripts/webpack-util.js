@@ -1,8 +1,6 @@
 const fs = require('fs');
 const babelCore = require('@babel/core');
-const webpack = require('webpack');
 
-let babelConfig;
 const SHARED = '*';
 const GLOBALS = {
   common: 'common',
@@ -56,18 +54,6 @@ function addWrapperWithGlobals(name, config, defsObj, callback) {
       options: { files: entryGlobals[name].map(entryPathToFilename) },
     }],
   });
-  let babelOpts;
-  if (name.startsWith('injected')) {
-    babelConfig ||= require('../babel.config.js');
-    config.module.rules[0].options = {
-      ...babelConfig,
-      plugins: [
-        ...babelConfig.plugins,
-        ['@babel/plugin-transform-for-of', { assumeArray: true }],
-      ],
-    };
-    babelOpts = { plugins: [['@babel/plugin-transform-for-of', { assumeArray: true }]] };
-  }
   const defsRe = new RegExp(`\\b(${
     Object.keys(defsObj)
     .join('|')
@@ -75,14 +61,15 @@ function addWrapperWithGlobals(name, config, defsObj, callback) {
   })\\b`, 'g');
   const reader = () => (
     entryGlobals[name]
-    .map(path => readGlobalsFile(path, babelOpts))
+    .map(path => readGlobalsFile(path))
     .join('\n')
     .replace(defsRe, s => defsObj[s])
   );
   const { header, footer, test } = callback(reader);
+  const { rspack } = require('@rspack/core'); // can't import at the top because of eslint.test.js
   config.plugins.push(
-    new webpack.BannerPlugin({ test, raw: true, banner: header }),
-    new webpack.BannerPlugin({ test, raw: true, banner: footer, footer: true })
+    new rspack.BannerPlugin({ test, raw: true, banner: header }),
+    new rspack.BannerPlugin({ test, raw: true, banner: footer, footer: true })
   );
 }
 

@@ -26,7 +26,6 @@
   "devDependencies": {
     "@actions/core": "^1.11.1",
     "@actions/github": "^9.1.1",
-    "@automattic/webpack-inline-constant-exports-plugin": "^1.0.1",
     "@babel/core": "^7.29.7",
     "@babel/eslint-parser": "^7.29.7",
     "@babel/helper-plugin-utils": "^7.29.7",
@@ -38,6 +37,7 @@
     "@iconify-json/ri": "^1.2.10",
     "@iconify-json/tabler": "^1.2.49",
     "@iconify-json/tdesign": "^1.2.20",
+    "@rspack/core": "^2.3.7",
     "@types/chrome": "^0.3.10",
     "@types/firefox-webext-browser": "143.0.1",
     "@types/jest": "^30.0.0",
@@ -84,17 +84,14 @@
     "postcss-simple-vars": "^7.0.1",
     "prettier": "^3.10.2",
     "regex": "^6.1.0",
+    "rspack-vue-loader": "^17.7.3",
     "sharp": "^0.35.6",
     "terser-webpack-plugin": "^5.6.1",
     "through2": "^5.0.13",
     "typescript": "^6.0.3",
     "unplugin-icons": "^24.0.0",
     "vinyl": "^3.0.1",
-    "vue-loader": "^17.4.2",
-    "vue-tsc": "^3.4.0",
-    "webpack": "5.113.0",
-    "webpack-bundle-analyzer": "^5.4.3",
-    "webpack-cli": "^7.3.1"
+    "vue-tsc": "^3.4.0"
   },
   "author": "Gerald <i@gerald.top>",
   "repository": {
