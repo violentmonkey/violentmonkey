@@ -13,6 +13,7 @@ const PAGES = [
 ];
 const PUBLIC_LIB = '/public/lib';
 const sharedPlugins = [
+  // new (require('@rsdoctor/core').RsdoctorRspackPlugin)({ autoOpenBrowser: true }),
 ];
 /** @param {Array<string|RegExp>} items */
 const makePathTester = items => RegExp(
@@ -68,17 +69,19 @@ const getBaseConfig = (page) => /** @type {import('webpack/types').Configuration
         ].filter(Boolean),
       },
       // CSS including .module.css
-      {
-        include: [resolve('src')],
+      ...['src', 'node_modules'].map(dir => ({
+        include: [resolve(dir)],
         test: /\.css$/,
         type: 'css/auto',
-        loader: 'postcss-loader',
-      },
-      {
-        include: [resolve('node_modules')],
-        test: /\.css$/,
-        type: 'css/auto',
-      },
+        use: [
+          {
+            loader: 'builtin:lightningcss-loader',
+            // ❗ Must be present even if empty to enable automatic syntax downgrade using `targets`
+            options: /**@type{import('@rspack/core').LightningcssLoaderOptions}*/({}),
+          },
+          dir === 'src' && 'postcss-loader',
+        ].filter(Boolean),
+      })),
       // SVG
       {
         test: /\.svg$/,
@@ -102,7 +105,6 @@ const getBaseConfig = (page) => /** @type {import('webpack/types').Configuration
   optimization: {
     concatenateModules: true, // makes output simpler and closer to prod in debugging
     inlineExports: true, // to match prod in dev
-    runtimeChunk: false,
     splitChunks: !page && /**@type{import('@rspack/core').OptimizationSplitChunksOptions}*/({
       cacheGroups: {
         codemirror: {
@@ -130,13 +132,6 @@ const getBaseConfig = (page) => /** @type {import('webpack/types').Configuration
       },
     }),
     minimize: isProd,
-    minimizeOptions: {
-      css: {
-        charset: false, // we have one in html so it's applied to sub-resources
-        comments: false,
-        reorderDeclarations: false, // for easier debugging without sourcemaps
-      },
-    },
     minimizer,
   },
   plugins: [
