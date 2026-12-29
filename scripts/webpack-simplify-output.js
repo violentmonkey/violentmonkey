@@ -5,16 +5,14 @@
  * as we use `this` only in cases when it's specified explicitly e.g. `sender` for messages.
  * TODO: switch to another bundler that allows disabling this wrapper and ESM compatibility?
  */
-const CALL_RE = /\(0,([$\w]+(?:\/\*[^*]+\*\/\s*)?(?:\.[$\w]+|\["[^"]+"]))\)(?=\()/g;
-const { rspack } = require('@rspack/core');
-const { ReplaceSource } = rspack.sources;
 
 module.exports = class SimplifyOutputPlugin {
   constructor(test) {
     this.test = test;
   }
   apply(compiler) {
-    const { Compilation } = compiler.rspack;
+    const CALL_RE = /\(0,([$\w]+(?:\/\*[^*]+\*\/\s*)?(?:\.[$\w]+|\["[^"]+"]))\)(?=\()/g;
+    const { Compilation, sources: { ReplaceSource } } = compiler.rspack;
     compiler.hooks.thisCompilation.tap(this.constructor.name, (compilation) => {
       compilation.hooks.processAssets.tap({
         name: this.constructor.name,
