@@ -15,17 +15,22 @@ const PUBLIC_LIB = '/public/lib';
 const sharedPlugins = [
   // new (require('@rsdoctor/core').RsdoctorRspackPlugin)({ autoOpenBrowser: true }),
 ];
+const babelRe = /::|\bregex(\([^)]+\))?`/;
+const babelReForInjected = RegExp(babelRe.source + /|\bfor \([^)]+? of /.source);
 /** @param {Array<string|RegExp>} items */
 const makePathTester = items => RegExp(
   items.map(re => re.source || re).join('|').replace(/\\?\//g, '[/\\\\]')
 );
 
-const getBaseConfig = (page) => /** @type {import('webpack/types').Configuration} */({
+const getBaseConfig = (
+  page,
+  injected = page.startsWith('injected'),
+) => /** @type {import('webpack/types').Configuration} */({
   mode: isProd ? 'production' : 'development',
   target: 'browserslist:' + getBrowserTargets(),
   devtool: isProd && !+process.env.DEBUG
     ? false
-    : `${page.startsWith('injected') ? 'inline-' : ''}source-map`,
+    : `${injected ? 'inline-' : ''}source-map`,
   experiments: { css: !page },
   output: {
     path: resolve(DIST),
@@ -53,14 +58,15 @@ const getBaseConfig = (page) => /** @type {import('webpack/types').Configuration
         exclude: file => /node_modules/.test(file) &&
           !/@vue[/\\]shared|@usync|@violentmonkey/.test(file),
         use: [
-          !page.startsWith('injected') && {
+          !injected && {
             loader: 'builtin:swc-loader',
             options: {
               detectSyntax: 'auto',
             },
           }, {
-            loader: __dirname + '/webpack-babel-loader.js',
-            options: !page.startsWith('injected') ? {} : deepmerge(require('../babel.config.js'), {
+            loader: 'babel-loader',
+            codeFilter: injected ? babelReForInjected : babelRe,
+            options: !injected || 1 ? {} : deepmerge(require('../babel.config.js'), {
               plugins: [
                 ['@babel/plugin-transform-for-of', { assumeArray: true }],
               ],
