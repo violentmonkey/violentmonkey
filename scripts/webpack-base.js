@@ -25,7 +25,7 @@ const makePathTester = items => RegExp(
 const getBaseConfig = (
   page,
   injected = page.startsWith('injected'),
-) => /** @type {import('webpack/types').Configuration} */({
+) => /** @type {import('@rspack/core').Configuration} */({
   mode: isProd ? 'production' : 'development',
   target: 'browserslist:' + getBrowserTargets(),
   devtool: isProd && !+process.env.DEBUG
@@ -66,7 +66,7 @@ const getBaseConfig = (
           }, {
             loader: 'babel-loader',
             codeFilter: injected ? babelReForInjected : babelRe,
-            options: !injected || 1 ? {} : deepmerge(require('../babel.config.js'), {
+            options: !injected ? {} : deepmerge(require('../babel.config.js'), {
               plugins: [
                 ['@babel/plugin-transform-for-of', { assumeArray: true }],
               ],
