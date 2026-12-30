@@ -68,7 +68,7 @@ const canRenderAside = ref();
 const showBanner = __.MV3 && computed(() => store.error && !bannerClosed.value);
 const numbers = computed(() =>
   store.numbers ||
-  makeOptionsTabNumbers(store.scripts, store.removedScripts)
+  makeOptionsTabNumbers(store.scripts, store.removedScripts, store.removedIds)
 );
 
 function openExtensionDetails() {

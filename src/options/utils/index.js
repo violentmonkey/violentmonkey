@@ -14,13 +14,13 @@ export const filtersShowAllSites = ref();
  * @prop {{}} [cache]
  * @prop {boolean} [downloads]
  * @prop {boolean} [incognito] - whether incognito is allowed
- * @prop {boolean} [needRefresh] - whether removed scripts need to be filtered from `store.scripts`
  * @prop {boolean | 'all'} [loaded]
  * @prop {number} [now]
  * @prop {{}} [numbers]
+ * @prop {?Set<number>} [removedIds] - removed scripts remain in `store.scripts` for easy undo
+ * @prop {UIScript[]} removedScripts
  * @prop {UIScript} [script]
  * @prop {UIScript[]} scripts
- * @prop {UIScript[]} removedScripts
  * @prop {{}[]} [sync]
  * @prop {?string[]} [tags]
  * @prop {?string} [title]

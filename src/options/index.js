@@ -171,7 +171,7 @@ Object.assign(handlers, {
         // because we want to keep the removed script there to allow the user
         // to undo an accidental removal.
         // We will update store.scripts when the installed list is rerendered.
-        store.needRefresh = true;
+        (store.removedIds ||= new Set()).add(where.id);
       } else {
         // Restored from the recycle bin.
         store.removedScripts = store.removedScripts.filter(rs => rs.props.id !== where.id);

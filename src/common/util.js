@@ -14,8 +14,14 @@ export const makeOptionsDataQuery = (a, b) => ({
   num: a === TAB_ABOUT || a === TAB_SETTINGS,
   sync: true,
 });
-export const makeOptionsTabNumbers = (list1, list2) => ({
-  '': list1.length,
+/**
+ * @param {Array} list1
+ * @param {Array} list2
+ * @param {Set} [removedIds]
+ * @return {Record<string,number>}
+ */
+export const makeOptionsTabNumbers = (list1, list2, removedIds) => ({
+  '': list1.length - (removedIds?.size || 0),
   [TAB_RECYCLE]: list2.length,
 });
 
