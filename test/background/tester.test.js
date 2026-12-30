@@ -208,6 +208,16 @@ describe('host', () => {
     });
     expect(testScript(url, script)).toBeFalsy();
     expect(testScript(urlSub, script)).toBeTruthy();
+    // A label that starts with an ASCII letter is converted as a whole
+    [
+      '*://bücher.example/*',
+      '*://*.bücher.example/*',
+      '*://bücher.tld/*',
+    ].forEach(rule => {
+      const scriptMixed = buildScript({ meta: { match: [rule] } });
+      expect(testScript('https://xn--bcher-kva.example/', scriptMixed)).toBeTruthy();
+      expect(testScript('https://bxn--cher-zra.example/', scriptMixed)).toBeFalsy();
+    });
   });
 });
 
