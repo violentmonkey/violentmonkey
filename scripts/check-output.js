@@ -1,6 +1,6 @@
 /**
  * Checks that the built assets can be parsed by the oldest browsers allowed in manifest.json.
- * Run it after `build` and/or `build:mv3`:
+ * Runs at the end of `build` and `build:mv3`, or separately:
  *   node scripts/check-output.js [dir...]
  * Checks the existing `dist` and `dist-mv3` by default.
  */
