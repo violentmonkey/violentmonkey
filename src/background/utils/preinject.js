@@ -12,8 +12,8 @@ import { clearNotifications } from './notifications';
 import { addMenuConfig, setMenus } from './page-menu-commands';
 import { popupPorts } from './popup-tracker';
 import {
-  cache, clearFrameData, contentScriptsAPI, CSAPI_REG, downloadMode, getKey, injectContentRealm,
-  isApplied, propsToClear, unregisterScript,
+  cache, clearFrameData, contentScriptsAPI, CSAPI_REG, destroyCache, downloadMode, getKey,
+  injectContentRealm, isApplied, propsToClear, unregisterScript,
 } from './preinject-core';
 import { prepare, prepareScripts, triageRealms } from './preinject-prepare';
 import { reifyRequests } from './requests';
@@ -155,7 +155,7 @@ onStorageChanged((keys, data) => {
     /* TODO: only delete the script's entry if no impactful @key is changed in metablock?
        Might be beneficial for local file tracking. */
     if (propsToClear[prefix] === true) {
-      cache.destroy();
+      destroyCache();
       return;
     }
     let script, values;

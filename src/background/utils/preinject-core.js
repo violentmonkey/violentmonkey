@@ -20,7 +20,7 @@ import { onPermissionChanged, permissionDownloads } from './permissions';
 import { normalizeRealm, prepare, prepareXhrBlob } from './preinject-prepare';
 import { clearRequestsByTabId } from './requests';
 import { kSetCookie } from './requests-cookie';
-import { skippedTabs } from './session-data';
+import sessionDataPromise, { skippedTabs, userScriptRegs } from './session-data';
 import { S_CACHE_PRE, S_CODE_PRE, S_REQUIRE_PRE, S_SCRIPT_PRE, S_VALUE_PRE } from './storage';
 import { clearStorageCache } from './storage-cache';
 import { forEachTab, getArea, tabsOnRemoved } from './tabs';
@@ -57,14 +57,16 @@ const NONCE_RE = /'nonce-([-+/=\w]+)'/;
 const UNSAFE_INLINE = "'unsafe-inline'";
 export const CSAPI_REG = 'csReg';
 export const contentScriptsAPI = !__.MV3 && browser.contentScripts;
+const CACHE_LIFETIME = 5 * 60e3;
 export const cache = initCache({
-  lifetime: 5 * 60e3,
+  lifetime: CACHE_LIFETIME,
   onDispose(val) {
     // In Chrome the user can disable this API at any time
     if (__.MV3 ? chrome.userScripts : contentScriptsAPI) unregisterScript(val);
     cache.del(val[MORE]);
   },
 });
+export const destroyCache = __.MV3 ? unregisterAllDataMV3 : cache.destroy;
 export const propsToClear = {
   [S_CACHE_PRE]: CACHE_KEYS,
   [S_CODE_PRE]: true,
@@ -86,10 +88,10 @@ const resolveDataCodeStr = `(${(global, key, data) => {
 export const getKey = (url, area) => area === AREA_TOP ? url : area + url;
 
 const OPT_HANDLERS = {
-  [BLACKLIST]: cache.destroy,
+  [BLACKLIST]: destroyCache,
   defaultInjectInto(value) {
     value = normalizeRealm(value);
-    cache.destroy();
+    destroyCache();
     if (injectInto) { // already initialized, so we should update the listener
       if (value === CONTENT) {
         API_HEADERS_RECEIVED.removeListener(onHeadersReceived);
@@ -118,12 +120,13 @@ const OPT_HANDLERS = {
     });
   },
   ffCsp: value => {
-    if (ffCsp != null) cache.destroy();
+    if (ffCsp != null) destroyCache();
     ffCsp = value;
   },
   [kGmDownloadViaApi]: updateDownloadMode,
 };
 if (__.MV3 || contentScriptsAPI) OPT_HANDLERS.ffInject = toggleFastForwardInject;
+if (__.MV3) sessionDataPromise.then(() => unregisterAllDataMV3(true));
 onPermissionChanged.add(() => updateDownloadMode(getOption(kGmDownloadViaApi)));
 hookOptionsInit(onOptionChanged);
 
@@ -144,7 +147,7 @@ function toggleXhrInject(enable) {
   if (xhrInject === enable) return;
   xhrInject = enable;
   xhrInjectKey ??= extensionRoot.match(XHR_COOKIE_RE)[1];
-  cache.destroy();
+  destroyCache();
   API_XHR.removeListener(onHeadersReceived);
   if (enable) {
     API_XHR.addListener(onHeadersReceived, API_CONFIG, __.MV3 ? undefined : API_EXTRA);
@@ -167,7 +170,7 @@ function togglePreinject(enable) {
   tabsOnRemoved[onOff](onTabRemoved);
   browser.tabs.onReplaced[onOff](onTabReplaced);
   if (!enable) {
-    cache.destroy();
+    destroyCache();
     clearFrameData();
     clearStorageCache();
   }
@@ -178,7 +181,7 @@ function toggleFastForwardInject(enable) {
   if (!enable) {
     cache.some(v => { unregisterScript(v); /* must return falsy! */ });
   } else if (!xhrInject) {
-    cache.destroy(); // nuking the cache so that CSAPI_REG is created for subsequent injections
+    destroyCache(); // nuking the cache so that CSAPI_REG is created for subsequent injections
   }
 }
 
@@ -243,12 +246,12 @@ export function registerScriptData(inject, url) {
 }
 
 async function registerScriptDataMV3(inject, url) {
-  try {
-    await chrome.userScripts.unregister({ ids: [inject.id = INJECTED_DATA_ID + url] });
-  } catch {/*ignore*/}
+  inject.id = INJECTED_DATA_ID + url;
+  if (userScriptRegs[url]) await unregisterDataMV3(url);
   // Chrome runs scripts in the order of register & update
-  const res = chrome.userScripts.register([inject]);
-  chrome.userScripts.update([{ id: INJECTED_API_ID, matches: ['<all_urls>', url] }]);
+  const res = chrome.userScripts?.register([inject]);
+  chrome.userScripts?.update([{ id: INJECTED_API_ID, matches: ['<all_urls>', url] }]);
+  if (res) userScriptRegs[url] = Date.now() / CACHE_LIFETIME | 0; // shorten
   return res;
 }
 
@@ -258,10 +261,28 @@ export function unregisterScript(bag) {
   if (reg) {
     delete bag[CSAPI_REG];
     return reg.then(r => __.MV3
-      ? chrome.userScripts.unregister({ ids: [INJECTED_DATA_ID + bag.url] }).catch(noop)
+      ? unregisterDataMV3(bag.url)
       : r.unregister(),
     );
   }
+}
+
+function unregisterDataMV3(url, ids) {
+  if (!ids) delete userScriptRegs[url = INJECTED_DATA_ID + url];
+  return chrome.userScripts?.unregister({ ids: ids || [url] }).catch(noop);
+}
+
+function unregisterAllDataMV3(init) {
+  if (!init) cache.destroy();
+  const ids = [];
+  const cutOff = (Date.now() - CACHE_LIFETIME) / CACHE_LIFETIME | 0;
+  for (const url in userScriptRegs) {
+    if (!init || userScriptRegs[url] < cutOff) {
+      ids.push(INJECTED_DATA_ID + url);
+      delete userScriptRegs[url];
+    }
+  }
+  if (ids.length) return unregisterDataMV3('', ids);
 }
 
 /**
