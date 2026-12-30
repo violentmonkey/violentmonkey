@@ -168,6 +168,47 @@ describe('host', () => {
     });
     expect(testScript('https://google.COM/', script)).toBeTruthy();
   });
+
+  test('should match IDN', () => {
+    // Browsers report https://пример.рф/ in punycode
+    const url = 'https://xn--e1afmkfd.xn--p1ai/';
+    const urlSub = 'https://www.xn--e1afmkfd.xn--p1ai:8443/';
+    const urlOther = 'https://xn--80aswg.xn--p1ai/'; // сайт.рф
+    [
+      '*://пример.рф/*',
+      'https://ПРИМЕР.РФ/*',
+      '*://xn--e1afmkfd.рф/*',
+      '*://*.пример.рф/*',
+      '*://пример.tld/*',
+      '*://пример.*/*',
+    ].forEach(rule => {
+      const script = buildScript({ meta: { match: [rule] } });
+      expect(testScript(url, script)).toBeTruthy();
+      expect(testScript(urlOther, script)).toBeFalsy();
+    });
+    [
+      '*://*.пример.рф/*',
+      '*://www.пример.рф:8443/*',
+      '*://*.пример.tld:*/*',
+    ].forEach(rule => {
+      expect(testScript(urlSub, buildScript({ meta: { match: [rule] } }))).toBeTruthy();
+    });
+    [
+      '*://пример.рф/*',
+      '*://www.пример.рф:8080/*',
+      '*://www.прим\u0065р.рф/*', // Latin `e` is another domain
+    ].forEach(rule => {
+      expect(testScript(urlSub, buildScript({ meta: { match: [rule] } }))).toBeFalsy();
+    });
+    const script = buildScript({
+      meta: {
+        match: ['*://*/*'],
+        excludeMatch: ['*://пример.рф/*'],
+      },
+    });
+    expect(testScript(url, script)).toBeFalsy();
+    expect(testScript(urlSub, script)).toBeTruthy();
+  });
 });
 
 describe('path', () => {
@@ -600,6 +641,20 @@ www.google.com
       expect(testBlacklist(url)).toBeTruthy();
     });
     expect(testBlacklist('https://twitter.com/')).toBeFalsy();
+  });
+
+  test('should exclude IDN domains', () => {
+    resetBlacklist(`\
+пример.рф
+@exclude-match *://*.сайт.рф/*
+`);
+    [
+      'https://xn--e1afmkfd.xn--p1ai/',
+      'https://www.xn--80aswg.xn--p1ai/',
+    ].forEach(url => {
+      expect(testBlacklist(url)).toBeTruthy();
+    });
+    expect(testBlacklist('https://www.xn--e1afmkfd.xn--p1ai/')).toBeFalsy();
   });
 
   test('should support @exclude rules', () => {

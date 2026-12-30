@@ -1,4 +1,5 @@
 /* eslint-disable max-classes-per-file */
+import { tryUrl } from '@/common';
 import { ERR_BAD_PATTERN, ESC_GLOB_RE, BLACKLIST, BLACKLIST_NET, ERRORS } from '@/common/consts';
 import initCache from '@/common/cache';
 import { getScriptPrettyUrl } from '@/common/script';
@@ -47,6 +48,10 @@ const RE_ABOUT_URL_PARTS = /^(about):()(.*)/;
 const RE_URL_PARTS = /^([^:]*):\/\/([^/]*)\/(.*)/;
 const RE_STR_ANY = '(?:|[^:/]*?\\.)';
 const RE_STR_TLD = '(|(?:\\.[-\\w]+)+)';
+const RE_NON_ASCII = /[\u0080-\uFFFF]/;
+const RE_HOST_LABEL = /[-\w\u0080-\uFFFF]+/g;
+/** Browsers report a non-ASCII host label in punycode e.g. `xn--p1ai` for `рф` */
+const idnToAscii = label => RE_NON_ASCII.test(label) && tryUrl(`http://${label}`)?.hostname || label;
 const MAX_BL_CACHE_LENGTH = 100e3;
 const blacklist = {
   [BLACKLIST]: CreateBlacklist(),
@@ -347,6 +352,7 @@ function hostMatcher(rule) {
   // *.example.com
   // www.google.*
   // www.google.tld
+  if (RE_NON_ASCII.test(rule)) rule = rule.replace(RE_HOST_LABEL, idnToAscii);
   const isTld = rule.endsWith('.tld');
   let prefix = '';
   let base = rule;
