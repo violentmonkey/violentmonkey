@@ -48,10 +48,7 @@ const RE_ABOUT_URL_PARTS = /^(about):()(.*)/;
 const RE_URL_PARTS = /^([^:]*):\/\/([^/]*)\/(.*)/;
 const RE_STR_ANY = '(?:|[^:/]*?\\.)';
 const RE_STR_TLD = '(|(?:\\.[-\\w]+)+)';
-/** A host label with a non-ASCII character e.g. `рф` or `bücher` */
-const RE_IDN_LABEL = /[-\w]*[\u0080-\uFFFF][-\w\u0080-\uFFFF]*/g;
-/** Browsers report such a label in punycode e.g. `xn--p1ai` for `рф` */
-const idnToAscii = label => tryUrl(`http://${label}`)?.hostname || label;
+const RE_NON_ASCII = /[\u0080-\uFFFF]/;
 const MAX_BL_CACHE_LENGTH = 100e3;
 const blacklist = {
   [BLACKLIST]: CreateBlacklist(),
@@ -352,8 +349,10 @@ function hostMatcher(rule) {
   // *.example.com
   // www.google.*
   // www.google.tld
-  // converting per label because Chrome's URL turns `*` in a host into `%2A`
-  rule = rule.replace(RE_IDN_LABEL, idnToAscii);
+  if (RE_NON_ASCII.test(rule)) {
+    // Browsers report IDN in punycode. Chrome's URL also turns `*` in a host into `%2A`.
+    rule = tryUrl(`http://${rule}`)?.hostname.replace(/%2A/g, '*') || rule;
+  }
   const isTld = rule.endsWith('.tld');
   let prefix = '';
   let base = rule;
