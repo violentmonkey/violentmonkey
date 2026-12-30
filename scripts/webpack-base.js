@@ -34,7 +34,6 @@ const getBaseConfig = (
     : `${injected ? 'inline-' : ''}source-map`,
   experiments: {
     css: !page,
-    newCache: true,
   },
   output: {
     path: resolve(DIST),

@@ -1,7 +1,7 @@
 const { alias, extensions } = require('./scripts/common');
 const { getBrowserTargets } = require('./scripts/manifest-helper');
 
-const isTest = process.env.BABEL_ENV === 'test';
+const isTest = process.env.NODE_ENV === 'test';
 
 module.exports = {
   targets: getBrowserTargets(),

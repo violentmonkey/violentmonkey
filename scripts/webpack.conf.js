@@ -51,7 +51,7 @@ for (const [k, v] of Object.entries({
   SYNC_GOOGLE_DESKTOP_SECRET: configLoader,
   SYNC_ONEDRIVE_ACCOUNT_TYPE: configLoader,
   SYNC_ONEDRIVE_CLIENT_ID: configLoader,
-  TEST: process.env.BABEL_ENV === 'test',
+  TEST: process.env.NODE_ENV === 'test',
   VM_VER: getVersion(),
   VM_VER_COMMIT: gitDescribe().replace(/^[^-]+(?:-\d+(-)g)?/, '$1'), // "-6b78bbd" or ""
 })) defsObj['__.' + k] = JSON.stringify(v === configLoader ? v.get(k, '') : v ?? null);
