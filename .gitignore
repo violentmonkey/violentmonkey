@@ -5,3 +5,5 @@ node_modules/
 /stats.json
 /tmp/
 .env
+fnox.local.toml
+.fnox.local.toml
