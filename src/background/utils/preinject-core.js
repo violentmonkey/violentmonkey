@@ -276,12 +276,15 @@ function unregisterAllDataMV3(init) {
   if (!init) cache.destroy();
   const ids = [];
   const cutOff = (Date.now() - CACHE_LIFETIME) / CACHE_LIFETIME | 0;
+  let recheck;
   for (const url in userScriptRegs) {
-    if (!init || userScriptRegs[url] < cutOff) {
+    if (!init || userScriptRegs[url] < cutOff || !(recheck = 1)) {
       ids.push(INJECTED_DATA_ID + url);
       delete userScriptRegs[url];
     }
   }
+  // if SW unloads within CACHE_LIFETIME we re-check on wake-up, otherwise re-check explicitly
+  if (recheck) setTimeout(unregisterAllDataMV3, CACHE_LIFETIME, recheck);
   if (ids.length) return unregisterDataMV3('', ids);
 }
 
