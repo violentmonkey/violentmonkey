@@ -1,3 +1,4 @@
+const fs = require('node:fs');
 const { resolve } = require('path');
 const { rspack } = require('@rspack/core');
 const { alias, extensions, isCI, isProd, DIST, MV3 } = require('./common');
@@ -42,9 +43,14 @@ const getBaseConfig = (
     cssFilename: '[name].css',
     hashFunction: 'xxhash64',
   },
-  cache: !isCI && {
+  cache: isCI ? false : {
     name: `${MV3 ? 3 : 2}${isProd ? '' : 'd'}${+process.env.DEBUG || ''}-${page || 'pages'}`,
     type: 'persistent',
+    buildDependencies: [
+      __dirname + '../src/manifest.yml',
+      __dirname + '/manifest-helper.js',
+      ...fs.globSync(__dirname + '/webpack*.js'),
+    ],
   },
   node: {
     global: false,
