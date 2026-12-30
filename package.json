@@ -10,6 +10,7 @@
     "build": "cross-env NODE_ENV=production gulp build",
     "build:mv3": "cross-env NODE_ENV=production MV3=1 gulp build",
     "build:selfHosted": "cross-env TARGET=selfHosted BETA=1 run-s build",
+    "check:output": "node scripts/check-output.js",
     "analyze": "cross-env RUN_ENV=analyze run-s build",
     "i18n": "gulp i18n",
     "copyI18n": "gulp copyI18n",
