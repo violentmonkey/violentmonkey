@@ -107,6 +107,7 @@ async function augmentSetPopup(tabId, data, src, key) {
   const moreIds = getScriptsByURL(src.url, area, null, ids);
   Object.assign(ids, moreIds);
   if (!isEmpty(ids)) Object.assign(data, await getData({ ids: Object.keys(ids) }));
+  else data[SCRIPTS] ||= [];
   if (__.DEBUG) console.log('augmentSetPopup DONE', data);
   if (isTop) resolvePending(tabId);
   const msg = [data, src];
