@@ -99,7 +99,13 @@ function checkDir(dir) {
   return !errors.length;
 }
 
-const args = process.argv.slice(2);
-const dirs = args.length ? args : ['dist', 'dist-mv3'].filter(d => fs.existsSync(d));
-if (!dirs.length) console.error('Nothing to check, run `build` or `build:mv3` first');
-if (!dirs.length || dirs.map(checkDir).includes(false)) process.exitCode = 1;
+function main() {
+  const args = process.argv.slice(2);
+  const dirs = args.length ? args : ['dist', 'dist-mv3'].filter(d => fs.existsSync(d));
+  if (!dirs.length) console.error('Nothing to check, run `build` or `build:mv3` first');
+  if (!dirs.length || dirs.map(checkDir).includes(false)) process.exitCode = 1;
+}
+
+exports.checkDir = checkDir;
+
+if (require.main === module) main();

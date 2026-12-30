@@ -11,6 +11,7 @@ const { getVersion, isBeta } = require('./scripts/version-helper');
 const { buildManifest } = require('./scripts/manifest-helper');
 const pkg = require('./package.json');
 const { DIST } = require('./scripts/common');
+const { checkDir } = require('./scripts/check-output');
 
 const paths = {
   manifest: 'src/manifest.yml',
@@ -45,6 +46,10 @@ function jsProd(done) {
     if (!err) printStats(stats);
     if (err || stats.hasErrors()) process.exit(1);
   });
+}
+
+async function checkOutput() {
+  if (!checkDir(DIST)) throw new Error('Some assets cannot be parsed by the minimum browser versions');
 }
 
 /** @param {import('@rspack/core').Stats} stats */
@@ -175,7 +180,7 @@ const pack = gulp.parallel(createIcons, copyI18n, manifest);
 exports.clean = clean;
 exports.manifest = manifest;
 exports.dev = gulp.parallel(gulp.series(pack, watch), jsDev);
-exports.build = gulp.series(clean, gulp.parallel(pack, jsProd));
+exports.build = gulp.series(clean, gulp.parallel(pack, jsProd), checkOutput);
 exports.i18n = updateI18n;
 exports.check = checkI18n;
 exports.copyI18n = copyI18n;
