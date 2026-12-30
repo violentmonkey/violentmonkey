@@ -54,6 +54,10 @@ function addWrapperWithGlobals(name, config, defsObj, callback) {
       options: { files: entryGlobals[name].map(entryPathToFilename) },
     }],
   });
+  // Some of safe-globals are using for-of loops
+  const babelOpts = name.startsWith('injected') && {
+    plugins: [['@babel/plugin-transform-for-of', { assumeArray: true }]]
+  };
   const defsRe = new RegExp(`\\b(${
     Object.keys(defsObj)
     .join('|')
@@ -61,7 +65,7 @@ function addWrapperWithGlobals(name, config, defsObj, callback) {
   })\\b`, 'g');
   const reader = () => (
     entryGlobals[name]
-    .map(path => readGlobalsFile(path))
+    .map(path => readGlobalsFile(path, babelOpts))
     .join('\n')
     .replace(defsRe, s => defsObj[s])
   );

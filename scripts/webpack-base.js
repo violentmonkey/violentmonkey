@@ -65,7 +65,7 @@ const getBaseConfig = (
         exclude: file => /node_modules/.test(file) &&
           !/@vue[/\\]shared|@usync|@violentmonkey/.test(file),
         use: [
-          !injected && {
+          {
             loader: 'builtin:swc-loader',
             options: {
               detectSyntax: 'auto',
