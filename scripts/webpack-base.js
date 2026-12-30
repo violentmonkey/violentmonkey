@@ -70,7 +70,7 @@ const getBaseConfig = (
       {
         test: /\.m?[jt]sx?$/,
         exclude: file => /node_modules/.test(file) &&
-          !/@vue[/\\]shared|@usync|@violentmonkey/.test(file),
+          !/@vue[/\\]shared|@usync|@violentmonkey|cm5-css-mode-mod/.test(file),
         use: [
           {
             loader: 'builtin:swc-loader',
