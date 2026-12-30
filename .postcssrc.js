@@ -1,5 +1,4 @@
 const { alias } = require('./scripts/common');
-const { getBrowserTargets } = require('./scripts/manifest-helper');
 
 module.exports = {
   parser: 'postcss-scss',
@@ -20,12 +19,5 @@ module.exports = {
     require('postcss-calc'),
     // For our nonstandard nesting like &-foo
     require('postcss-nested').default,
-    require('postcss-preset-env')({
-      browsers: getBrowserTargets(),
-      /** disabling the built-in postcss-nesting plugin because is uses :is() for correctness,
-       * but it requires postcss-is-pseudo-class plugin which emits warnings about our css,
-       * so we use a different postcss-nested plugin that seemingly works just fine. */
-      'nesting-rules': false,
-    }),
   ],
 };

@@ -1,57 +1,57 @@
+const fs = require('node:fs');
 const { resolve } = require('path');
-const InlineConstantExportsPlugin = require('@automattic/webpack-inline-constant-exports-plugin');
-const { alias, extensions, isProd, DIST } = require('./common');
+const { rspack } = require('@rspack/core');
+const { alias, extensions, isCI, isProd, DIST, MV3 } = require('./common');
 const { getBrowserTargets } = require('./manifest-helper');
-const minimizer = isProd && require('./webpack-minimizer');
-require('./webpack-simplify-output');
+const deepmerge = require('deepmerge');
+const minimizer = isProd ? require('./webpack-minimizer') : [];
+const SimplifyOutputPlugin = require('./webpack-simplify-output');
 
+const PAGES = [
+  'confirm',
+  'options',
+  'popup',
+];
 const PUBLIC_LIB = '/public/lib';
 const sharedPlugins = [
-  /* Inlining strings of any length (webpack's own hardcoded limit is a meagre 6 chars/digits)
-   * to avoid runtime getters in webpack runtime, which is wasteful conceptually and super annoying
-   * when debugging; moreover our strings are either rather short or used once per chunk anyway. */
-  new InlineConstantExportsPlugin([
-    RegExp(`src/(${[
-      'common/consts[^.]*',
-      'common/options-defaults',
-      'background/utils/dnr',
-      'background/utils/on-installed',
-      'background/utils/storage',
-    ].join('|')
-    })\\.js$`.replaceAll('/', String.raw`[/\\]`)),
-  ]),
+  // new (require('@rsdoctor/core').RsdoctorRspackPlugin)({ autoOpenBrowser: true }),
 ];
+const babelRe = /::|\bregex(\([^)]+\))?`/;
+const babelReForInjected = RegExp(babelRe.source + /|\bfor \([^)]+? of /.source);
 /** @param {Array<string|RegExp>} items */
 const makePathTester = items => RegExp(
   items.map(re => re.source || re).join('|').replace(/\\?\//g, '[/\\\\]')
 );
 
-const getBaseConfig = (page) => /** @type {import('webpack/types').Configuration} */({
+const getBaseConfig = (
+  page,
+  injected = page.startsWith('injected'),
+) => /** @type {import('@rspack/core').Configuration} */({
   mode: isProd ? 'production' : 'development',
   target: 'browserslist:' + getBrowserTargets(),
   devtool: isProd && !+process.env.DEBUG
     ? false
-    : `${page.startsWith('injected') ? 'inline-' : ''}source-map`,
-  experiments: { css: !page, html: !page },
-  infrastructureLogging: {
-    progress: 'auto',
+    : `${injected ? 'inline-' : ''}source-map`,
+  experiments: {
+    css: !page,
+    newCache: true,
   },
   output: {
     path: resolve(DIST),
     publicPath: '/',
     filename: '[name].js',
     cssFilename: '[name].css',
-    htmlFilename: data => `${data.filename}.html`,
     hashFunction: 'xxhash64',
-    html: !page && /** @type {import('webpack/types').Configuration['output']['html']} */({
-      meta: {
-        charset: 'utf-8',
-        viewport: 'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0'
-      },
-      title: 'Violentmonkey',
-      scriptLoading: 'blocking', // we don't need `defer` and it breaks in some browsers, see #1632
-      inject: 'head', // index.js will be moved to 'body' by GroupAssetsPlugin
-    }),
+  },
+  cache: isCI ? false : {
+    name: `${MV3 ? 3 : 2}${isProd ? '' : 'd'}${+process.env.DEBUG || ''}-${page || 'pages'}`,
+    type: 'persistent',
+    buildDependencies: [
+      __dirname + '/../{babel,.postcss}*.js',
+      __dirname + '/../src/manifest.yml',
+      __dirname + '/manifest-helper.js',
+      ...fs.globSync(__dirname + '/webpack*.js'),
+    ],
   },
   node: {
     global: false,
@@ -69,17 +69,40 @@ const getBaseConfig = (page) => /** @type {import('webpack/types').Configuration
       // JS/TS
       {
         test: /\.m?[jt]sx?$/,
-        loader: 'babel-loader',
         exclude: file => /node_modules/.test(file) &&
           !/@vue[/\\]shared|@usync|@violentmonkey/.test(file),
+        use: [
+          {
+            loader: 'builtin:swc-loader',
+            options: {
+              detectSyntax: 'auto',
+              jsc: { loose: true },
+            },
+          }, {
+            loader: 'babel-loader',
+            codeFilter: injected ? babelReForInjected : babelRe,
+            options: !injected ? {} : deepmerge(require('../babel.config.js'), {
+              plugins: [
+                ['@babel/plugin-transform-for-of', { assumeArray: true }],
+              ],
+            })
+          },
+        ].filter(Boolean),
       },
       // CSS including .module.css
-      {
-        include: [resolve('src')],
+      ...['src', 'node_modules'].map(dir => ({
+        include: [resolve(dir)],
         test: /\.css$/,
         type: 'css/auto',
-        loader: 'postcss-loader',
-      },
+        use: [
+          {
+            loader: 'builtin:lightningcss-loader',
+            // ❗ Must be present even if empty to enable automatic syntax downgrade using `targets`
+            options: /**@type{import('@rspack/core').LightningcssLoaderOptions}*/({}),
+          },
+          dir === 'src' && 'postcss-loader',
+        ].filter(Boolean),
+      })),
       // SVG
       {
         test: /\.svg$/,
@@ -89,7 +112,7 @@ const getBaseConfig = (page) => /** @type {import('webpack/types').Configuration
       // Vue
       {
         test: /\.vue$/,
-        loader: 'vue-loader',
+        loader: 'rspack-vue-loader',
         options: {
           babelParserPlugins: ['functionBind'],
           compilerOptions: {
@@ -103,10 +126,7 @@ const getBaseConfig = (page) => /** @type {import('webpack/types').Configuration
   optimization: {
     concatenateModules: true, // makes output simpler and closer to prod in debugging
     inlineExports: true, // to match prod in dev
-    runtimeChunk: false,
-    splitChunks: !page &&
-    /** @type {import('webpack/types').Configuration['optimization']['splitChunks']} */
-    ({
+    splitChunks: !page && /**@type{import('@rspack/core').OptimizationSplitChunksOptions}*/({
       cacheGroups: {
         codemirror: {
           name: PUBLIC_LIB.slice(1) + '/codemirror',
@@ -127,36 +147,34 @@ const getBaseConfig = (page) => /** @type {import('webpack/types').Configuration
             '/@violentmonkey/shortcut',
             '/@?vue',
           ]),
-          chunks: c => ![
-            'background/index', // uses only 7kB of 180k common-ui chunk
-          ].includes(c.name),
+          chunks: 'all',
           enforce: true,
         },
       },
     }),
     minimize: isProd,
-    minimizeOptions: {
-      css: {
-        charset: false, // we have one in html so it's applied to sub-resources
-        comments: false,
-        reorderDeclarations: false, // for easier debugging without sourcemaps
-      },
-      html: {
-        collapseWhitespace: true,
-      },
-      javascript: false, // we use Terser
-    },
-    minimizer: minimizer || [],
+    minimizer,
   },
   plugins: [
-    ...sharedPlugins,
-    // new (require('webpack-bundle-analyzer').BundleAnalyzerPlugin)({
-    //   analyzerMode: 'static',
-    //   openAnalyzer: false,
-    //   reportFilename: `.report${page ? '-' + page : ''}.html`,
-    // }),
-  ],
+    sharedPlugins,
+    !page && new SimplifyOutputPlugin(/(common.*?|index)\.js$/),
+    !page && PAGES.map(key => new rspack.HtmlRspackPlugin({
+      filename: `${key}/index.html`,
+      chunks: [`${key}/index`],
+      title: 'Violentmonkey',
+      scriptLoading: 'blocking', // we don't need `defer` and it breaks in some browsers, see #1632
+      meta: { viewport: 'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0' },
+      minify: true,
+      inject: false,
+      templateContent: ({ htmlRspackPlugin: { tags: { headTags: head, bodyTags: body } } }) =>
+        `<!DOCTYPE html><meta charset=utf-8>${
+          MV3 ? `<script src=/get-data.js?${key}></script>` : ''
+        }${head.join('') + body.splice(0, body.length - 1).join('')}<body>${body}</body>`
+          .replaceAll(`/${key}/`, ''),
+    })),
+  ].flat(),
 });
 
 exports.getBaseConfig = getBaseConfig;
+exports.PAGES = PAGES;
 exports.PUBLIC_LIB = PUBLIC_LIB;

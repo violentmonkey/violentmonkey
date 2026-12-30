@@ -1,15 +1,16 @@
 const fs = require('fs').promises;
 const gulp = require('gulp');
+const { rspack } = require('@rspack/core');
 const del = require('del').deleteAsync;
 const log = require('fancy-log');
 const plumber = require('gulp-plumber');
 const Sharp = require('sharp');
-const { spawn, spawnSync } = require('cross-spawn');
+const { spawnSync } = require('cross-spawn');
 const i18n = require('./scripts/i18n');
 const { getVersion, isBeta } = require('./scripts/version-helper');
 const { buildManifest } = require('./scripts/manifest-helper');
 const pkg = require('./package.json');
-const { MV3, DIST } = require('./scripts/common');
+const { DIST } = require('./scripts/common');
 
 const paths = {
   manifest: 'src/manifest.yml',
@@ -18,6 +19,7 @@ const paths = {
   ],
   templates: [
     'src/**/*.@(js|html|json|yml|vue)',
+    '!src/injected/**',
   ],
 };
 
@@ -30,31 +32,37 @@ function watch() {
   gulp.watch(paths.locales.concat(paths.templates), copyI18n);
 }
 
-async function jsDev() {
-  return runCommand('webpack-cli', ['-w', '--config', 'scripts/webpack.conf.js']);
+function jsDev() {
+  process.env.NODE_ENV = 'development';
+  rspack(require('./scripts/webpack.conf'))
+    .watch({}, (err, stats) => err ? console.error(err.message || err) : printStats(stats));
 }
 
-async function jsProd() {
-  return runCommand('webpack-cli', ['--config', 'scripts/webpack.conf.js']);
-}
-
-function runCommand(command, args) {
-  return new Promise((resolve, reject) => {
-    const child = spawn(command, args, {
-      stdio: 'inherit',
-    });
-    child.on('close', (code, signal) => {
-      (code ? reject : resolve)(signal);
-    });
+function jsProd(done) {
+  process.env.NODE_ENV = 'production';
+  rspack(require('./scripts/webpack.conf'), (err, stats) => {
+    done();
+    if (!err) printStats(stats);
+    if (err || stats.hasErrors()) process.exit(1);
   });
+}
+
+/** @param {import('@rspack/core').Stats} stats */
+function printStats(stats) {
+  console.log(stats.toString({
+    all: false,
+    colors: true,
+    assets: true,
+    chunks: true,
+    reasons: true,
+    timings: true,
+    warnings: true,
+    errors: true,
+  }));
 }
 
 async function manifest() {
   const data = await buildManifest();
-  if (!MV3) {
-    const base = JSON.parse(await fs.readFile(`${DIST}/manifest.json`, 'utf8'));
-    data.background.scripts = base.background.scripts; // preserving ListBackgroundScriptsPlugin
-  }
   await fs.mkdir(DIST).catch(() => {});
   await fs.writeFile(`${DIST}/manifest.json`, JSON.stringify(data, null, 2), 'utf8');
 }
@@ -162,7 +170,7 @@ function logError(err) {
   return this.emit('end');
 }
 
-const pack = gulp.parallel(createIcons, copyI18n, ...MV3 ? [manifest] : []);
+const pack = gulp.parallel(createIcons, copyI18n, manifest);
 
 exports.clean = clean;
 exports.manifest = manifest;

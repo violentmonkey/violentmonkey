@@ -62,7 +62,7 @@ export const isInstance = (instance, safeOriginalProto) => {
     }
   }
 };
-export const isPromise = (proto => val => isInstance(val, proto))(SafePromise[PROTO]);
+export const isPromise = ((proto = SafePromise[PROTO]) => val => isInstance(val, proto))();
 /** It's unforgeable so we extract it primarily to improve minification.
  * The document's value can change only in about:blank but we don't inject there. */
 const { document } = global;
