@@ -47,6 +47,7 @@ const getBaseConfig = (
     name: `${MV3 ? 3 : 2}${isProd ? '' : 'd'}${+process.env.DEBUG || ''}-${page || 'pages'}`,
     type: 'persistent',
     buildDependencies: [
+      __dirname + '/../{babel,.postcss}*.js',
       __dirname + '/../src/manifest.yml',
       __dirname + '/manifest-helper.js',
       ...fs.globSync(__dirname + '/webpack*.js'),
@@ -75,6 +76,7 @@ const getBaseConfig = (
             loader: 'builtin:swc-loader',
             options: {
               detectSyntax: 'auto',
+              jsc: { loose: true },
             },
           }, {
             loader: 'babel-loader',

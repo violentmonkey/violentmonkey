@@ -6,16 +6,13 @@ const isTest = process.env.BABEL_ENV === 'test';
 module.exports = {
   targets: getBrowserTargets(),
   presets: [
-    ['@babel/preset-env', {
-      ...!isTest && {
-        modules: false,
-      },
+    isTest && ['@babel/preset-env', {
       useBuiltIns: false,
       bugfixes: true,
       // debug: true,
       loose: true,
     }],
-  ],
+  ].filter(Boolean),
   plugins: [
     isTest && ['babel-plugin-module-resolver', {
       alias,
