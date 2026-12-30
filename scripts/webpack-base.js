@@ -47,9 +47,9 @@ const getBaseConfig = (
     name: `${MV3 ? 3 : 2}${isProd ? '' : 'd'}${+process.env.DEBUG || ''}-${page || 'pages'}`,
     type: 'persistent',
     buildDependencies: [
-      __dirname + '/../{babel,.postcss}*.js',
       __dirname + '/../src/manifest.yml',
       __dirname + '/manifest-helper.js',
+      ...fs.globSync(__dirname + '/../{babel,.postcss}*'),
       ...fs.globSync(__dirname + '/webpack*.js'),
     ],
   },
@@ -126,7 +126,7 @@ const getBaseConfig = (
   optimization: {
     concatenateModules: true, // makes output simpler and closer to prod in debugging
     inlineExports: true, // to match prod in dev
-    splitChunks: !page && /**@type{import('@rspack/core').OptimizationSplitChunksOptions}*/({
+    splitChunks: page ? false : {
       cacheGroups: {
         codemirror: {
           name: PUBLIC_LIB.slice(1) + '/codemirror',
@@ -151,7 +151,7 @@ const getBaseConfig = (
           enforce: true,
         },
       },
-    }),
+    },
     minimize: isProd,
     minimizer,
   },
