@@ -47,7 +47,7 @@ const getBaseConfig = (
     name: `${MV3 ? 3 : 2}${isProd ? '' : 'd'}${+process.env.DEBUG || ''}-${page || 'pages'}`,
     type: 'persistent',
     buildDependencies: [
-      __dirname + '../src/manifest.yml',
+      __dirname + '/../src/manifest.yml',
       __dirname + '/manifest-helper.js',
       ...fs.globSync(__dirname + '/webpack*.js'),
     ],
