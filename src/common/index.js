@@ -207,6 +207,9 @@ export function isEmpty(obj) {
  * @return {T | ((v?: any) => void)} original promise or a new promise's resolver
  */
 export function keepAlive(promise) {
+  // DEV-only workaround for MV2: exiting early because this function is included in DEV build,
+  // but Firefox<78 can't load the script due to (?<= in regex below.
+  if (!__.MV3) return;
   let res = promise;
   if (!res) ({ promise, resolve: res } = promiseResolvers());
   keepAliveTimer ||= setInterval(chrome.runtime.getPlatformInfo, 25e3);
