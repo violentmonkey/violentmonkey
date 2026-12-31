@@ -227,7 +227,7 @@ export function onRequestCreate(opts, context, fileName) {
       }
       if (resolve && !i && (settle = EVENTS_TO_NOTIFY[key])) {
         settle = settle === RESOLVE ? resolve : reject;
-        cb[0][key] = fn ? (_) => { settle(_); fn(_); } : fn;
+        cb[0][key] = fn ? (_) => { settle(_); fn(_); } : settle;
         if (!fn) events[0][key] = true;
       }
     }
