@@ -9,16 +9,19 @@ const kDocument = 'document';
 const kRaw = 'raw';
 const kOnerror = 'on' + ERROR;
 const LOAD = 'load';
-const EVENTS_TO_NOTIFY = [
-  'abort',
-  ERROR,
-  LOAD,
-  'loadend',
-  'loadstart',
-  'progress',
-  'readystatechange',
-  'timeout',
-];
+const RESOLVE = 1;
+const REJECT = -1;
+const EVENTS_TO_NOTIFY = {
+  __proto__: null,
+  abort: REJECT,
+  [ERROR]: REJECT,
+  [LOAD]: RESOLVE,
+  loadend: RESOLVE,
+  loadstart: 0,
+  progress: 0,
+  readystatechange: 0,
+  timeout: REJECT,
+};
 const OPTS_TO_KEEP = [
   'context',
   kResponseType,
@@ -178,6 +181,7 @@ export function onRequestCreate(opts, context, fileName) {
   if (__.DEBUG) throwIfProtoPresent(opts);
   let { data, url, [kResponseType]: type = '' } = opts;
   let err, res;
+  let resolve, reject;
   // XHR spec requires `url` but allows ''/null/non-string
   if (!url && !('url' in opts)) {
     err = new SafeError('Required parameter "url" is missing.');
@@ -212,23 +216,22 @@ export function onRequestCreate(opts, context, fileName) {
     anonymous = !withCredentials,
     [UPLOAD]: upload,
   } = opts;
-  for (let i = 0, obj, key, val, passes = upload && isObject(upload) ? 2 : 1; i < passes; i++) {
+  if (context.async) ({ resolve, reject, promise: res } = SafePromiseWithResolvers());
+  else res = {};
+  for (let i = 0, obj, key, passes = 1 + isObject(upload); i < passes; i++) {
     obj = i ? nullObjFrom(upload) : opts;
-    for (key of EVENTS_TO_NOTIFY) {
-      if ((val = obj[`on${key}`]) && isFunction(val)) {
-        cb[i][key] = val;
+    for (key in EVENTS_TO_NOTIFY) {
+      let fn, settle; // must be scoped to the iteration for async settlement below
+      if ((fn = obj[`on${key}`]) && (isFunction(fn) || (fn = 0))) {
+        cb[i][key] = fn;
         events[i][key] = true;
       }
+      if (resolve && !i && (settle = EVENTS_TO_NOTIFY[key])) {
+        settle = settle === RESOLVE ? resolve : reject;
+        cb[0][key] = fn ? (_) => { settle(_); fn(_); } : settle;
+        if (!fn) events[0][key] = true;
+      }
     }
-  }
-  if (context.async) {
-    const { resolve, reject } = res = SafePromiseWithResolvers();
-    const { [LOAD]: onload, [ERROR]: onerror } = cb[0];
-    cb[0][LOAD] = onload ? v => { resolve(v); onload(v); } : (events[0][LOAD] = true, resolve);
-    cb[0][ERROR] = onerror ? v => { reject(v); onerror(v); } : (events[0][ERROR] = true, reject);
-    res = res.promise;
-  } else {
-    res = {};
   }
   idMap[id] = req;
   data = data == null && []
