@@ -129,7 +129,7 @@ function splitNameByMarks(name, marks) {
     } else { // overlap
       prev[0] += m[0].slice(prevEnd - pos); // extend prev
     }
-    prevEnd = pos + m[0].length;
+    prevEnd = Math.max(prevEnd, pos + m[0].length); // a match may lie inside the previous one
   }
   res.tail = name.slice(prevEnd);
   return res;

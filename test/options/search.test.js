@@ -1,4 +1,4 @@
-import { createSearchRules } from '@/options/views/tab-installed/search';
+import { createSearchRules, performSearch } from '@/options/views/tab-installed/search';
 
 test('createSearchRules', () => {
   expect(createSearchRules('')).toMatchSnapshot();
@@ -18,4 +18,12 @@ test('createSearchRules unescapes doubled quotes inside quoted text', () => {
   expect(parse(`"say ""hi"""`)).toEqual([`say "hi"`]);
   expect(parse(`name:"a""b" 'x''y'`)).toEqual([`a"b`, `x'y`]);
   expect(createSearchRules(`"say ""hi"""`).rules[0].re.test('say "hi"')).toBe(true);
+});
+
+test('performSearch does not repeat text when a match lies inside another', () => {
+  const script = { $cache: { name: 'My Userscript', desc: '', code: '' } };
+  performSearch([script], createSearchRules('userscript ser').rules);
+  const { marks } = script.$cache;
+  expect(marks.map(([mark, prev]) => [prev, mark])).toEqual([['My ', 'Userscript']]);
+  expect(marks.tail).toBe('');
 });
