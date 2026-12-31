@@ -44,7 +44,7 @@ class Publisher {
         },
       });
     } catch (err) {
-      throw new Error(
+      throw new Error( // eslint-disable-line preserve-caught-error
         `Network error: ${err instanceof Error ? err.message : err}`,
       );
     }

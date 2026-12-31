@@ -65,7 +65,7 @@ export const batchActions = computed(() => {
   res[TOGGLE].icon = toEnable ? TOGGLE_ON : TOGGLE_OFF;
   res[TOGGLE].tooltip = toEnable ? res[TOGGLE].tooltipOn : res[TOGGLE].tooltipOff;
   res[TOGGLE].num = toEnable < num ? toEnable : '';
-  if (!toUpdate) ({ [UPDATE]: toUpdate, ...res } = res);
+  if (!toUpdate) ({ [UPDATE]: toUpdate, ...res } = res); // eslint-disable-line no-useless-assignment
   else res[UPDATE].num = toUpdate < num ? toUpdate : '';
   return res;
 });

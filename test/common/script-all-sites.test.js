@@ -7,7 +7,7 @@ function checkAllSites(p) {
   expect([p, res]).toEqual([p, this]);
 }
 
-test('isAllSitesPattern: broad patterns', () => {
+test('isAllSitesPattern: broad patterns', () => { // eslint-disable-line jest/expect-expect
   [
     '*',
     '<all_urls>',
@@ -23,7 +23,7 @@ test('isAllSitesPattern: broad patterns', () => {
   ].forEach(checkAllSites, true);
 });
 
-test('isAllSitesPattern: narrow patterns', () => {
+test('isAllSitesPattern: narrow patterns', () => { // eslint-disable-line jest/expect-expect
   [
     '*://*.example.com/*',
     'https://example.com/*',

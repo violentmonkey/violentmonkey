@@ -2,21 +2,38 @@ allowBuilds:
   '@parcel/watcher': false
   sharp: false
   unrs-resolver: false
-  vueleton: false
+
+catalog:
+  jsdom: ^31.3.0
+
+packageExtensions:
+  "@babel/eslint-parser@^8.0.0":
+    dependencies:
+      "@babel/core": "npm:@babel/core@^8.1.9"
 
 minimumReleaseAgeExclude:
-  - fflate@0.8.4
+  - '@rspack/binding-darwin-arm64@2.4.0'
+  - '@rspack/binding-darwin-x64@2.4.0'
+  - '@rspack/binding-linux-arm64-gnu@2.4.0'
+  - '@rspack/binding-linux-arm64-musl@2.4.0'
+  - '@rspack/binding-linux-ppc64-gnu@2.4.0'
+  - '@rspack/binding-linux-riscv64-gnu@2.4.0'
+  - '@rspack/binding-linux-riscv64-musl@2.4.0'
+  - '@rspack/binding-linux-s390x-gnu@2.4.0'
+  - '@rspack/binding-linux-x64-gnu@2.4.0'
+  - '@rspack/binding-linux-x64-musl@2.4.0'
+  - '@rspack/binding-wasm32-wasi@2.4.0'
+  - '@rspack/binding-win32-arm64-msvc@2.4.0'
+  - '@rspack/binding-win32-ia32-msvc@2.4.0'
+  - '@rspack/binding-win32-x64-msvc@2.4.0'
+  - '@rspack/binding@2.4.0'
+  - '@rspack/core@2.4.0'
 
 overrides:
-  braces@<3.0.3: ^3.0.3
-  cross-spawn@<6.0.8: ^6.0.8
-  cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
-  decode-uri-component@<=0.5.0: ^0.5.1
-  glob@<=14.0.5: ^14.0.6
-  micromatch@<4.0.8: ^4.0.8
-  minimatch@>=11.0.6 <=11.0.9: ^11.0.10
+  "@babel/eslint-parser@8>@babel/core:peer": "-"
+  "jest-environment-jsdom>jsdom": "catalog:"
+  glob@>=9.0.0 <13.0.7: ^14.0.0
+  glob@>=9.2.0 <15.0.14: ^15.0.14
   minimatch@>=7.0.0 <11.0.1: ^11.0.1
   minimatch@>=7.4.0 <=11.0.7: ^11.0.8
-  postcss@<=8.5.22: ^8.5.23
-  terser@>=5.0.0 <5.51.3: ^5.51.3
-  ws@>=8.0.0 <8.23.0: ^8.23.0
+  parse5@>=7.0.0 <8.1.1: ^8.1.1

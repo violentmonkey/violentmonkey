@@ -39,14 +39,14 @@ async function register(id, defs) {
   }
   if (!list.length) throw new SafeError('GM.mcp.register needs at least one handler');
   // Install before acknowledging so an immediate call cannot race registration.
-  for (const name in added) { /* proto is null */// eslint-disable-line guard-for-in
+  for (const name in added) { // proto is null
     previous[name] = own[name];
     own[name] = added[name];
   }
   try {
     await bridge.promise('McpRegister', { id, handlers: list });
   } catch (e) {
-    for (const name in added) { /* proto is null */// eslint-disable-line guard-for-in
+    for (const name in added) { // proto is null
       if (own[name] !== added[name]) continue;
       if (previous[name]) own[name] = previous[name];
       else delete own[name];
@@ -55,7 +55,7 @@ async function register(id, defs) {
   }
   return async () => {
     const names = [];
-    for (const name in added) { /* proto is null */// eslint-disable-line guard-for-in
+    for (const name in added) { // proto is null
       if (own[name] === added[name]) {
         delete own[name];
         safePush(names, name);

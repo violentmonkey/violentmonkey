@@ -1,6 +1,3 @@
-/* eslint-disable one-var, one-var-declaration-per-line, no-unused-vars,
-   prefer-const */
-
 /**
  * `safeCall` is used by our modified babel-plugin-safe-bind.js.
  * `export` is stripped in the final output and is only used for our NodeJS test scripts.
@@ -187,6 +184,7 @@ export const VAULT = (() => {
       getOwnPropertyNames(srcWindow),
       src !== srcWindow && getOwnPropertyNames(src),
     ],
+    // eslint-disable-next-line no-useless-assignment
     builtinFuncs = res[i += 1] || (funcs => {
       // extracting commonly hijacked functions that still work when bound to a real `window`
       // (including clearXXX to access the same internal DOM registry of timers)

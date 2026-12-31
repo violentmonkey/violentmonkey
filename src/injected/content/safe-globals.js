@@ -1,5 +1,3 @@
-/* eslint-disable no-unused-vars, prefer-const */
-
 /**
  * `safeCall` is used by our modified babel-plugin-safe-bind.js.
  * `export` is stripped in the final output and is only used for our NodeJS test scripts.
@@ -62,7 +60,7 @@ export const isInstance = (instance, safeOriginalProto) => {
     }
   }
 };
-export const isPromise = (proto => val => isInstance(val, proto))(SafePromise[PROTO]);
+export const isPromise = ((proto = SafePromise[PROTO]) => val => isInstance(val, proto))();
 /** It's unforgeable so we extract it primarily to improve minification.
  * The document's value can change only in about:blank but we don't inject there. */
 const { document } = global;

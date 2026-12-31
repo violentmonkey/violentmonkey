@@ -6,7 +6,6 @@ export let getDomainImpl = browserPublicSuffix?.getDomain || load;
 export let getPublicSuffixImpl = browserPublicSuffix?.getKnownSuffix || load;
 
 function load(url, opts, isDomain) {
-  /* global importScripts */
   ({
     getDomain: getDomainImpl,
     getPublicSuffix: getPublicSuffixImpl,

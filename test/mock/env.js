@@ -7,5 +7,6 @@ module.exports = class CustomTestEnvironment extends Environment {
     this.global.MessagePort ||= MessagePort;
     this.global.TextEncoder ||= TextEncoder;
     this.global.TextDecoder ||= TextDecoder;
+    this.global.structuredClone ||= structuredClone;
   }
 };

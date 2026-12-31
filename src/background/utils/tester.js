@@ -1,4 +1,4 @@
-/* eslint-disable max-classes-per-file */
+import { tryUrl } from '@/common';
 import { ERR_BAD_PATTERN, ESC_GLOB_RE, BLACKLIST, BLACKLIST_NET, ERRORS } from '@/common/consts';
 import initCache from '@/common/cache';
 import { getScriptPrettyUrl } from '@/common/script';
@@ -47,6 +47,7 @@ const RE_ABOUT_URL_PARTS = /^(about):()(.*)/;
 const RE_URL_PARTS = /^([^:]*):\/\/([^/]*)\/(.*)/;
 const RE_STR_ANY = '(?:|[^:/]*?\\.)';
 const RE_STR_TLD = '(|(?:\\.[-\\w]+)+)';
+const RE_NON_ASCII = /[\u0080-\uFFFF]/;
 const MAX_BL_CACHE_LENGTH = 100e3;
 const blacklist = {
   [BLACKLIST]: CreateBlacklist(),
@@ -347,6 +348,10 @@ function hostMatcher(rule) {
   // *.example.com
   // www.google.*
   // www.google.tld
+  if (RE_NON_ASCII.test(rule)) {
+    // Browsers report IDN in punycode. Chrome's URL also turns `*` in a host into `%2A`.
+    rule = tryUrl(`http://${rule}`)?.hostname.replace(/%2A/g, '*') || rule;
+  }
   const isTld = rule.endsWith('.tld');
   let prefix = '';
   let base = rule;

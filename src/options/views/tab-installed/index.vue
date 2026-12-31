@@ -247,10 +247,10 @@ const domListeners = [
 ];
 
 function resetList() {
-  if (!showRecycle.value && store.needRefresh) {
+  if (!showRecycle.value && store.removedIds) {
     // Filter removed scripts when reload installed list
     store.scripts = store.scripts.filter(script => !script.config.removed);
-    store.needRefresh = false;
+    store.removedIds = null;
   }
   state.focusedIndex = -1;
   onUpdate();

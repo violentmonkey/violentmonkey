@@ -33,9 +33,11 @@ jobs:
 
       - name: Install
         run: pnpm ci
-      - name: Test & Build
+      - name: Test
+        run: pnpm run ci
+      - name: Build
         run: |
-          pnpm exec run-p ci build
+          pnpm build
           pnpm build:mv3
         env:
           SYNC_DROPBOX_CLIENT_ID: ${{ secrets.SYNC_DROPBOX_CLIENT_ID }}

@@ -78,31 +78,7 @@ function buildUpdatesList(version, url) {
   return data;
 }
 
-class ListBackgroundScriptsPlugin {
-  constructor({ minify } = {}) {
-    this.minify = minify;
-  }
-
-  apply(compiler) {
-    compiler.hooks.afterEmit.tap(this.constructor.name, compilation => {
-      const dist = compilation.outputOptions.path;
-      const path = `${dist}/manifest.json`;
-      const manifest = buildManifest();
-      const bgId = 'background/index';
-      const bgEntry = compilation.entrypoints.get(bgId);
-      const scripts = bgEntry.chunks.flatMap(c => [...c.files]).filter(f => f.endsWith('.js'));
-      if (`${manifest.background.scripts}` !== `${scripts}`) {
-        manifest.background.scripts = scripts;
-        fs.writeFileSync(path,
-          JSON.stringify(manifest, null, this.minify ? 0 : 2),
-          { encoding: 'utf8' });
-      }
-    });
-  }
-}
-
 exports.getBrowserTargets = getBrowserTargets;
 exports.readManifest = readManifest;
 exports.buildManifest = buildManifest;
 exports.buildUpdatesList = buildUpdatesList;
-exports.ListBackgroundScriptsPlugin = ListBackgroundScriptsPlugin;
