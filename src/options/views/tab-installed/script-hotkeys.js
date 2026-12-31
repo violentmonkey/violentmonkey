@@ -1,14 +1,11 @@
 import { INCOGNITO } from '@/common/consts';
-import { kbdNavigatable, kbdTypable, keyboardService } from '@/common/keyboard';
-import { getActiveElement } from '@/common/ui';
-import { kShowRecycle } from '@/options/utils';
+import { kbdNavigatable, kbdTypable } from '@/common/keyboard';
 import {
   handleActionRemove, handleActionRestore, handleActionToggle, handleActionUpdate, handleEditScript,
   selectScript,
 } from './script-actions';
 import {
-  EDIT, filteredScripts, refSearch, REMOVE, RESTORE, selectedScript, showHotkeys, state, TOGGLE,
-  UPDATE,
+  EDIT, filteredScripts, refSearch, REMOVE, RESTORE, showHotkeys, state, TOGGLE, UPDATE,
 } from './vars';
 
 export const hotkeys = {
@@ -19,17 +16,16 @@ export const hotkeys = {
   [RESTORE]: 'r',
   [REMOVE]: 'x',
 };
-
+export const CTX_HOTKEYS = 'H';
+export const CTX_SCRIPT = 'S';
+const CASE = { caseSensitive: true };
 const COND = 'condition';
-const CASE = 'caseSensitive';
-const isTypabale = kbdTypable;
 const notSearch = `!${kbdTypable}`;
-const isScriptFocused = `${notSearch} && selectedScript && !${kShowRecycle}`;
-const optsIsHotkeys = { [COND]: `${notSearch} && selectedScript && showHotkeys` };
+const isScriptFocused = `${notSearch} && ${CTX_SCRIPT}`;
+const optsHotkeys = { [COND]: `${isScriptFocused} && ${CTX_HOTKEYS}`, ...CASE };
+const optsScript = { [COND]: isScriptFocused, ...CASE };
 const optsNotNavigatable = { [COND]: `!${kbdNavigatable}` };
-const optsNotSearch_CASE = { [COND]: notSearch, [CASE]: true };
-const optsScriptFocus = { [COND]: isScriptFocused };
-const optsScriptFocus_CASE = { ...optsScriptFocus, [CASE]: true };
+const optsNotSearch_CASE = { [COND]: notSearch, ...CASE };
 const focusSearch = () => refSearch.value.focus();
 const hideHotkeys = () => {
   showHotkeys.value = false;
@@ -50,17 +46,15 @@ const selScriptLeft = () => selectScript(state.focusedIndex - 1);
 const selScriptRight = () => selectScript(state.focusedIndex + 1);
 const selScriptFirst = () => selectScript(0);
 const selScriptLast = () => selectScript(filteredScripts.value.length - 1);
-const editScript = () => handleEditScript(selectedScript.value.props.id);
-const deleteScript = () => handleActionRemove(selectedScript.value);
 
 export const hotkeyRegistrations = [
   ['ctrlcmd-f', focusSearch],
   ['/', focusSearch, optsNotSearch_CASE],
 
-  ['enter', () => refSearch.value.blur(), { [COND]: `${isTypabale}` }],
+  ['enter', () => refSearch.value.blur(), { [COND]: kbdTypable }],
 
-  ['escape', hideHotkeys, optsIsHotkeys],
-  ['q', hideHotkeys, { ...optsIsHotkeys, [CASE]: true }],
+  ['escape', hideHotkeys, optsHotkeys],
+  ['q', hideHotkeys, optsHotkeys],
 
   ['ctrlcmd-down', selScriptDown],
   ['down', selScriptDown, optsNotNavigatable],
@@ -84,20 +78,11 @@ export const hotkeyRegistrations = [
   ['ctrlcmd-end', selScriptLast],
   ['G', selScriptLast, optsNotSearch_CASE],
 
-  [hotkeys[EDIT], editScript, optsScriptFocus_CASE],
-  // Enter should only work when no button is focused
-  ['enter', editScript, { [COND]: `${notSearch} && !buttonFocus` }],
-
-  ['delete', deleteScript, optsScriptFocus],
-  [hotkeys[REMOVE], deleteScript, optsScriptFocus_CASE],
-
-  [hotkeys[UPDATE], () => handleActionUpdate(selectedScript.value), optsScriptFocus_CASE],
-  [hotkeys[TOGGLE], () => handleActionToggle(selectedScript.value), optsScriptFocus_CASE],
-  [hotkeys[RESTORE], () => handleActionRestore(selectedScript.value),
-    { [COND]: `${notSearch} && selectedScript && ${kShowRecycle}`, [CASE]: true }],
+  [hotkeys[EDIT], handleEditScript, optsScript],
+  ['delete', handleActionRemove, optsScript],
+  [hotkeys[REMOVE], handleActionRemove, optsScript],
+  [hotkeys[UPDATE], handleActionUpdate, optsScript],
+  [hotkeys[TOGGLE], handleActionToggle, optsScript],
+  [hotkeys[RESTORE], handleActionRestore, optsScript],
   ['?', () => showHotkeys.value = !showHotkeys.value, optsNotSearch_CASE],
 ];
-
-export function handleFocus() {
-  keyboardService.setContext('buttonFocus', getActiveElement()?.tabIndex >= 0);
-}

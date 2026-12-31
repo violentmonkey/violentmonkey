@@ -170,7 +170,7 @@
         :dirty="state.dirty"
         :initial="store.script"
         :initial-code="state.code"
-        @close="handleEditScript()"
+        @close="handleEditScript(false)"
       />
       </KeepAlive>
     </teleport>
@@ -211,7 +211,7 @@ import {
   SCRIPT_EVENTS,
 } from './script-actions';
 import toggleDragging from './script-dragging';
-import { handleFocus, hotkeyRegistrations } from './script-hotkeys';
+import { CTX_HOTKEYS, CTX_SCRIPT, hotkeyRegistrations } from './script-hotkeys';
 import {
   $menuNew, activeTags, canRenderScripts, collapseSorter, currentSort, draggable, draggableRaw,
   EDIT, filteredScripts, filters, getCurrentList, isEmpty, message, refList, refSearch,
@@ -241,7 +241,6 @@ const debouncedSearch = debounce(scheduleSearch, 100);
 const lazyOrderUpdate = debounce(onUpdate, 50);
 /** @type {[keyof WindowEventMap, function, ...opts:[boolean|AddEventListenerOptions]][]} */
 const domListeners = [
-  ['focus', handleFocus, true],
   ['mousedown', handleCancelBatchAction],
   ['resize', adjustScriptWidth],
 ];
@@ -293,10 +292,10 @@ const startWatches = () => disposables.push(
     }
   }),
   watch(selectedScript, script => {
-    keyboardService.setContext('selectedScript', script);
+    keyboardService.setContext(CTX_SCRIPT, !!script);
   }),
   watch(showHotkeys, value => {
-    keyboardService.setContext('showHotkeys', value);
+    keyboardService.setContext(CTX_HOTKEYS, value);
   }),
   watch(filteredScripts, value => {
     const totals = Array(SIZE_TITLES.length).fill(0);

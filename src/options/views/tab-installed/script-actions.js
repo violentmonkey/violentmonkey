@@ -13,7 +13,8 @@ import { showExportDialog } from '../backup';
 import { onUpdate } from './render';
 import {
   activeTags, CLICK_TAG, EXPORT, filteredScripts, newScriptCodeHolder, refList, REMOVE, RESTORE,
-  SCROLL_DELTA, showRecycle, sortedScripts, state, TOGGLE, TOGGLE_OFF, TOGGLE_ON, UNDO, UPDATE,
+  SCROLL_DELTA, selectedScript, showRecycle, sortedScripts, state, TOGGLE, TOGGLE_OFF, TOGGLE_ON,
+  UNDO, UPDATE,
 } from './vars';
 
 const ALL_BATCH_ACTIONS = {
@@ -141,7 +142,7 @@ export async function moveScript(from, to) {
 export function handleOrderChange(e) {
   options.set('filters.sort', e.target.value);
 }
-export function handleEditScript(id) {
+export function handleEditScript(id = selectedScript.value.props.id) {
   const pathname = [showRecycle.value ? TAB_RECYCLE : id && TAB_SCRIPTS, id]::trueJoin('/');
   processScrollTop(true);
   if (!id && pathname === lastHash()) {
@@ -157,14 +158,17 @@ export function selectScript(index) {
     state.focusedIndex = index;
   }
 }
-export function handleActionRemove(script) {
+/** @param {UIScript} script */
+export function handleActionRemove(script = selectedScript.value) {
   if (!script.config.removed) {
     markRemove(script, 1);
   } else {
     sendCmdDirectly('RemoveScripts', [script.props.id]);
   }
 }
-export async function handleActionRestore(script) {
+/** @param {UIScript} script */
+export async function handleActionRestore(script = selectedScript.value) {
+  if (!script.config.removed) return handleActionUpdate(script); // same "r" hotkey
   try {
     await markRemove(script, 0);
   } catch (err) {
@@ -177,7 +181,7 @@ ${err.message || err}
     });
   }
 }
-export function handleActionToggle(script) {
+export function handleActionToggle(script = selectedScript.value) {
   return sendCmdDirectly('UpdateScriptInfo', {
     id: script.props.id,
     config: {
@@ -198,7 +202,8 @@ export function handleActionToggleIncognito(script) {
  * @param {VMScript|VMScript[]} [what]
  * @param {Element} [el]
  */
-export async function handleActionUpdate(what, el) {
+export async function handleActionUpdate(what = selectedScript.value, el) {
+  if (what?.config.removed) return handleActionRestore(what); // same "r" hotkey
   if (el) (el = (el.querySelector('svg') || el.closest('svg') || el).classList).add('rotate');
   await sendCmdDirectly('CheckUpdate', !!what && {
     ids: ensureArray(what).map(s => s.props.id),
