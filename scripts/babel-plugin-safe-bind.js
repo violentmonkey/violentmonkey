@@ -27,15 +27,9 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 "use strict";
 
-Object.defineProperty(exports, "__esModule", {
-  value: true
-});
-exports.default = void 0;
-
 const { declare } = require("@babel/helper-plugin-utils");
-const { types } = require("@babel/core");
 const syntax = require("@babel/plugin-syntax-function-bind").default;
-exports.default = declare(() => ({
+const create = (types) => ({
   name: "safe-function-bind",
   inherits: syntax,
   visitor: {
@@ -50,4 +44,7 @@ exports.default = declare(() => ({
       node.arguments.unshift(bind.callee, types.cloneNode(context));
     },
   },
-}));
+});
+
+exports.default = declare(api => create(api.types));
+Object.defineProperty(exports, "__esModule", { value: true });

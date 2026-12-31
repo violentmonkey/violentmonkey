@@ -4,9 +4,7 @@ const { restrictedSyntax } = require('@/../scripts/webpack-util');
 
 const ID = 'no-restricted-syntax';
 const rule = builtinRules.get(ID);
-const ruleTester = new RuleTester({
-  parserOptions: { ecmaVersion: 2021 },
-});
+const ruleTester = new RuleTester();
 for (const opt of restrictedSyntax) {
   let res;
   try {
@@ -23,5 +21,5 @@ for (const opt of restrictedSyntax) {
   } catch (err) {
     res = err.message;
   }
-  expect(res).toBeFalsy();
+  expect(res).toBeFalsy(); // eslint-disable-line jest/no-standalone-expect
 }

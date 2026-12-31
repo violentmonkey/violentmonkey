@@ -30,7 +30,7 @@ let lastSchedule = '';
 let autoUpdateTask = Promise.resolve();
 
 init.then(() => autoUpdate());
-hookOptions(changes => (changes = changes[kUpdateCron]) != null && autoUpdate());
+hookOptions(changes => kUpdateCron in changes && autoUpdate());
 
 /** @namespace commands */
 addOwnCommands({

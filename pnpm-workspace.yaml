@@ -3,6 +3,14 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
 
+catalog:
+  jsdom: ^31.3.0
+
+packageExtensions:
+  "@babel/eslint-parser@^8.0.0":
+    dependencies:
+      "@babel/core": "npm:@babel/core@^8.1.9"
+
 minimumReleaseAgeExclude:
   - '@rspack/binding-darwin-arm64@2.4.0'
   - '@rspack/binding-darwin-x64@2.4.0'
@@ -22,10 +30,10 @@ minimumReleaseAgeExclude:
   - '@rspack/core@2.4.0'
 
 overrides:
-  es-toolkit@>=1.26.0 <1.53.1: ^1.53.1
-  glob@>=10.4.0 <=15.0.4: ^15.0.5
+  "@babel/eslint-parser@8>@babel/core:peer": "-"
+  "jest-environment-jsdom>jsdom": "catalog:"
   glob@>=9.0.0 <13.0.7: ^14.0.0
+  glob@>=9.2.0 <15.0.14: ^15.0.14
   minimatch@>=7.0.0 <11.0.1: ^11.0.1
   minimatch@>=7.4.0 <=11.0.7: ^11.0.8
   parse5@>=7.0.0 <8.1.1: ^8.1.1
-  ws@>=8.0.0 <8.23.2: ^8.23.2

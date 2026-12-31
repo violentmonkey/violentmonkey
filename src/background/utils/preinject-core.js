@@ -80,7 +80,7 @@ const resolveDataCodeStr = `(${(global, key, data) => {
   // Using `global` and `key` as parameters because global consts aren't accessible here
   if (typeof global[key] === 'function') {
     global[key](data);
-  } else if (global[__.INIT_FUNC_NAME] !== 1) { // eslint-disable-line no-undef
+  } else if (global[__.INIT_FUNC_NAME] !== 1) {
     // Ran earlier than the main content script so let's just drop the payload
     global[key] = data;
   }

@@ -1,4 +1,3 @@
-/* eslint-disable max-classes-per-file */
 import { tryUrl } from '@/common';
 import { ERR_BAD_PATTERN, ESC_GLOB_RE, BLACKLIST, BLACKLIST_NET, ERRORS } from '@/common/consts';
 import initCache from '@/common/cache';
