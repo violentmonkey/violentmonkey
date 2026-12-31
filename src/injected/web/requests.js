@@ -218,9 +218,10 @@ export function onRequestCreate(opts, context, fileName) {
   } = opts;
   if (context.async) ({ resolve, reject, promise: res } = SafePromiseWithResolvers());
   else res = {};
-  for (let i = 0, obj, key, settle, fn, passes = 1 + isObject(upload); i < passes; i++) {
+  for (let i = 0, obj, key, passes = 1 + isObject(upload); i < passes; i++) {
     obj = i ? nullObjFrom(upload) : opts;
     for (key in EVENTS_TO_NOTIFY) {
+      let fn, settle; // must be scoped to the iteration for async settlement below
       if ((fn = obj[`on${key}`]) && (isFunction(fn) || (fn = 0))) {
         cb[i][key] = fn;
         events[i][key] = true;
