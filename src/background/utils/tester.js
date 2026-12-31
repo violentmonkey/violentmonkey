@@ -185,6 +185,8 @@ function setContext(url) {
     && (url.match(RE_URL_PARTS) || url.charCodeAt(0) === 97/*a*/ && url.match(RE_ABOUT_URL_PARTS))
     || ['', '', '', '']; // parseMetaWithErrors uses an empty url for tests
   [curHostname, curPort] = splitPort(curHost);
+  // Browsers omit the default port in the URL
+  curPort ||= curScheme === 'http' && '80' || curScheme === 'https' && '443';
   urlResultsMat = url ? (cacheResultMat.get(url) || cacheResultMat.put(url, {})) : null;
   urlResultsInc = url ? (cacheResultInc.get(url) || cacheResultInc.put(url, {})) : null;
 }
