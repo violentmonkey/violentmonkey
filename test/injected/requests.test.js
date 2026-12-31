@@ -13,9 +13,13 @@ const request = (opts, async) => onRequestCreate(
 /** The background script sends only the requested events and `loadend` */
 const notify = type => {
   const { id, events } = posted[0];
-  const send = (evt, data) => bridge.onHandle({ cmd: 'HttpRequested', data: { id, type: evt, data } });
-  if (events[0][type]) send(type, { readyState: 4, status: 0 });
-  send('loadend', null);
+  const data = { readyState: 4, status: 0 };
+  const send = evt => bridge.onHandle({
+    cmd: 'HttpRequested',
+    data: { id, type: evt, data: events[0][evt] ? data : null },
+  });
+  if (events[0][type]) send(type);
+  send('loadend');
 };
 const getState = promise => Promise.race([
   promise.then(() => 'resolved', () => 'rejected'),

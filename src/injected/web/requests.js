@@ -9,23 +9,18 @@ const kDocument = 'document';
 const kRaw = 'raw';
 const kOnerror = 'on' + ERROR;
 const LOAD = 'load';
-const EVENTS_TO_NOTIFY = [
-  'abort',
-  ERROR,
-  LOAD,
-  'loadend',
-  'loadstart',
-  'progress',
-  'readystatechange',
-  'timeout',
-];
-/** Events that settle the promise in async mode, only the first one counts */
-const EVENTS_TO_SETTLE = [
-  'abort',
-  ERROR,
-  LOAD,
-  'timeout',
-];
+/** In async mode the first event with a number settles the promise: 0 = reject, 1 = resolve */
+const EVENTS_TO_NOTIFY = {
+  __proto__: null,
+  abort: 0,
+  [ERROR]: 0,
+  [LOAD]: 1,
+  loadend: 1,
+  loadstart: null,
+  progress: null,
+  readystatechange: null,
+  timeout: 0,
+};
 const OPTS_TO_KEEP = [
   'context',
   kResponseType,
@@ -221,7 +216,7 @@ export function onRequestCreate(opts, context, fileName) {
   } = opts;
   for (let i = 0, obj, key, val, passes = upload && isObject(upload) ? 2 : 1; i < passes; i++) {
     obj = i ? nullObjFrom(upload) : opts;
-    for (key of EVENTS_TO_NOTIFY) {
+    for (key in EVENTS_TO_NOTIFY) {
       if ((val = obj[`on${key}`]) && isFunction(val)) {
         cb[i][key] = val;
         events[i][key] = true;
@@ -230,8 +225,10 @@ export function onRequestCreate(opts, context, fileName) {
   }
   if (context.async) {
     const { resolve, reject } = res = SafePromiseWithResolvers();
-    for (const key of EVENTS_TO_SETTLE) {
-      const settle = key === LOAD ? resolve : reject;
+    for (const key in EVENTS_TO_NOTIFY) {
+      const action = EVENTS_TO_NOTIFY[key];
+      if (action == null) continue;
+      const settle = action ? resolve : reject;
       const userCb = cb[0][key];
       cb[0][key] = userCb ? v => { settle(v); userCb(v); } : settle;
       events[0][key] = true;
