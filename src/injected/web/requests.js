@@ -9,17 +9,18 @@ const kDocument = 'document';
 const kRaw = 'raw';
 const kOnerror = 'on' + ERROR;
 const LOAD = 'load';
-/** In async mode the first event with a number settles the promise: 0 = reject, 1 = resolve */
+const RESOLVE = 1;
+const REJECT = -1;
 const EVENTS_TO_NOTIFY = {
   __proto__: null,
-  abort: 0,
-  [ERROR]: 0,
-  [LOAD]: 1,
-  loadend: 1,
-  loadstart: null,
-  progress: null,
-  readystatechange: null,
-  timeout: 0,
+  abort: REJECT,
+  [ERROR]: REJECT,
+  [LOAD]: RESOLVE,
+  loadend: RESOLVE,
+  loadstart: 0,
+  progress: 0,
+  readystatechange: 0,
+  timeout: REJECT,
 };
 const OPTS_TO_KEEP = [
   'context',
@@ -180,6 +181,7 @@ export function onRequestCreate(opts, context, fileName) {
   if (__.DEBUG) throwIfProtoPresent(opts);
   let { data, url, [kResponseType]: type = '' } = opts;
   let err, res;
+  let resolve, reject;
   // XHR spec requires `url` but allows ''/null/non-string
   if (!url && !('url' in opts)) {
     err = new SafeError('Required parameter "url" is missing.');
@@ -214,28 +216,21 @@ export function onRequestCreate(opts, context, fileName) {
     anonymous = !withCredentials,
     [UPLOAD]: upload,
   } = opts;
-  for (let i = 0, obj, key, val, passes = upload && isObject(upload) ? 2 : 1; i < passes; i++) {
+  if (context.async) ({ resolve, reject, promise: res } = SafePromiseWithResolvers());
+  else res = {};
+  for (let i = 0, obj, key, settle, fn, passes = 1 + isObject(upload); i < passes; i++) {
     obj = i ? nullObjFrom(upload) : opts;
     for (key in EVENTS_TO_NOTIFY) {
-      if ((val = obj[`on${key}`]) && isFunction(val)) {
-        cb[i][key] = val;
+      if ((fn = obj[`on${key}`]) && (isFunction(fn) || (fn = 0))) {
+        cb[i][key] = fn;
         events[i][key] = true;
       }
+      if (resolve && !i && (settle = EVENTS_TO_NOTIFY[key])) {
+        settle = settle === RESOLVE ? resolve : reject;
+        cb[0][key] = fn ? (_) => { settle(_); fn(_); } : fn;
+        if (!fn) events[0][key] = true;
+      }
     }
-  }
-  if (context.async) {
-    const { resolve, reject } = res = SafePromiseWithResolvers();
-    for (const key in EVENTS_TO_NOTIFY) {
-      const action = EVENTS_TO_NOTIFY[key];
-      if (action == null) continue;
-      const settle = action ? resolve : reject;
-      const userCb = cb[0][key];
-      cb[0][key] = userCb ? v => { settle(v); userCb(v); } : settle;
-      events[0][key] = true;
-    }
-    res = res.promise;
-  } else {
-    res = {};
   }
   idMap[id] = req;
   data = data == null && []
