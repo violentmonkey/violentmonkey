@@ -111,6 +111,25 @@ describe('host', () => {
     expect(testScript('https://www.google.co.uk/', withPort)).toBeFalsy();
   });
 
+  test('should match the default port, which is omitted in the URL', () => {
+    const script = buildScript({
+      meta: {
+        match: [
+          'http://localhost:80/*',
+          '*://example.com:443/*',
+        ],
+        excludeMatch: [
+          'http://localhost:80/skip',
+        ],
+      },
+    });
+    expect(testScript('http://localhost/', script)).toBeTruthy();
+    expect(testScript('http://localhost/skip', script)).toBeFalsy();
+    expect(testScript('http://localhost:8080/', script)).toBeFalsy();
+    expect(testScript('https://example.com/', script)).toBeTruthy();
+    expect(testScript('http://example.com/', script)).toBeFalsy();
+  });
+
   test('should match wildcard', () => {
     const script = buildScript({
       meta: {
