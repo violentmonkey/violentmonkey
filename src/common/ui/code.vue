@@ -179,6 +179,19 @@ const tooltips = reactive({
   replace: '',
   replaceAll: '',
 });
+/**
+ * Whether the selection starts inside an HTML string template in the
+ * javascript-mixed mode. The innermost mode there is xml, whose comment
+ * tokens (<!-- -->) the comment commands would insert into the JavaScript
+ * string instead of commenting the code (#1992).
+ */
+function selectionStartsInHtmlTemplate() {
+  const mode = cm.getOption('mode');
+  const modeName = typeof mode === 'string' ? mode : mode?.name;
+  return modeName === 'javascript-mixed'
+    && cm.getModeAt(cm.getCursor('from'))?.blockCommentStart === '<!--';
+}
+
 const customCommands = Object.assign({
   // call own methods explicitly to strip `cm` parameter passed by CodeMirror
   find: () => find(),
@@ -197,7 +210,19 @@ const customCommands = Object.assign({
     }
   },
   commentSelection() {
-    cm.blockComment(cm.getCursor('from'), cm.getCursor('to'), { fullLines: false });
+    const options = { fullLines: false };
+    if (selectionStartsInHtmlTemplate()) {
+      options.blockCommentStart = '/*';
+      options.blockCommentEnd = '*/';
+    }
+    cm.blockComment(cm.getCursor('from'), cm.getCursor('to'), options);
+  },
+  toggleComment() {
+    if (selectionStartsInHtmlTemplate()) {
+      cm.toggleComment({ lineComment: '//' });
+    } else {
+      cm.toggleComment();
+    }
   },
   insertTab() {
     // pressing Tab key inside a line with no selection will reuse indent type (tabs/spaces)
