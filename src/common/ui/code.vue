@@ -185,11 +185,19 @@ const tooltips = reactive({
  * tokens (<!-- -->) the comment commands would insert into the JavaScript
  * string instead of commenting the code (#1992).
  */
-function selectionStartsInHtmlTemplate() {
-  const mode = cm.getOption('mode');
-  const modeName = typeof mode === 'string' ? mode : mode?.name;
-  return modeName === 'javascript-mixed'
-    && cm.getModeAt(cm.getCursor('from'))?.blockCommentStart === '<!--';
+function makeComment(isBlock) {
+  const from = cm.getCursor('from');
+  const isHtml = cm.doc.mode.name === 'javascript-mixed'
+    && cm.getModeAt(from)?.blockCommentStart === '<!--';
+  if (isBlock) {
+    cm.blockComment(from, cm.getCursor('to'), {
+      fullLines: false,
+      blockCommentStart: isHtml && '/*',
+      blockCommentEnd: isHtml && '*/',
+    });
+  } else {
+    cm.toggleComment(isHtml && { lineComment: '//' });
+  }
 }
 
 const customCommands = Object.assign({
@@ -210,19 +218,10 @@ const customCommands = Object.assign({
     }
   },
   commentSelection() {
-    const options = { fullLines: false };
-    if (selectionStartsInHtmlTemplate()) {
-      options.blockCommentStart = '/*';
-      options.blockCommentEnd = '*/';
-    }
-    cm.blockComment(cm.getCursor('from'), cm.getCursor('to'), options);
+    makeComment(true);
   },
-  toggleComment() {
-    if (selectionStartsInHtmlTemplate()) {
-      cm.toggleComment({ lineComment: '//' });
-    } else {
-      cm.toggleComment();
-    }
+  toggleCommentIndented() {
+    makeComment();
   },
   insertTab() {
     // pressing Tab key inside a line with no selection will reuse indent type (tabs/spaces)
