@@ -17,7 +17,7 @@ import {
   FORBIDDEN_HEADER_RE, kRequestHeaders, requests, toggleHeaderInjector, verify,
 } from './requests-core';
 import { getFrameDocIdAsObj, getFrameDocIdFromSrc } from './tabs';
-import { FIREFOX, navUA, navUAD } from './ua';
+import { navUA, navUAD } from './ua';
 import { vetUrl } from './url';
 
 if (__.MV3) addOwnCommands({
@@ -38,7 +38,7 @@ addPublicCommands({
     const dl = fileName != null;
     // browser.downloads API was removed in mobile Firefox 79 and downloads via bg DOM
     // don't show the SaveAs dialog and either save silently into a random name or do nothing
-    const dlInTab = dl && IS_FIREFOX && FIREFOX >= 79;
+    const dlInTab = dl && IS_FIREFOX && (!permissionDownloads || !browser.downloads?.open);
     const dlInApi = dl && !dlInTab && permissionDownloads && getOption(kGmDownloadViaApi);
     const req = requests[id] = /** @type {GMReq.BG} */ {
       id,
