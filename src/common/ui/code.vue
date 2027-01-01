@@ -120,6 +120,7 @@ import {
 import { vTooltip } from '@/common/ui/tooltip';
 import ToggleButton from '@/common/ui/toggle-button';
 import { HINT_OPTIONS } from './code-autocomplete';
+import { makeComment } from './code-js-mixed-mode';
 
 let cm;
 let mounting;
@@ -179,27 +180,6 @@ const tooltips = reactive({
   replace: '',
   replaceAll: '',
 });
-/**
- * Whether the selection starts inside an HTML string template in the
- * javascript-mixed mode. The innermost mode there is xml, whose comment
- * tokens (<!-- -->) the comment commands would insert into the JavaScript
- * string instead of commenting the code (#1992).
- */
-function makeComment(isBlock) {
-  const from = cm.getCursor('from');
-  const isHtml = cm.doc.mode.name === 'javascript-mixed'
-    && cm.getModeAt(from)?.blockCommentStart === '<!--';
-  if (isBlock) {
-    cm.blockComment(from, cm.getCursor('to'), {
-      fullLines: false,
-      blockCommentStart: isHtml && '/*',
-      blockCommentEnd: isHtml && '*/',
-    });
-  } else {
-    cm.toggleComment(isHtml && { lineComment: '//' });
-  }
-}
-
 const customCommands = Object.assign({
   // call own methods explicitly to strip `cm` parameter passed by CodeMirror
   find: () => find(),
@@ -218,10 +198,10 @@ const customCommands = Object.assign({
     }
   },
   commentSelection() {
-    makeComment(true);
+    makeComment(cm, true);
   },
   toggleCommentIndented() {
-    makeComment();
+    makeComment(cm);
   },
   insertTab() {
     // pressing Tab key inside a line with no selection will reuse indent type (tabs/spaces)
