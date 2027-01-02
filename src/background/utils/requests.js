@@ -196,7 +196,23 @@ async function httpRequest(opts, events, id, req, src) {
     req.ruleId = ruleId;
     xhrRules[ruleId] = 1;
     if (anonymous) {
-      pushHeader(vmHeaders, kCookie);
+      let cookie;
+      let len = 0;
+      for (const h of vmHeaders) {
+        if (h.header.toLowerCase() === kCookie) {
+          cookie = h;
+        } else {
+          vmHeaders[len++] = h;
+        }
+      }
+      vmHeaders.length = len;
+      if (cookie?.value != null) {
+        // Set replaces browser cookies; append + remove can still send browser cookies in Chrome DNR.
+        cookie.operation = 'set';
+        vmHeaders.push(cookie);
+      } else {
+        pushHeader(vmHeaders, kCookie);
+      }
       pushHeader(responseHeaders = [], kSetCookie);
     }
     if (!hasOriginHeader) {
