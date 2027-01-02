@@ -120,6 +120,7 @@ import {
 import { vTooltip } from '@/common/ui/tooltip';
 import ToggleButton from '@/common/ui/toggle-button';
 import { HINT_OPTIONS } from './code-autocomplete';
+import { makeComment } from './code-js-mixed-mode';
 
 let cm;
 let mounting;
@@ -197,7 +198,10 @@ const customCommands = Object.assign({
     }
   },
   commentSelection() {
-    cm.blockComment(cm.getCursor('from'), cm.getCursor('to'), { fullLines: false });
+    makeComment(cm, true);
+  },
+  toggleCommentIndented() {
+    makeComment(cm);
   },
   insertTab() {
     // pressing Tab key inside a line with no selection will reuse indent type (tabs/spaces)

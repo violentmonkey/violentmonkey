@@ -8,11 +8,14 @@ import { trueJoin } from '@/common/string';
 import { showConfirmation, showErrorMessage } from '@/common/ui';
 import { ensureArray, readBlob } from '@/common/util';
 import { computed } from 'vue';
+import IconExport from '~icons/ri/download-2-fill';
 import { processScrollTop, runInBatch, store } from '../../utils';
+import { showExportDialog } from '../backup';
 import { onUpdate } from './render';
 import {
-  activeTags, CLICK_TAG, filteredScripts, newScriptCodeHolder, refList, REMOVE, RESTORE,
-  SCROLL_DELTA, showRecycle, sortedScripts, state, TOGGLE, TOGGLE_OFF, TOGGLE_ON, UNDO, UPDATE,
+  activeTags, CLICK_TAG, EXPORT, filteredScripts, newScriptCodeHolder, refList, REMOVE, RESTORE,
+  SCROLL_DELTA, selectedScript, showRecycle, sortedScripts, state, TOGGLE, TOGGLE_OFF, TOGGLE_ON,
+  UNDO, UPDATE,
 } from './vars';
 
 const ALL_BATCH_ACTIONS = {
@@ -32,6 +35,12 @@ const ALL_BATCH_ACTIONS = {
     tooltip: [i18n('batchActionUpdate'), i18n('batchActionUpdateConfirm')],
     fn: handleActionUpdate,
     [UNDO]: false,
+  },
+  [EXPORT]: {
+    iconComponent: IconExport,
+    tooltip: [i18n('buttonExportData')],
+    /** Has its own confirmation and doesn't change anything */
+    dialog: scripts => showExportDialog(scripts.filter(s => !s.config.removed)),
   },
   [REMOVE]: {
     icon: 'trash',
@@ -58,7 +67,7 @@ export const batchActions = computed(() => {
   res[TOGGLE].icon = toEnable ? TOGGLE_ON : TOGGLE_OFF;
   res[TOGGLE].tooltip = toEnable ? res[TOGGLE].tooltipOn : res[TOGGLE].tooltipOff;
   res[TOGGLE].num = toEnable < num ? toEnable : '';
-  if (!toUpdate) ({ [UPDATE]: toUpdate, ...res } = res);
+  if (!toUpdate) ({ [UPDATE]: toUpdate, ...res } = res); // eslint-disable-line no-useless-assignment
   else res[UPDATE].num = toUpdate < num ? toUpdate : '';
   return res;
 });
@@ -134,7 +143,7 @@ export async function moveScript(from, to) {
 export function handleOrderChange(e) {
   options.set('filters.sort', e.target.value);
 }
-export function handleEditScript(id) {
+export function handleEditScript(id = selectedScript.value.props.id) {
   const pathname = [showRecycle.value ? TAB_RECYCLE : id && TAB_SCRIPTS, id]::trueJoin('/');
   processScrollTop(true);
   if (!id && pathname === lastHash()) {
@@ -150,14 +159,17 @@ export function selectScript(index) {
     state.focusedIndex = index;
   }
 }
-export function handleActionRemove(script) {
+/** @param {UIScript} script */
+export function handleActionRemove(script = selectedScript.value) {
   if (!script.config.removed) {
     markRemove(script, 1);
   } else {
     sendCmdDirectly('RemoveScripts', [script.props.id]);
   }
 }
-export async function handleActionRestore(script) {
+/** @param {UIScript} script */
+export async function handleActionRestore(script = selectedScript.value) {
+  if (!script.config.removed) return handleActionUpdate(script); // same "r" hotkey
   try {
     await markRemove(script, 0);
   } catch (err) {
@@ -170,7 +182,7 @@ ${err.message || err}
     });
   }
 }
-export function handleActionToggle(script) {
+export function handleActionToggle(script = selectedScript.value) {
   return sendCmdDirectly('UpdateScriptInfo', {
     id: script.props.id,
     config: {
@@ -191,7 +203,8 @@ export function handleActionToggleIncognito(script) {
  * @param {VMScript|VMScript[]} [what] - when omitted, all scripts are checked
  * @param {Element} [el]
  */
-export async function handleActionUpdate(what, el) {
+export async function handleActionUpdate(what = selectedScript.value, el) {
+  if (what?.config.removed) return handleActionRestore(what); // same "r" hotkey
   if (el) (el = (el.querySelector('svg') || el.closest('svg') || el).classList).add('rotate');
   await sendCmdDirectly('CheckUpdate', what ? {
     ids: ensureArray(what).map(s => s.props.id),
@@ -227,6 +240,12 @@ export function handleBatchAction(e) {
   const button = getDataBatchAction(e);
   const stateBA = state.batchAction;
   let action = button?.dataset.batchAction;
+  const { dialog } = batchActions.value[action] || {};
+  if (dialog) {
+    stateBA.action = null;
+    dialog(filteredScripts.value);
+    return;
+  }
   if (stateBA.action === action) {
     // Confirmed
     const baVal = batchActions.value[action] || {};

@@ -157,6 +157,9 @@ buttonSaved:
 buttonShowEditorState:
   description: Button to show the list of currently used CodeMirror options.
   message: 편집기 상태 보기
+buttonShowErrors:
+  description: Button to show errors after an import.
+  message: ''
 buttonSupport:
   description: Button to open support page.
   message: 지원 페이지
@@ -384,6 +387,11 @@ headerRecycleBin:
 helpForLocalFile:
   description: Label of the checkbox.
   message: 로컬 스크립트를 설치할 수 없을 때 도움말 표시
+hintBackupMoved:
+  description: >-
+    Temporary hint in the Maintenance section of settings, where import/export
+    used to be.
+  message: ''
 hintForBatchAction:
   description: Hint shown next to the buttons for batch actions.
   message: 일치하는 스크립트 $1개
@@ -457,12 +465,6 @@ labelAutoUpdate:
   description: Option to allow automatically checking scripts for updates
   message: $1일마다 업데이트를 확인합니다. (0 = 비활성화)
   touched: false
-labelBackup:
-  description: Label of the import/export section in settings.
-  message: 백업
-labelBackupMaintenance:
-  description: Label of the import/export/maintenance section in settings.
-  message: 백업 및 유지보수
 labelBadge:
   description: Label for option to show number on badge.
   message: '배지 표시: '
@@ -553,6 +555,9 @@ labelExcludeMatch:
 labelExportScriptData:
   description: Option to export script data along with scripts.
   message: 스크립트 데이터 내보내기
+labelExportSettings:
+  description: Option to export settings along with scripts.
+  message: ''
 labelExposeStatus:
   description: Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
   message: '업데이트 버튼 표시를 위해 스크립트 버전 번호 확인이 허용된 사이트: $1'
@@ -641,6 +646,9 @@ labelLastUpdatedAt:
 labelLineNumber:
   description: Label for line number jumper.
   message: '줄 번호: '
+labelMaintenance:
+  description: Label of the maintenance section in settings.
+  message: ''
 labelMatch:
   description: Label of @match rules.
   message: '@match 규칙'
@@ -786,6 +794,9 @@ labelSearch:
 labelSearchScript:
   description: Placeholder for script search box.
   message: 스크립트 검색...
+labelSelectAll:
+  description: Checkbox to select/deselect all scripts when exporting/importing.
+  message: ''
 labelSettings:
   description: Label shown on the top of settings page
   message: 설정

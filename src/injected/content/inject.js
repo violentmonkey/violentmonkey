@@ -291,7 +291,7 @@ function inject(item, iframeCb) {
   let iframeDoc;
   if (iframeCb) {
     iframe = makeElem('iframe', {
-      /* Preventing other content scripts */// eslint-disable-next-line no-script-url
+      /* Preventing other content scripts */
       src: 'javascript:void 0',
       sandbox: 'allow-same-origin allow-scripts',
       style: 'display:none!important',

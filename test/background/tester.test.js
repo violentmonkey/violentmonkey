@@ -1,5 +1,6 @@
 import {
-  ERR_GLOB_HOST_SUFFIX, MatchTest, resetBlacklist, testBlacklist, testScript, testScriptDetailed,
+  ERR_GLOB_HOST_SUFFIX, MatchTest, resetBlacklist, resetBlacklistNet, testBlacklist,
+  testBlacklistNet, testScript, testScriptDetailed,
 } from '@/background/utils/tester';
 import cache from '@/background/utils/cache';
 import { ERR_BAD_PATTERN } from '@/common/consts';
@@ -110,6 +111,25 @@ describe('host', () => {
     expect(testScript('https://www.google.co.uk/', withPort)).toBeFalsy();
   });
 
+  test('should match the default port, which is omitted in the URL', () => {
+    const script = buildScript({
+      meta: {
+        match: [
+          'http://localhost:80/*',
+          '*://example.com:443/*',
+        ],
+        excludeMatch: [
+          'http://localhost:80/skip',
+        ],
+      },
+    });
+    expect(testScript('http://localhost/', script)).toBeTruthy();
+    expect(testScript('http://localhost/skip', script)).toBeFalsy();
+    expect(testScript('http://localhost:8080/', script)).toBeFalsy();
+    expect(testScript('https://example.com/', script)).toBeTruthy();
+    expect(testScript('http://example.com/', script)).toBeFalsy();
+  });
+
   test('should match wildcard', () => {
     const script = buildScript({
       meta: {
@@ -166,6 +186,57 @@ describe('host', () => {
       },
     });
     expect(testScript('https://google.COM/', script)).toBeTruthy();
+  });
+
+  test('should match IDN', () => {
+    // Browsers report https://пример.рф/ in punycode
+    const url = 'https://xn--e1afmkfd.xn--p1ai/';
+    const urlSub = 'https://www.xn--e1afmkfd.xn--p1ai:8443/';
+    const urlOther = 'https://xn--80aswg.xn--p1ai/'; // сайт.рф
+    [
+      '*://пример.рф/*',
+      'https://ПРИМЕР.РФ/*',
+      '*://xn--e1afmkfd.рф/*',
+      '*://*.пример.рф/*',
+      '*://пример.tld/*',
+      '*://пример.*/*',
+    ].forEach(rule => {
+      const script = buildScript({ meta: { match: [rule] } });
+      expect(testScript(url, script)).toBeTruthy();
+      expect(testScript(urlOther, script)).toBeFalsy();
+    });
+    [
+      '*://*.пример.рф/*',
+      '*://www.пример.рф:8443/*',
+      '*://*.пример.tld:*/*',
+    ].forEach(rule => {
+      expect(testScript(urlSub, buildScript({ meta: { match: [rule] } }))).toBeTruthy();
+    });
+    [
+      '*://пример.рф/*',
+      '*://www.пример.рф:8080/*',
+      '*://www.прим\u0065р.рф/*', // Latin `e` is another domain
+    ].forEach(rule => {
+      expect(testScript(urlSub, buildScript({ meta: { match: [rule] } }))).toBeFalsy();
+    });
+    const script = buildScript({
+      meta: {
+        match: ['*://*/*'],
+        excludeMatch: ['*://пример.рф/*'],
+      },
+    });
+    expect(testScript(url, script)).toBeFalsy();
+    expect(testScript(urlSub, script)).toBeTruthy();
+    // A label that starts with an ASCII letter is converted as a whole
+    [
+      '*://bücher.example/*',
+      '*://*.bücher.example/*',
+      '*://bücher.tld/*',
+    ].forEach(rule => {
+      const scriptMixed = buildScript({ meta: { match: [rule] } });
+      expect(testScript('https://xn--bcher-kva.example/', scriptMixed)).toBeTruthy();
+      expect(testScript('https://bxn--cher-zra.example/', scriptMixed)).toBeFalsy();
+    });
   });
 });
 
@@ -601,6 +672,20 @@ www.google.com
     expect(testBlacklist('https://twitter.com/')).toBeFalsy();
   });
 
+  test('should exclude IDN domains', () => {
+    resetBlacklist(`\
+пример.рф
+@exclude-match *://*.сайт.рф/*
+`);
+    [
+      'https://xn--e1afmkfd.xn--p1ai/',
+      'https://www.xn--80aswg.xn--p1ai/',
+    ].forEach(url => {
+      expect(testBlacklist(url)).toBeTruthy();
+    });
+    expect(testBlacklist('https://www.xn--e1afmkfd.xn--p1ai/')).toBeFalsy();
+  });
+
   test('should support @exclude rules', () => {
     resetBlacklist(`\
 # @exclude rules
@@ -613,5 +698,14 @@ www.google.com
       expect(testBlacklist(url)).toBeTruthy();
     });
     expect(testBlacklist('http://www.google.com/')).toBeFalsy();
+  });
+
+  test('should not mix up the same pattern of different rules', () => {
+    resetBlacklist('@match https://www.google.com/*\nwww.google.com');
+    resetBlacklistNet('@exclude-match https://www.google.com/*');
+    expect(testBlacklist('https://www.google.com/')).toBeFalsy();
+    expect(testBlacklist('http://www.google.com/')).toBe('www.google.com');
+    expect(testBlacklistNet('https://www.google.com/')).toBeTruthy();
+    resetBlacklistNet('');
   });
 });

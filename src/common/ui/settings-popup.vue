@@ -136,7 +136,7 @@ const isCustomBadgeColor = computed(() => { // eslint-disable-line vue/return-in
 });
 const onResetBadgeColors = () => {
   for (const name in badgeColorEnum) {
-    settings[name] = optionsDefaults[name]; // eslint-disable-line vue/no-mutating-props
+    settings[name] = optionsDefaults[name];
   }
 };
 const onMouseUp = () => {

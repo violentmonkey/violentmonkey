@@ -7,7 +7,29 @@ import 'codemirror/mode/xml/xml';
 import 'codemirror/mode/javascript/javascript';
 import 'codemirror/mode/htmlmixed/htmlmixed';
 
-CodeMirror.defineMode('javascript-mixed', (config) => {
+const kJavascriptMixed = 'javascript-mixed';
+/**
+ * Whether the selection starts inside an HTML string template in the
+ * javascript-mixed mode. The innermost mode there is xml, whose comment
+ * tokens (<!-- -->) the comment commands would insert into the JavaScript
+ * string instead of commenting the code (#1992).
+ */
+export const makeComment = (cm, isBlock) => {
+  const from = cm.getCursor('from');
+  const isHtml = cm.doc.mode.name === kJavascriptMixed
+    && cm.getModeAt(from)?.blockCommentStart === '<!--';
+  if (isBlock) {
+    cm.blockComment(from, cm.getCursor('to'), {
+      fullLines: false,
+      blockCommentStart: isHtml && '/*',
+      blockCommentEnd: isHtml && '*/',
+    });
+  } else {
+    cm.toggleComment(isHtml && { lineComment: '//' });
+  }
+};
+
+CodeMirror.defineMode(kJavascriptMixed, (config) => {
   const STYLE_PASS = 'XXX-PASS';
   const IS_END_BACKTICK_RE = /(^|[^\\])`/y;
   const NEXT_QUOTE_RE = {
@@ -15,20 +37,19 @@ CodeMirror.defineMode('javascript-mixed', (config) => {
     '"': /.*?"/,
     '`': /.*?`/,
   };
-  // Using # to prevent inlining in Terser
-  const kEnsureProperLocalModeStatePostJsExpr = '#ensureProperLocalModeStatePostJsExpr';
-  const kInJsExprInStringTemplate = '#inJsExprInStringTemplate';
-  const kIndexOfJsExprStart = '#indexOfJsExprStart';
-  const kJsExprDepthInStringTemplate = '#jsExprDepthInStringTemplate';
-  const kJsExprStartConsumed = '#jsExprStartConsumed';
-  const kJsState = '#jsState';
-  const kLocalHtmlPlainStringEndPos = '#localHtmlPlainStringEndPos';
-  const kLocalMode = '#localMode';
-  const kLocalState = '#localState';
-  const kMaybeLocalContext = '#maybeLocalContext';
-  const kQuoteCharSurroundJsExpr = '#quoteCharSurroundJsExpr';
+  const kEnsureProperLocalModeStatePostJsExpr = __.DEV ? 'ensureLocalModeStatePostJsExpr': 'e';
+  const kInJsExprInStringTemplate = __.DEV ? 'inJsExprInStringTemplate': 'in';
+  const kIndexOfJsExprStart = __.DEV ? 'indexOfJsExprStart': 'i';
+  const kJsExprDepthInStringTemplate = __.DEV ? 'jsExprDepthInStringTemplate': 'd';
+  const kJsExprStartConsumed = __.DEV ? 'jsExprStartConsumed': 'c';
+  const kJsState = __.DEV ? 'jsState': 'j';
+  const kLocalHtmlPlainStringEndPos = __.DEV ? 'localHtmlPlainStringEndPos': 'p';
+  const kLocalMode = __.DEV ? 'localMode': 'lm';
+  const kLocalState = __.DEV ? 'localState': 'ls';
+  const kMaybeLocalContext = __.DEV ? 'maybeLocalContext': 'mc';
+  const kQuoteCharSurroundJsExpr = __.DEV ? 'quoteCharSurroundJsExpr': 'q';
   const kTokenize = 'tokenize';
-  const kTokenizePostJsExpr = '#tokenizePostJsExpr';
+  const kTokenizePostJsExpr = __.DEV ? 'tokenizePostJsExpr': 't';
   const { StringStream } = CodeMirror;
   const cmCopyState = CodeMirror.copyState;
   const cmStartState = CodeMirror.startState;
@@ -415,8 +436,8 @@ CodeMirror.defineMode('javascript-mixed', (config) => {
     stream.backUp(stream.pos - stream.start - 1);
     // switch to local mode for subsequent text
     // and use end quote position to detect the end of the local html mode
-    (state[kLocalState] = cmStartState(state[kLocalMode] = this.mode))
-      [kLocalHtmlPlainStringEndPos] = oldPos;
+    (state[kLocalState] = cmStartState(state[kLocalMode] = this.mode))[kLocalHtmlPlainStringEndPos]
+      = oldPos;
   }
 
   /** @this {Rule} */

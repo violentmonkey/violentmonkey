@@ -1,4 +1,4 @@
-/* eslint-disable max-classes-per-file */
+import { tryUrl } from '@/common';
 import { ERR_BAD_PATTERN, ESC_GLOB_RE, BLACKLIST, BLACKLIST_NET, ERRORS } from '@/common/consts';
 import initCache from '@/common/cache';
 import { getScriptPrettyUrl } from '@/common/script';
@@ -47,6 +47,7 @@ const RE_ABOUT_URL_PARTS = /^(about):()(.*)/;
 const RE_URL_PARTS = /^([^:]*):\/\/([^/]*)\/(.*)/;
 const RE_STR_ANY = '(?:|[^:/]*?\\.)';
 const RE_STR_TLD = '(|(?:\\.[-\\w]+)+)';
+const RE_NON_ASCII = /[\u0080-\uFFFF]/;
 const MAX_BL_CACHE_LENGTH = 100e3;
 const blacklist = {
   [BLACKLIST]: CreateBlacklist(),
@@ -56,7 +57,10 @@ export const {
   reset: resetBlacklist,
   test: testBlacklist,
 } = blacklist[BLACKLIST];
-export const testBlacklistNet = blacklist[BLACKLIST_NET].test;
+export const {
+  reset: resetBlacklistNet,
+  test: testBlacklistNet,
+} = blacklist[BLACKLIST_NET];
 // Context start
 let batchErrors;
 let curUrl;
@@ -181,6 +185,8 @@ function setContext(url) {
     && (url.match(RE_URL_PARTS) || url.charCodeAt(0) === 97/*a*/ && url.match(RE_ABOUT_URL_PARTS))
     || ['', '', '', '']; // parseMetaWithErrors uses an empty url for tests
   [curHostname, curPort] = splitPort(curHost);
+  // Browsers omit the default port in the URL
+  curPort ||= curScheme === 'http' && '80' || curScheme === 'https' && '443';
   urlResultsMat = url ? (cacheResultMat.get(url) || cacheResultMat.put(url, {})) : null;
   urlResultsInc = url ? (cacheResultInc.get(url) || cacheResultInc.put(url, {})) : null;
 }
@@ -344,6 +350,10 @@ function hostMatcher(rule) {
   // *.example.com
   // www.google.*
   // www.google.tld
+  if (RE_NON_ASCII.test(rule)) {
+    // Browsers report IDN in punycode. Chrome's URL also turns `*` in a host into `%2A`.
+    rule = tryUrl(`http://${rule}`)?.hostname.replace(/%2A/g, '*') || rule;
+  }
   const isTld = rule.endsWith('.tld');
   let prefix = '';
   let base = rule;
@@ -397,9 +407,11 @@ function CreateBlacklist() {
         const m = (isInc || mode === '@exclude') && emplace(cacheInc, rule, autoReg)
           || !mode && !rule.includes('/') && emplace(cacheMat, `*://${rule}/*`, MatchTest.try) // domain
           || emplace(cacheMat, rule, MatchTest.try); // @match and @exclude-match
-        m.reject = !(mode === '@match' || isInc); // @include and @match = whitelist
-        m.text = text;
-        rules.push(m);
+        rules.push({
+          m, // cached and shared with other scripts and lists, so it must not be modified
+          reject: !(mode === '@match' || isInc), // @include and @match = whitelist
+          text,
+        });
       } catch (err) {
         errors.push(err);
       }
@@ -413,7 +425,7 @@ function CreateBlacklist() {
     let res = cache[url];
     if (res === undefined) {
       if (curUrl !== url) setContext(url);
-      res = rules.find(m => m.test(url));
+      res = rules.find(rule => rule.m.test(url));
       res = res?.reject && res.text;
       updateCache(url, res || false);
     }

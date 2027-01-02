@@ -161,6 +161,9 @@ buttonSaved:
 buttonShowEditorState:
   description: Button to show the list of currently used CodeMirror options.
   message: Mostrar estado del editor
+buttonShowErrors:
+  description: Button to show errors after an import.
+  message: ''
 buttonSupport:
   description: Button to open support page.
   message: Página de soporte
@@ -333,7 +336,9 @@ failureReasonBlacklisted:
   message: En la lista negra en la configuración de Violentmonkey
 failureReasonMisfired:
   description: The "Discard" term refers to the browser's built-in feature to unload tabs.
-  message: ''
+  message: >-
+    Falló la inyección en la pestaña. Haz clic en "Recargar pestaña" a
+    continuación o usa "Descartar" en el menú de la pestaña.
 failureReasonNoninjectable:
   description: >-
     Shown for URLs that cannot be processed (same places as
@@ -345,7 +350,9 @@ failureReasonNoninjectable:
     de políticas, un sitio de motor de búsqueda en Opera)
 failureReasonNotPermitted:
   description: Shown in the popup for URLs that aren't accessible.
-  message: ''
+  message: >-
+    La extensión no tiene permiso para acceder al sitio debido a la
+    configuración del navegador o a las políticas.
 failureReasonRestarted:
   description: Shown in the popup.
   message: Violentmonkey se reinició. Recarga la pestaña para ejecutar los userscripts.
@@ -419,6 +426,11 @@ headerRecycleBin:
 helpForLocalFile:
   description: Label of the checkbox.
   message: Mostrar ayuda cuando no se pueda instalar un script local
+hintBackupMoved:
+  description: >-
+    Temporary hint in the Maintenance section of settings, where import/export
+    used to be.
+  message: ''
 hintForBatchAction:
   description: Hint shown next to the buttons for batch actions.
   message: para $1 scripts coincidentes
@@ -500,12 +512,6 @@ labelAutoUpdate:
     Buscar actualizaciones de los scripts cada $1 día(s), usa 0 para
     deshabilitar
   touched: false
-labelBackup:
-  description: Label of the import/export section in settings.
-  message: Respaldo
-labelBackupMaintenance:
-  description: Label of the import/export/maintenance section in settings.
-  message: Copia de seguridad y mantenimiento
 labelBadge:
   description: Label for option to show number on badge.
   message: 'Icono:'
@@ -596,6 +602,9 @@ labelExcludeMatch:
 labelExportScriptData:
   description: Option to export script data along with scripts.
   message: Exportar datos del script
+labelExportSettings:
+  description: Option to export settings along with scripts.
+  message: ''
 labelExposeStatus:
   description: Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
   message: >-
@@ -696,6 +705,9 @@ labelLastUpdatedAt:
 labelLineNumber:
   description: Label for line number jumper.
   message: 'Número de línea: '
+labelMaintenance:
+  description: Label of the maintenance section in settings.
+  message: ''
 labelMatch:
   description: Label of @match rules.
   message: Reglas @match
@@ -727,7 +739,7 @@ labelMcpGuide:
   message: Aprende a conectar un agente de IA
 labelMcpHideTabTitle:
   description: Checkbox in the MCP section in settings.
-  message: ''
+  message: Ocultar los títulos de las pestañas al agente
 labelMcpNoRequests:
   description: Shown when no MCP server is connected and no request is pending.
   message: No hay solicitudes pendientes.
@@ -743,35 +755,35 @@ labelMcpPending:
     solo si tú lo iniciaste.
 labelMcpPrivacy:
   description: Title of a collapsible group of options in the MCP section in settings.
-  message: ''
+  message: Opciones de privacidad
 labelMcpTabId:
   description: >-
     Column header of the tab ID in the MCP tab list. The user tells this number
     to the AI agent to point at a tab.
-  message: ''
+  message: ID
 labelMcpTabUrl:
   description: >-
     Label of radio buttons in the MCP section in settings. Values: hidden, path
     only, without fragment, full.
-  message: ''
+  message: 'URLs de las pestañas enviadas al agente:'
 labelMcpTabUrlFull:
   description: >-
     Name of an option for tab URLs sent to an AI agent. An example URL is shown
     after it.
-  message: ''
+  message: completas
 labelMcpTabUrlHidden:
   description: Name of an option for tab URLs sent to an AI agent.
-  message: ''
+  message: ocultas
 labelMcpTabUrlPath:
   description: >-
     Name of an option for tab URLs sent to an AI agent. An example URL is shown
     after it.
-  message: ''
+  message: solo ruta
 labelMcpTabUrlQuery:
   description: >-
     Name of an option for tab URLs sent to an AI agent. An example URL is shown
     after it.
-  message: ''
+  message: sin fragmento (recomendado)
 labelMcpTabs:
   description: Column header of the tab title in the MCP tab list.
   message: Pestañas
@@ -845,6 +857,9 @@ labelSearch:
 labelSearchScript:
   description: Placeholder for script search box.
   message: Buscar scripts...
+labelSelectAll:
+  description: Checkbox to select/deselect all scripts when exporting/importing.
+  message: ''
 labelSettings:
   description: Label shown on the top of settings page
   message: Configuración

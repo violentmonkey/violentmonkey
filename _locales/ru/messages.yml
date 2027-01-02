@@ -160,6 +160,9 @@ buttonSaved:
 buttonShowEditorState:
   description: Button to show the list of currently used CodeMirror options.
   message: Показать настройки редактора
+buttonShowErrors:
+  description: Button to show errors after an import.
+  message: Показать ошибки
 buttonSupport:
   description: Button to open support page.
   message: Страница поддержки
@@ -419,6 +422,13 @@ headerRecycleBin:
 helpForLocalFile:
   description: Label of the checkbox.
   message: Показывать справку, если не удаётся установить локальный скрипт
+hintBackupMoved:
+  description: >-
+    Temporary hint in the Maintenance section of settings, where import/export
+    used to be.
+  message: >-
+    Импорт и экспорт теперь находятся на панели инструментов списка скриптов. Вы
+    также можете перетащить zip-файл на эту страницу, чтобы импортировать его.
 hintForBatchAction:
   description: Hint shown next to the buttons for batch actions.
   message: применить к этим ($1) скриптам
@@ -492,12 +502,6 @@ labelAutoUpdate:
   description: Option to allow automatically checking scripts for updates
   message: Проверять обновления скриптов каждые $1 дн., 0 для отключения
   touched: false
-labelBackup:
-  description: Label of the import/export section in settings.
-  message: Резервная копия
-labelBackupMaintenance:
-  description: Label of the import/export/maintenance section in settings.
-  message: Резервное копирование и обслуживание
 labelBadge:
   description: Label for option to show number on badge.
   message: 'Счётчик на значке:'
@@ -588,6 +592,9 @@ labelExcludeMatch:
 labelExportScriptData:
   description: Option to export script data along with scripts.
   message: Экспортировать данные скриптов
+labelExportSettings:
+  description: Option to export settings along with scripts.
+  message: Настройки экспорта
 labelExposeStatus:
   description: Option in advanced settings. $1 is a list "greasyfork.org, sleazyfork.org"
   message: >-
@@ -687,6 +694,9 @@ labelLastUpdatedAt:
 labelLineNumber:
   description: Label for line number jumper.
   message: '№ строки:'
+labelMaintenance:
+  description: Label of the maintenance section in settings.
+  message: Обслуживание
 labelMatch:
   description: Label of @match rules.
   message: '@match правила соответствия'
@@ -836,6 +846,9 @@ labelSearch:
 labelSearchScript:
   description: Placeholder for script search box.
   message: Поиск скриптов…
+labelSelectAll:
+  description: Checkbox to select/deselect all scripts when exporting/importing.
+  message: Выбрать все
 labelSettings:
   description: Label shown on the top of settings page
   message: Настройки

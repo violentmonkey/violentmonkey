@@ -1,4 +1,6 @@
-import { isCdnUrlRe, isDataUri, isRemote, keepAlive, tryUrl, promiseResolvers } from '@/common';
+import {
+  isCdnUrlRe, isDataUri, isRemote, keepAlive, makePause, noop, promiseResolvers, tryUrl,
+} from '@/common';
 import { NO_CACHE, VM_HOME } from '@/common/consts';
 import { extensionOrigin, extensionRoot } from '@/common/consts-ext';
 import limitConcurrency from '@/common/limit-concurrency';
@@ -15,6 +17,10 @@ const binaryTypes = {
   blob: 'blob',
   arraybuffer: 'arrayBuffer',
 };
+/** Without these limits a stalled request blocks its caller and keeps the SW alive forever */
+const TIMEOUT_HEADERS = 60e3;
+const TIMEOUT_BODY = 5 * 60e3;
+const ERR_CHECK_DELAY = 1000;
 const wrqCheckEvents = ['onErrorOccurred', 'onCompleted'];
 
 addOwnCommands({
@@ -66,22 +72,41 @@ export async function request(url, options = {}) {
     }
   });
   const errCheckLock = errCheck && promiseResolvers();
+  const aborter = new AbortController();
+  const timeoutLock = promiseResolvers();
+  const orTimeout = promise => Promise.race([promise, timeoutLock.promise]);
+  const startTimer = ms => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      timeoutLock.reject(timeoutError = new Error('Timeout'));
+      aborter.abort();
+    }, ms);
+  };
+  let timer, timeoutError;
   let status = -1;
   let result = { url };
+  timeoutLock.promise.catch(noop);
   if (errCheck) for (const evt of wrqCheckEvents) {
     chrome.webRequest[evt].addListener(errCheck, { types: ['xmlhttprequest'], urls: [url] });
   }
   try {
-    const resp = await fetch(urlNoAuth, init);
+    startTimer(TIMEOUT_HEADERS);
+    const resp = await orTimeout(fetch(urlNoAuth, { ...init, signal: aborter.signal }));
     // status for `file:` protocol will always be `0`
     status = resp.status || 200;
     result.headers = resp.headers;
-    result.data = await resp[loadMethod]();
+    startTimer(TIMEOUT_BODY);
+    result.data = await orTimeout(resp[loadMethod]());
   } catch (err) {
-    if (errCheck && /cert/i.test(await errCheckLock.promise)) {
+    // The event won't match `url` after a redirect, so we can't wait for it indefinitely
+    if (errCheck && !timeoutError && /cert/i.test(
+      await Promise.race([errCheckLock.promise, makePause(ERR_CHECK_DELAY)])
+    )) {
       try {
         // Service worker in MV3 can't fetch from a URL with an invalid certificate
-        Object.assign(result, await callOffscreen('Fetch', [urlNoAuth, init, loadMethod]));
+        startTimer(TIMEOUT_BODY);
+        Object.assign(result, await orTimeout(
+          callOffscreen('Fetch', [urlNoAuth, init, loadMethod])));
         result.headers = new Headers(result.headers);
         status = result.status;
         err = false; // eslint-disable-line no-ex-assign
@@ -92,7 +117,9 @@ export async function request(url, options = {}) {
       result = Object.assign(err, result);
       result.message += (status > 0 ? ` (HTTP ${status})` : ' (could not connect)') + '\n' + url;
     }
+    if (timeoutError) status = -1; // the headers may have been received already
   }
+  clearTimeout(timer);
   if (errCheck) for (const evt of wrqCheckEvents) chrome.webRequest[evt].removeListener(errCheck);
   if (__.MV3) keeper();
   result.status = status;

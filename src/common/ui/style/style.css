@@ -32,6 +32,7 @@
   --tooltip-bg: rgba(0,0,0,.8);
   --tooltip-border-color: transparent;
   --focus-border-color: var(--fill-12);
+  --error-color: #b00;
   @media (prefers-color-scheme: dark) {
     --fg: var(--fill-11);
     --fill-0: #1e1e1e;
@@ -54,6 +55,7 @@
     --tooltip-border-color: #8888;
     --scrollbar-bg: #1a1a1a;
     --input-bg: #111;
+    --error-color: #f66;
   }
 }
 

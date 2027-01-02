@@ -11,7 +11,7 @@
  * hasOwnProperty(obj, key), setPrototypeOf(obj, null), or as a _source_ for assign().
  */
 
-const global = __.TEST ? globalThis : this; // eslint-disable-line no-undef
+const global = __.TEST ? globalThis : this;
 const window = __.SW ? global : global.window; // it's unforgeable so we extract it primarily to improve minification
 export const VIOLENTMONKEY = 'Violentmonkey';
 /** Injection realm mode */

@@ -207,7 +207,7 @@ async function updateTranslations(updates) {
   return result.data;
 }
 
-const loadData = memoize(async function loadData(lang) {
+const loadData = memoize(async lang => {
   const remote = await loadRemote(lang);
   const filePath = `_locales/${lang}/messages.yml`;
   const local = yaml.load(await readFile(filePath, 'utf8'));

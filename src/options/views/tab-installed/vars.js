@@ -27,6 +27,7 @@ export const RENDER_ALL = 1e9;
 // script actions
 export const CLICK_TAG = 'clickTag';
 export const EDIT = 'edit';
+export const EXPORT = 'export';
 export const REMOVE = 'remove';
 export const RESTORE = 'restore';
 export const SCROLL_DELTA = 'scrollDelta';
@@ -43,7 +44,7 @@ export const viewTable = ref();
 export const sortedScripts = ref([]);
 export const filters = reactive({ ...defaultsFilters });
 export const $menuNew = ref();
-export const isEmpty = ref();
+export const isEmpty = ref(true); // will be updated when there are scripts in `store`
 export const collapseSorter = ref();
 export const refSearch = ref();
 export const refList = ref();

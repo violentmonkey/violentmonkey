@@ -9,9 +9,8 @@
       focused: focused,
       hotkeys: focused && showHotkeys,
     }"
-    :tabIndex
-    @focus="setScriptFocus(true)"
-    @blur="setScriptFocus(false)">
+    :click.prop="handleEditScript /* called by our global 'enter' handler in bindKeys() */"
+    :tabIndex="-1 /* allow programmatic focus() */">
     <div class="script-icon hidden-xs">
       <a :href="url" :data-hotkey="hotkeys.edit" data-hotkey-table tabIndex="-1">
         <img :src="cache.safeIcon" :data-no-icon="cache.noIcon">
@@ -176,7 +175,7 @@
 <script>
 import { i18n } from '@/common';
 import { INCOGNITO, INFERRED, kTag, TAB_RECYCLE, TAB_SCRIPTS } from '@/common/consts';
-import { isInput, keyboardService, toggleTip } from '@/common/keyboard';
+import { isInput, toggleTip } from '@/common/keyboard';
 import { ALL_SITES_TAG, getScriptHome, getScriptSupportUrl, isAllSitesScript } from '@/common/script';
 import { getLocaleString } from '@/common/string';
 import { EXTERNAL_LINK_PROPS, getActiveElement, showConfirmation } from '@/common/ui';
@@ -194,7 +193,6 @@ const i18nUpdateScriptForced = i18n('updateScriptForced');
 const visitedRecently = new Set();
 const refreshVisited = () => { store.now = Date.now(); };
 const scheduleRefreshVisited = () => setInterval(refreshVisited, 60e3);
-const setScriptFocus = val => keyboardService.setContext('scriptFocus', val);
 let visitedRecentlyInterval;
 </script>
 
@@ -208,6 +206,7 @@ import Icon from '@/common/ui/icon';
 import IconIncognito from '~icons/mdi/incognito';
 import IconIncognitoOff from '~icons/mdi/incognito-off';
 import { filtersShowAllSites, INCOGNITO_TITLES } from '../../utils';
+import { handleEditScript } from './script-actions';
 import { showHotkeys, viewTable } from './vars';
 
 const props = defineProps([
@@ -335,8 +334,9 @@ watch(() => props.visible, visible => {
 });
 
 watch(() => props.focused, (value, prevValue) => {
-  const $el = $root.value;
+  const $el = /**@type{HTMLElement}*/$root.value;
   if (value && !prevValue && $el) {
+    const activeElement = getActiveElement();
     const rect = $el.getBoundingClientRect();
     const pRect = $el.parentNode.getBoundingClientRect();
     let delta = 0;
@@ -345,9 +345,9 @@ watch(() => props.focused, (value, prevValue) => {
     } else if (rect.top < pRect.top + itemMargin) {
       delta -= pRect.top - rect.top + itemMargin;
     }
-    if (!isInput(getActiveElement())) {
+    if (!activeElement || !$el.contains(activeElement) || !isInput(activeElement)) {
       // focus without scrolling, then scroll smoothly
-      $el.focus({ preventScroll: true });
+      $el.focus({ preventScroll: true, focusVisible: false });
     }
     emit(SCROLL_DELTA, delta);
   }

@@ -25,7 +25,7 @@ export const metaTypes = {
   resource: {
     default: () => ({}),
     transform: (res, val) => {
-      const pair = val.match(/^(\w\S*)\s+(.*)/);
+      const pair = val.match(/^(\S+)\s+(.*)/);
       if (pair) res[pair[1]] = pair[2];
       return res;
     },

@@ -14,8 +14,14 @@ export const makeOptionsDataQuery = (a, b) => ({
   num: a === TAB_ABOUT || a === TAB_SETTINGS,
   sync: true,
 });
-export const makeOptionsTabNumbers = (list1, list2) => ({
-  '': list1.length,
+/**
+ * @param {Array} list1
+ * @param {Array} list2
+ * @param {Set} [removedIds]
+ * @return {Record<string,number>}
+ */
+export const makeOptionsTabNumbers = (list1, list2, removedIds) => ({
+  '': list1.length - (removedIds?.size || 0),
   [TAB_RECYCLE]: list2.length,
 });
 
@@ -134,10 +140,7 @@ const DIGITS_RE = /^\d+$/; // using regexp to avoid +'1e2' being parsed as 100
 
 /** @return -1 | 0 | 1 */
 export function compareVersion(ver1, ver2) {
-  // Used in safe context
-  // eslint-disable-next-line no-restricted-syntax
   const [, main1 = ver1 || '', pre1] = VERSION_RE.exec(ver1);
-  // eslint-disable-next-line no-restricted-syntax
   const [, main2 = ver2 || '', pre2] = VERSION_RE.exec(ver2);
   const delta = compareVersionChunk(main1, main2)
     || !pre1 - !pre2 // 1.2.3-pre-release is less than 1.2.3

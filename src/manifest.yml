@@ -20,7 +20,8 @@ browser_action:
   default_title: __MSG_extName__
   default_popup: popup/index.html
 background:
-  scripts: []
+  scripts:
+    - background/index.js
 options_ui:
   page: options/index.html#settings
   open_in_tab: true

@@ -1,5 +1,3 @@
-/* eslint-disable no-unused-vars */
-
 /**
  * This file runs before safe-globals of `injected-content` and `injected-web` entries.
  * `export` is stripped in the final output and is only used for our NodeJS test scripts.
@@ -11,7 +9,7 @@ export const CALLBACK_ID = '__CBID';
 export const HANDSHAKE_ACK = '*';
 
 export const throwIfProtoPresent = __.DEBUG && (obj => {
-  if (!obj || obj.__proto__) { // eslint-disable-line no-proto
+  if (!obj || obj.__proto__) {
     throw 'proto is not null';
   }
 });

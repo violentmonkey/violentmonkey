@@ -8,7 +8,8 @@ const pNotifications = 'n';
 const pScriptSizes = 'z';
 const pSkippedTabs = 's';
 const pTabOpeners = 'o';
-const pUpdatedVersions = 'u';
+const pUserScriptRegs = 'u';
+const pUpdatedVersions = 'v';
 
 const PREFIX = Symbol();
 const proxyHandler = {
@@ -25,6 +26,7 @@ export let scriptSizes = /** @type {{ [url:string]: number }} */
   (__.MV3 ? makeProxy(pScriptSizes) : {});
 export const skippedTabs = __.MV3 ? makeProxy(pSkippedTabs) : {};
 export const tabOpeners = __.MV3 ? makeProxy(pTabOpeners) : {};
+export const userScriptRegs = __.MV3 ? makeProxy(pUserScriptRegs) : {};
 /** New versions found by checks that didn't install them */
 export const updatedVersions = /** @type {{ [scriptId: string]: string }} */
   (__.MV3 ? makeProxy(pUpdatedVersions) : {});
@@ -44,6 +46,7 @@ const sessionDataPromise = __.MV3 && (async () => {
       type === pScriptSizes ? scriptSizes :
       type === pSkippedTabs ? skippedTabs :
       type === pTabOpeners ? tabOpeners :
+      type === pUserScriptRegs ? userScriptRegs :
       type === pUpdatedVersions && updatedVersions;
     if (obj) obj[key.slice(1)] = val;
   }

@@ -6,7 +6,7 @@
 const requireIcon = require.context('@/resources/svg', false, /\.svg$/);
 const loaded = { __proto__: null };
 const load = name => (
-  loaded[name] = requireIcon(`./${name}.svg`).match(/viewBox="([^"]*)"[^>]*>(.*)<\/svg>/s).slice(1)
+  loaded[name] = requireIcon(`./${name}.svg`).match(/viewBox="([^"]*)"[^>]*>([^]*)<\/svg>/).slice(1)
 );
 </script>
 
