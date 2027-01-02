@@ -136,10 +136,13 @@ export function string2uint8array(str, b64str) {
 }
 
 const VERSION_RE = /^(.*?)-([-.0-9a-z]+)|$/i;
+const V_PREFIX_RE = /^v/i; // optional, e.g. v1.2.3
 const DIGITS_RE = /^\d+$/; // using regexp to avoid +'1e2' being parsed as 100
 
 /** @return -1 | 0 | 1 */
 export function compareVersion(ver1, ver2) {
+  ver1 = ver1?.replace(V_PREFIX_RE, '');
+  ver2 = ver2?.replace(V_PREFIX_RE, '');
   const [, main1 = ver1 || '', pre1] = VERSION_RE.exec(ver1);
   const [, main2 = ver2 || '', pre2] = VERSION_RE.exec(ver2);
   const delta = compareVersionChunk(main1, main2)
