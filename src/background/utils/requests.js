@@ -1,4 +1,5 @@
-import { keepAlive, noop } from '@/common';
+import { noop } from '@/common';
+import { keepAlive } from '@/common/keep-alive';
 import browser from '@/common/browser';
 import { kFileName, kXhrType, UA_PROPS, UPLOAD } from '@/common/consts';
 import { sendTabCmd } from '@/common/messaging';
@@ -76,7 +77,7 @@ addPublicCommands({
     Object.defineProperties(req, { // non-enumerable props won't be messaged
       cb: {value: cb},
       cbe: {value: cbError},
-      resolve: {value: __.MV3 ? keepAlive() : noop},
+      resolve: {value: __.MV3 ? keepAlive('gmRequest') : noop},
     });
     if (dlInTab) {
       events[0].load = true;

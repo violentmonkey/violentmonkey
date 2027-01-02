@@ -1,5 +1,6 @@
 import browser from '@/common/browser';
-import { keepAlive, noop, promiseResolvers } from '@/common';
+import { noop, promiseResolvers } from '@/common';
+import { keepAlive } from '@/common/keep-alive';
 import { kMainFrame } from '@/common/consts';
 import { DNR_ID_IDENTITY, updateSessionRules } from '../utils/dnr';
 import { tabOpen, tabsOnRemoved, tabsOnUpdated } from '../utils/tabs';
@@ -70,7 +71,7 @@ export async function openAuthPage(url, redirectUri) {
     tabsOnRemoved.addListener(onRemoved);
     tabsOnUpdated.addListener(onTabUpdated);
     await browser.tabs.update(tabId, { url });
-    return await (__.MV3 ? keepAlive(promise) : promise);
+    return await (__.MV3 ? keepAlive('syncAuth', promise) : promise);
   } finally {
     clearTimeout(timer);
     clearTimeout(timerActivate);

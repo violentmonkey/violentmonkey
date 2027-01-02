@@ -1,7 +1,7 @@
 import { browserWindows, getTab, i18n, isRemote, noop } from '@/common';
 import browser from '@/common/browser';
 import { executeScript } from '@/common/browser-scripts-api';
-import { FILE_GLOB_ALL, kMainFrame, NO_CACHE, pgConfirm, TAB_SCRIPTS } from '@/common/consts';
+import { AREA_TOP, FILE_GLOB_ALL, kMainFrame, NO_CACHE, pgConfirm, TAB_SCRIPTS } from '@/common/consts';
 import { extensionOptionsPage, extensionRoot } from '@/common/consts-ext';
 import { sendTabCmd } from '@/common/messaging';
 import cache from './cache';
@@ -9,7 +9,9 @@ import { addPublicCommands } from './init';
 import { getOption } from './options';
 import { MCP_CONNECT_URL, openMcpAuthorization, requestMcpConnection } from './mcp';
 import { matchUserScript, parseMeta } from './script';
-import { fileSchemeRequestable, getTabUrl, NEWTAB_URL_RE, tabOpen, tabsOnUpdated } from './tabs';
+import {
+  fileSchemeRequestable, getArea, getTabUrl, NEWTAB_URL_RE, tabOpen, tabsOnUpdated,
+} from './tabs';
 import { FIREFOX } from './ua';
 import { request } from './url';
 
@@ -105,7 +107,7 @@ ${code?.length > 1e6 ? code.slice(0, 1e6) + '...' : code}`;
   }
 }
 
-tabsOnUpdated.addListener(async (tabId, { url }, tab) => {
+async function onTabUpdated(tabId, { url }, tab) {
   if (!url) return;
   const { id, title } = tab;
   const isFile = url.startsWith('file:');
@@ -126,7 +128,20 @@ tabsOnUpdated.addListener(async (tabId, { url }, tab) => {
   )) {
     confirmInstall({ url, fs: true }, { tab });
   }
-}, !__.MV3 && FIREFOX && { properties: [FIREFOX >= 88 ? 'url' : 'status'] });
+}
+
+if (__.MV3) {
+  // Only local files need handling in MV3. Not using tabs.onUpdated, see the comment in icon.js
+  chrome.webNavigation.onCommitted.addListener(async info => {
+    const tab = getArea(info) & AREA_TOP && await getTab(info.tabId);
+    if (tab) onTabUpdated(tab.id, info, tab);
+  }, {
+    url: [{ schemes: ['file'], pathSuffix: '.user.js' }],
+  });
+} else {
+  tabsOnUpdated.addListener(onTabUpdated,
+    FIREFOX && { properties: [FIREFOX >= 88 ? 'url' : 'status'] });
+}
 
 browser.webRequest.onBeforeRequest.addListener((req) => {
   const { method, tabId, url } = req;

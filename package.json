@@ -127,7 +127,11 @@
     "setupFilesAfterEnv": [
       "./test/mock/index.js"
     ],
-    "testEnvironment": "./test/mock/env.js"
+    "testEnvironment": "./test/mock/env.js",
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "<rootDir>/.claude/"
+    ]
   },
   "beta": 8
 }

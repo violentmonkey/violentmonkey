@@ -1,5 +1,6 @@
-import { isEmpty, keepAlive, makePause } from '@/common';
+import { isEmpty, makePause } from '@/common';
 import { VALUES } from '@/common/consts';
+import { keepAlive } from '@/common/keep-alive';
 import { sendTabCmd } from '@/common/messaging';
 import { forEachEntry, forEachValue } from '@/common/object';
 import { isGmStorageGranted } from '@/common/script';
@@ -12,6 +13,7 @@ import { getFrameDocIdAsObj, getFrameDocIdFromSrc } from './tabs';
 
 /** @type {{ [scriptId:string]: { [tabId:string]: { [frameId:string]: { [key:string]: ?string}}}}}*/
 const openers = {};
+/** Keeps the SW alive while a tab has tracked values because `openers` is not persisted */
 const keepers = {};
 let chain = Promise.resolve();
 let toCommit = {};
@@ -69,16 +71,23 @@ export function clearValueOpener(tabId, frameId) {
     if (frames) {
       if (!frameId || (delete frames[frameId], isEmpty(frames))) {
         delete tabs[tabId];
-        if (__.MV3 && keepers[tabId]) {
-          keepers[tabId]();
-          delete keepers[tabId];
-        }
       }
     }
     if (tabId == null || isEmpty(tabs)) {
       delete openers[id];
     }
   });
+  if (__.MV3) releaseKeepers();
+}
+
+function releaseKeepers() {
+  const allTabs = Object.values(openers);
+  for (const tabId in keepers) {
+    if (!allTabs.some(tabs => tabId in tabs)) {
+      keepers[tabId]();
+      delete keepers[tabId];
+    }
+  }
 }
 
 /**
@@ -87,7 +96,6 @@ export function clearValueOpener(tabId, frameId) {
  * @param {number|string} frameId
  */
 export async function addValueOpener(injectedScripts, tabId, frameId) {
-  if (__.MV3) keepers[tabId] ||= keepAlive();
   const valuesById = +injectedScripts[0] // restoring storage for page from bfcache
     && await storage[S_VALUE].getMulti(injectedScripts);
   for (const script of injectedScripts) {
@@ -95,8 +103,10 @@ export async function addValueOpener(injectedScripts, tabId, frameId) {
     const values = valuesById
       ? valuesById[id] || id in scriptMap && isGmStorageGranted(scriptMap[id].meta) && {}
       : script[VALUES];
-    if (values) ((openers[id] ||= {})[tabId] ||= {})[frameId] = { ...values };
-    else delete openers[id];
+    if (values) {
+      ((openers[id] ||= {})[tabId] ||= {})[frameId] = { ...values };
+      if (__.MV3) keepers[tabId] ||= keepAlive('values');
+    } else delete openers[id];
   }
 }
 

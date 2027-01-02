@@ -1,6 +1,6 @@
 import { createClient } from '@violentmonkey/mcp-client';
 import browser from '@/common/browser';
-import { keepAlive } from '@/common';
+import { keepAlive } from '@/common/keep-alive';
 import { commands } from '@/background/utils/init';
 import { getScriptById } from '@/background/utils/db';
 import { requestMcpConnection } from '@/background/utils/mcp';
@@ -14,7 +14,10 @@ jest.mock('@violentmonkey/mcp-client', () => ({
     constructor(code, message) { super(message); this.code = code; }
   },
 }), { virtual: true }); // upstream only exposes an ESM import condition
-jest.mock('@/common', () => ({ ...jest.requireActual('@/common'), keepAlive: jest.fn() }));
+jest.mock('@/common/keep-alive', () => ({
+  ...jest.requireActual('@/common/keep-alive'),
+  keepAlive: jest.fn(),
+}));
 jest.mock('@/background/utils/init', () => {
   const handlers = {};
   return {
@@ -120,7 +123,7 @@ test('MV3 keeps the worker alive while a new call is pending', async () => {
     delete __.MV3;
   }
   expect(keepAlive).toHaveBeenCalledTimes(1);
-  expect(keepAlive).toHaveBeenCalledWith(expect.any(Promise));
+  expect(keepAlive).toHaveBeenCalledWith('mcpCall', expect.any(Promise));
 });
 
 test('authorization gates calls and reads, and revocation clears results', async () => {

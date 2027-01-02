@@ -32,16 +32,16 @@ const stateMap = {
     SYNC_AUTHORIZING,
     SYNC_INITIALIZING,
   ],
-  [SYNC_ERROR_AUTH]: [SYNC_UNAUTHORIZED, SYNC_AUTHORIZING],
+  [SYNC_ERROR_AUTH]: [SYNC_UNAUTHORIZED, SYNC_AUTHORIZING, SYNC_INITIALIZING],
 };
 
 export const events = getEventEmitter();
 
 let state = defaultSyncState();
 
-function defaultSyncState() {
+function defaultSyncState(status = SYNC_IDLE) {
   return {
-    status: SYNC_IDLE,
+    status,
   };
 }
 
@@ -49,8 +49,8 @@ function onUpdated() {
   events.fire('change', state);
 }
 
-export function resetSyncState() {
-  state = defaultSyncState();
+export function resetSyncState(status) {
+  state = defaultSyncState(status);
   onUpdated();
 }
 

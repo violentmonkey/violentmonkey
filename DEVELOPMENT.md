@@ -15,3 +15,18 @@ import IconSync from '~icons/mdi/sync';
   <IconSync />
 </template>
 ```
+
+## Debugging the service worker
+
+In MV3, `whyAlive()` shows why the service worker is still running. Run it in the service worker's devtools console:
+
+```js
+whyAlive()
+```
+
+| cause | detail | count | last |
+| --- | --- | --- | --- |
+| hold: values | since 12s ago | 1 | now |
+| webNavigation.onCompleted | https://example.com tab 12 | 1 | 12s ago |
+
+Rows starting with `hold:` are keeping it alive now, the others are the latest events that woke it.

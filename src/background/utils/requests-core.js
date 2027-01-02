@@ -1,6 +1,7 @@
 import { isEmpty, noop } from '@/common';
 import browser from '@/common/browser';
 import { extensionOrigin } from '@/common/consts-ext';
+import { ALIVE_CAUSES } from '@/common/keep-alive';
 import { forEachEntry } from '@/common/object';
 import { buffer2string } from '@/common/util';
 import {
@@ -56,8 +57,9 @@ const API_EVENTS = {
   onBeforeSendHeaders: [onBeforeSendHeaders, kRequestHeaders, ...EXTRA_HEADERS],
   onHeadersReceived: [onHeadersReceived, kResponseHeaders, ...EXTRA_HEADERS],
 };
-/** Chrome leaks empty dynamic registrations, https://crbug.com/526929792 */
-const CHROME_REG_LEAK_BUG = __.MV3 && CHROME >= 146;
+/** Chrome leaks empty dynamic registrations, https://crbug.com/526929792
+ * @see ALIVE_CAUSES.allTabsXhr */
+const CHROME_REG_LEAK_BUG = __.MV3 && CHROME >= 146 && CHROME < 152;
 
 /** @param {chrome.webRequest.WebRequestDetails} details */
 function onHeadersReceived({ fromCache, [kResponseHeaders]: headers, requestId, tabId, url }) {
@@ -171,6 +173,7 @@ function onBeforeSendHeaders({ [kRequestHeaders]: headers, requestId, tabId, url
 }
 
 export function toggleHeaderInjector(reqId, headers) {
+  if (CHROME_REG_LEAK_BUG && !ALIVE_CAUSES.allTabsXhr) return;
   if (headers) {
     if (isEmpty(headersToInject)) {
       API_EVENTS::forEachEntry(([name, [listener, ...options]]) => {
