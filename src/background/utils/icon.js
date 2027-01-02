@@ -1,4 +1,4 @@
-import { i18n, ignoreChromeErrors, noop } from '@/common';
+import { getTab, i18n, ignoreChromeErrors, noop } from '@/common';
 import browser from '@/common/browser';
 import { registerInjector } from '@/common/browser-scripts-api';
 import { AREA_TOP, BLACKLIST, TAB_SETTINGS } from '@/common/consts';
@@ -138,13 +138,41 @@ if (__.MV3) {
     // Listing the schemes explicitly to exclude detached devtools windows.
     url: [{ schemes: ['http', 'https', 'file', 'chrome', 'chrome-extension'] }],
   });
+  // Not using tabs.onUpdated because it can't be filtered in Chrome, so it'd wake the SW each time
+  // a page changes its title, which some sites do every second.
+  const { webNavigation } = chrome;
+  webNavigation.onCompleted.addListener(info => onNavigated(info, 'complete'));
+  webNavigation.onHistoryStateUpdated.addListener(info => onNavigated(info));
+  webNavigation.onReferenceFragmentUpdated.addListener(info => onNavigated(info));
+  webNavigation.onErrorOccurred.addListener(async info => {
+    const tab = isActiveTop(info) && await getTab(info.tabId);
+    // When aborted by another navigation there'll be a separate event for it
+    if (tab && (info.error !== 'net::ERR_ABORTED' || tab.status === 'complete')) {
+      onTabUpdated(tab.id, { url: getTabUrl(tab), status: 'complete' }, tab);
+    }
+  });
+} else {
+  tabsOnUpdated.addListener(onTabUpdated, FIREFOX && { properties: ['status'] });
 }
-tabsOnUpdated.addListener(onTabUpdated, FIREFOX && { properties: ['status'] });
+
+/** Skipping detached devtools windows and pre-rendered pages */
+function isActiveTop(info) {
+  return getArea(info) & AREA_TOP
+    && info.documentLifecycle !== 'prerender'
+    && !info.url.startsWith('devtools:');
+}
+
+/** Emulates tabs.onUpdated */
+function onNavigated(info, status) {
+  const { tabId, url } = info;
+  if (isActiveTop(info)) onTabUpdated(tabId, { url, status }, { id: tabId, url });
+}
 
 /**
  * @param {number} tabId
  * @param {browser.tabs._OnUpdatedChangeInfo} change
- * @param {chrome.tabs.Tab} [tab] not present when called from webNavigation.onCommitted
+ * @param {chrome.tabs.Tab | { id: number, url: string }} [tab] not present when called from
+ * webNavigation.onCommitted
  */
 async function onTabUpdated(tabId, { url, status }, tab) {
   if (init) await init;
