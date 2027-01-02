@@ -144,8 +144,8 @@ function parseField(field, min, max, index) {
       start = parseValue(rangePieces[0], min, max);
       end = rangePieces.length === 2
         ? parseValue(rangePieces[1], min, max)
-        // `5/15` is `5-59/15` and `1/2` in day of week is `1-6/2`, as on crontab.guru
-        : stepText != null ? (index === 4 ? 6 : max) : start;
+        // `5/15` is `5-59/15` and `1/2` in day of week is `1-7/2`, as on crontab.guru
+        : stepText != null ? max : start;
       if (start > end) throw new Error('Invalid cron expression');
     }
     for (let value = start; value <= end; value += step) {

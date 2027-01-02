@@ -61,7 +61,10 @@ test('a step after a single value runs to the end of the field', () => {
     .toBe(localTime(2026, 1, 1, 11, 20));
   expect(getNextCronTime('0 12 1/2 * *', localTime(2026, 1, 1, 12, 0)))
     .toBe(localTime(2026, 1, 3, 12, 0));
-  // 1/2 in day of week is Monday, Wednesday, Friday; 2026-01-02 is a Friday
+  // 1/2 in day of week is Monday, Wednesday, Friday and Sunday (7); 2026-01-02 is a Friday
   expect(getNextCronTime('0 12 * * 1/2', localTime(2026, 1, 2, 12, 0)))
-    .toBe(localTime(2026, 1, 5, 12, 0));
+    .toBe(localTime(2026, 1, 4, 12, 0));
+  // 7/2 is just Sunday
+  expect(getNextCronTime('0 12 * * 7/2', localTime(2026, 1, 2, 12, 0)))
+    .toBe(localTime(2026, 1, 4, 12, 0));
 });
