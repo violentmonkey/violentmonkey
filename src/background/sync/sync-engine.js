@@ -17,7 +17,7 @@ import { sortScripts, updateScriptInfo } from '../utils/db';
 import { getNameURI, parseMeta } from '../utils/script';
 import { script as pluginScript } from '../plugin';
 import { parseXml } from '@usync/xml-parser';
-import { isNewSession } from '../utils/session-data';
+import { syncStates } from '../utils/session-data';
 import {
   events,
   getSyncState,
@@ -29,6 +29,7 @@ import {
   SYNC_ERROR_AUTH,
   SYNC_ERROR_INIT,
   SYNC_ERROR_REPO_NOT_FOUND,
+  SYNC_IDLE,
   SYNC_IN_PROGRESS,
   SYNC_INITIALIZING,
   SYNC_UNAUTHORIZED,
@@ -96,6 +97,13 @@ function postProcessXml(node) {
 const getDrive = (provider, opts, ctx) => new DriveProviders[provider](opts, { ...ctx, xmlParser });
 let syncConfig;
 let syncMode = SYNC_MERGE;
+/** Not saved, so if the worker dies in the middle we restore the status preceding it */
+const TRANSIENT_STATUSES = [
+  SYNC_IDLE,
+  SYNC_AUTHORIZING,
+  SYNC_INITIALIZING,
+  SYNC_IN_PROGRESS,
+];
 
 // --- Logging ---
 
@@ -172,14 +180,17 @@ function createServiceConfig(name) {
   return { get, set, clear };
 }
 
+const getErrorText = ({ error }) => (
+  isObject(error) ? error.message || JSON.stringify(error) : error
+);
+
 export function getStates() {
   return serviceNames.map((name) => {
     const service = services[name];
-    const { error } = service;
     return {
       name: service.name,
       displayName: service.displayName,
-      error: isObject(error) ? error.message || JSON.stringify(error) : error,
+      error: getErrorText(service),
       state: getSyncState(),
       lastSync: service.config.get('meta', {}).lastSync,
       progress: service.progress,
@@ -196,7 +207,12 @@ const onStateChange = debounce(() => {
   broadcast('UpdateSync', getStates());
 });
 events.on('change', (state) => {
-  logInfo('status:', state.status);
+  const { status } = state;
+  logInfo('status:', status);
+  const service = __.MV3 && !TRANSIENT_STATUSES.includes(status) && getService();
+  if (service) {
+    syncStates[service.name] = { status, error: getErrorText(service) };
+  }
   onStateChange();
 });
 
@@ -240,12 +256,12 @@ export function createSyncService({
         }
       }
     } catch (err) {
+      logError(err); // before setSyncState, which saves the error
       if (err.code === OAUTH2_UNAUTHORIZED) {
         setSyncState({ status: SYNC_UNAUTHORIZED });
       } else {
         setSyncState({ status: SYNC_ERROR_INIT });
       }
-      logError(err);
       throw err;
     }
     setSyncState({ status: SYNC_AUTHORIZED });
@@ -321,8 +337,8 @@ export function createSyncService({
       setSyncState({ status: SYNC_AUTHORIZED });
       autoSync();
     } catch (err) {
-      setSyncState({ status: SYNC_ERROR_AUTH });
       logError(err);
+      setSyncState({ status: SYNC_ERROR_AUTH });
     }
   }
 
@@ -865,9 +881,9 @@ export function createSyncService({
       await _sync();
       logInfo('Sync finished:', displayName);
     } catch (err) {
-      setSyncState({ status: SYNC_ERROR });
       logInfo('Failed syncing:', displayName);
       logError(err);
+      setSyncState({ status: SYNC_ERROR });
       throw err;
     }
     setSyncState({ status: SYNC_AUTHORIZED });
@@ -955,6 +971,9 @@ export function createSyncService({
     get error() {
       return error;
     },
+    set error(err) {
+      error = err;
+    },
     get properties() {
       return {
         authType: authProvider === 'password' ? 'password' : 'oauth',
@@ -1004,6 +1023,7 @@ function syncOrRefresh() {
 }
 
 export function initialize() {
+  let saved;
   if (!syncConfig) {
     syncConfig = initConfig();
     serviceClasses.forEach((service) => {
@@ -1012,11 +1032,12 @@ export function initialize() {
       serviceNames.push(name);
       services[name] = service;
     });
+    // The worker restarted in the same browser session
+    saved = __.MV3 && getService() && syncStates[getCurrent()];
+    if (saved) getService().error = saved.error;
   }
-  resetSyncState();
-  if (!__.MV3 || isNewSession) {
-    syncOrRefresh();
-  }
+  resetSyncState(saved?.status);
+  if (!saved) syncOrRefresh();
   return !!getService();
 }
 

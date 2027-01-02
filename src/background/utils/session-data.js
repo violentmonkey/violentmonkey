@@ -7,6 +7,7 @@ export const pMSG = 'M';
 const pNotifications = 'n';
 const pScriptSizes = 'z';
 const pSkippedTabs = 's';
+const pSyncStates = 'y';
 const pTabOpeners = 'o';
 const pUserScriptRegs = 'u';
 
@@ -24,6 +25,8 @@ export const notifications = __.MV3 ? makeProxy(pNotifications) : {};
 export let scriptSizes = /** @type {{ [url:string]: number }} */
   (__.MV3 ? makeProxy(pScriptSizes) : {});
 export const skippedTabs = __.MV3 ? makeProxy(pSkippedTabs) : {};
+export const syncStates = /** @type {{ [serviceName: string]: { status: number, error?: string } }} */
+  (__.MV3 ? makeProxy(pSyncStates) : {});
 export const tabOpeners = __.MV3 ? makeProxy(pTabOpeners) : {};
 export const userScriptRegs = __.MV3 ? makeProxy(pUserScriptRegs) : {};
 
@@ -41,6 +44,7 @@ const sessionDataPromise = __.MV3 && (async () => {
       type === pNotifications ? notifications :
       type === pScriptSizes ? scriptSizes :
       type === pSkippedTabs ? skippedTabs :
+      type === pSyncStates ? syncStates :
       type === pTabOpeners ? tabOpeners :
       type === pUserScriptRegs && userScriptRegs;
     if (obj) obj[key.slice(1)] = val;
