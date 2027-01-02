@@ -232,7 +232,9 @@ async function scheduleAutoUpdate(skipCurrent = false) {
   }
   // An occurrence that elapsed while the browser was off or asleep is caught
   // up right after startup, rather than being skipped for a whole period.
-  const missed = !skipCurrent && getMissedCronTime(expression, getOption('lastUpdate'), now);
+  const missed = skipCurrent
+    ? null
+    : getMissedCronTime(expression, getOption('lastUpdate'), now);
   const target = missed != null ? now + UPDATE_START_DELAY : next;
   scheduledAt = target;
   if (__.MV3) {
