@@ -41,7 +41,7 @@
         <setting-cron v-if="updateMode === 'custom'" :name="kUpdateCron"/>
         <setting-check :name="kUpdateEnabledScriptsOnly"
                        :label="i18n('labelEnabledScriptsOnly')" />
-        <setting-check :name="kUpdateCheckOnly" :label="i18n('labelUpdateCheckOnly')" />
+        <setting-check :name="kAutoInstallUpdates" :label="i18n('labelAutoInstallUpdates')" />
       </div>
       <div class="ml-2c flex flex-col">
         <setting-check name="notifyUpdates" :label="i18n('labelNotifyUpdates')" />
@@ -136,7 +136,7 @@ import browser from '@/common/browser';
 import { KNOWN_INJECT_INTO, VM_DOCS_INJECT_INTO } from '@/common/consts';
 import options from '@/common/options';
 import {
-  kGmCookieHttpOnly, kGmDownloadViaApi, kScriptTemplate, kUpdateCheckOnly, kUpdateCron,
+  kAutoInstallUpdates, kGmCookieHttpOnly, kGmDownloadViaApi, kScriptTemplate, kUpdateCron,
   kUpdateEnabledScriptsOnly,
 } from '@/common/options-defaults';
 import { keyboardService } from '@/common/keyboard';

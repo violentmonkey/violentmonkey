@@ -260,8 +260,6 @@ declare interface VMScript {
     id: number;
     lastModified: number;
     lastUpdated: number;
-    /** A version found by a check that didn't install it, may be already installed since then */
-    newVersion?: string;
     position: number;
     uri: string;
     uuid: string;

@@ -10,11 +10,11 @@ export const kGmDownloadViaApi = 'gmDownloadViaApi';
 export const kKillTrailingSpaceOnSave = 'killTrailingSpaceOnSave';
 export const kMcpHideTabTitle = 'mcpHideTabTitle';
 export const kMcpTabUrl = 'mcpTabUrl';
+export const kAutoInstallUpdates = 'autoInstallUpdates';
 export const kPageMenuCommands = 'pageMenuCommands';
 export const kPopupWidth = 'popupWidth';
 export const kShowTrailingSpace = 'showTrailingSpace';
 export const kScriptTemplate = 'scriptTemplate';
-export const kUpdateCheckOnly = 'updateCheckOnly';
 export const kUpdateEnabledScriptsOnly = 'updateEnabledScriptsOnly';
 export const kUpdateCron = 'updateCron';
 export const kValueEditor = 'valueEditor';
@@ -47,8 +47,8 @@ export default {
   [BLACKLIST]: FILE_GLOB_ALL,
   [BLACKLIST_NET]: FILE_GLOB_ALL,
   [kPopupWidth]: 320,
-  /** Checking all scripts (scheduled or in the dashboard) only marks those with a new version */
-  [kUpdateCheckOnly]: false,
+  /** When off, checking all scripts (scheduled or in the dashboard) only marks new versions */
+  [kAutoInstallUpdates]: true,
   [kUpdateEnabledScriptsOnly]: true,
   [kGmCookieHttpOnly]: false,
   [kGmDownloadViaApi]: false,

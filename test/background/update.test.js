@@ -2,9 +2,10 @@ import broadcast from '@/background/utils/broadcast';
 import { commands, resolveInit } from '@/background/utils/init';
 import { getScriptById, parseScript } from '@/background/utils/db';
 import { setOption } from '@/background/utils/options';
+import { updatedVersions } from '@/background/utils/session-data';
 import { request } from '@/background/utils/url';
 import '@/background/utils/update';
-import { kUpdateCheckOnly } from '@/common/options-defaults';
+import { kAutoInstallUpdates } from '@/common/options-defaults';
 import { getScriptNewVersion } from '@/common/script';
 
 jest.mock('@/background/utils/broadcast', () => ({
@@ -41,7 +42,6 @@ const makeCode = version => `\
 console.log(${JSON.stringify(version)});
 `;
 const getStoredCode = id => store[`code:${id}`];
-const getStoredNewVersion = id => store[`scr:${id}`].props.newVersion;
 const getDownloads = url => request.mock.calls
   .filter(([callUrl, opts]) => callUrl === url && opts?.method !== 'HEAD');
 /** What the server has */
@@ -66,14 +66,14 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   files = { [URL]: makeCode('1.0'), [LIB]: 'lib 1' };
-  setOption(kUpdateCheckOnly, true);
+  setOption(kAutoInstallUpdates, false);
   setOption('notifyUpdates', false);
   ({ where: { id } } = await parseScript({
     code: files[URL],
     config: { enabled: 1, shouldUpdate: 1 },
-    props: { newVersion: null },
     url: URL,
   }));
+  delete updatedVersions[id];
   files = { [URL]: makeCode('2.0'), [LIB]: 'lib 2' };
   request.mockClear();
   commands.Notification.mockClear();
@@ -81,26 +81,23 @@ beforeEach(async () => {
 });
 
 test('scheduled update installs the new version by default', async () => {
-  setOption(kUpdateCheckOnly, false);
+  setOption(kAutoInstallUpdates, true);
   expect(await commands.CheckUpdate({ auto: true })).toBe(1);
   expect(getStoredCode(id)).toBe(makeCode('2.0'));
-  expect(getStoredNewVersion(id)).toBeUndefined();
+  expect(updatedVersions[id]).toBeUndefined();
 });
 
 test('scheduled check only remembers the new version', async () => {
   const { lastModified, lastUpdated } = getScriptById(id).props;
   expect(await commands.CheckUpdate({ auto: true })).toBe(0);
   expect(getStoredCode(id)).toBe(makeCode('1.0'));
-  expect(getStoredNewVersion(id)).toBe('2.0');
-  expect(getScriptNewVersion(getScriptById(id))).toBe('2.0');
+  expect(updatedVersions[id]).toBe('2.0');
+  expect(getScriptNewVersion(getScriptById(id), updatedVersions[id])).toBe('2.0');
   expect(getScriptById(id).props).toMatchObject({ lastModified, lastUpdated });
   expect(getDownloads(LIB)).toEqual([]);
-  // The dashboard assigns this to its script so the props must be complete
-  expect(broadcast).toHaveBeenLastCalledWith('UpdateScript', {
+  expect(broadcast).toHaveBeenCalledWith('UpdateScript', {
     where: { id },
-    update: expect.objectContaining({
-      props: expect.objectContaining({ id, lastModified, newVersion: '2.0' }),
-    }),
+    update: { $newVersion: '2.0' },
   });
 });
 
@@ -109,11 +106,11 @@ test('the same new version is reported once', async () => {
   await commands.CheckUpdate({ auto: true });
   await commands.CheckUpdate({ auto: true });
   expect(commands.Notification).toHaveBeenCalledTimes(1);
-  expect(getStoredNewVersion(id)).toBe('2.0');
+  expect(updatedVersions[id]).toBe('2.0');
   files[URL] = makeCode('3.0');
   await commands.CheckUpdate({ auto: true });
   expect(commands.Notification).toHaveBeenCalledTimes(2);
-  expect(getStoredNewVersion(id)).toBe('3.0');
+  expect(updatedVersions[id]).toBe('3.0');
 });
 
 test.each([
@@ -123,25 +120,25 @@ test.each([
   await commands.CheckUpdate({ auto: true });
   expect(await commands.CheckUpdate(getOpts())).toBe(1);
   expect(getStoredCode(id)).toBe(makeCode('2.0'));
-  expect(getStoredNewVersion(id)).toBeUndefined();
+  expect(updatedVersions[id]).toBeUndefined();
 });
 
 test('updating during a check installs the new version', async () => {
-  const checking = commands.CheckUpdate({ checkOnly: true });
+  const checking = commands.CheckUpdate({ install: false });
   expect(await commands.CheckUpdate({ ids: [id] })).toBe(1);
   expect(await checking).toBe(0);
   expect(getStoredCode(id)).toBe(makeCode('2.0'));
-  expect(getStoredNewVersion(id)).toBeUndefined();
+  expect(updatedVersions[id]).toBeUndefined();
 });
 
 test('the new version is forgotten when the author withdraws it, but not on errors', async () => {
   await commands.CheckUpdate({ auto: true });
   files = {};
   await commands.CheckUpdate({ auto: true });
-  expect(getStoredNewVersion(id)).toBe('2.0');
+  expect(updatedVersions[id]).toBe('2.0');
   files[URL] = makeCode('1.0');
   setOption('notifyUpdates', true);
   await commands.CheckUpdate({ auto: true });
-  expect(getStoredNewVersion(id)).toBeUndefined();
+  expect(updatedVersions[id]).toBeUndefined();
   expect(commands.Notification).not.toHaveBeenCalled();
 });

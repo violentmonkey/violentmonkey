@@ -5,18 +5,18 @@ import {
 import {
   getMissedCronTime, getNextCronTime, normalizeUpdateCron,
 } from '@/common/cron';
-import { kUpdateCheckOnly, kUpdateCron, kUpdateEnabledScriptsOnly } from '@/common/options-defaults';
+import {
+  kAutoInstallUpdates, kUpdateCron, kUpdateEnabledScriptsOnly,
+} from '@/common/options-defaults';
 import { getScriptName, getScriptUpdateUrl } from '@/common/script';
 import { trueJoin } from '@/common/string';
 import { compareVersion } from '@/common/util';
 import broadcast from './broadcast';
-import {
-  fetchResources, getScriptById, notifyToOpenScripts, parseScript, updateScriptInfo,
-} from './db';
+import { fetchResources, getScriptById, notifyToOpenScripts, parseScript } from './db';
 import { addOwnCommands, init } from './init';
 import { aliveScripts, parseMeta } from './script';
 import { getOption, hookOptions, setOption } from './options';
-import storage from './storage';
+import { updatedVersions } from './session-data';
 import { requestNewer } from './storage-fetch';
 
 const processes = {};
@@ -57,12 +57,12 @@ addOwnCommands({
  * @param {number[]} [_.ids] - when omitted, all scripts are checked
  * @param {boolean} [_.auto] - scheduled auto update
  * @param {boolean} [_.force] - force (ignore checks)
- * @param {boolean} [_.checkOnly] - remember the new version instead of installing it
+ * @param {boolean} [_.install] - when false, new versions are only remembered
  * @return {Promise<number>} number of updated scripts
  */
 async function checkUpdate({
   ids, force, auto,
-  checkOnly = auto && getOption(kUpdateCheckOnly),
+  install = !auto || getOption(kAutoInstallUpdates),
 } = {}) {
   const isAll = auto || !ids;
   const scripts = isAll ? aliveScripts : ids.map(getScriptById).filter(Boolean);
@@ -73,10 +73,11 @@ async function checkUpdate({
     enabledOnly: isAll && getOption(kUpdateEnabledScriptsOnly),
   };
   const opts = {
-    checkOnly,
+    install,
     force,
     [FETCH_OPTS]: {
       ...NO_CACHE,
+      checkOnly: !install,
       [MULTI]: auto ? 'auto' : isAll,
       ...(auto && { updateLastCheck: getOption('lastUpdate') }),
     },
@@ -86,8 +87,8 @@ async function checkUpdate({
     const urls = getScriptUpdateUrl(script, urlOpts);
     return urls
       ? processes[curId]
-        || checkOnly && checks[curId]
-        || ((checkOnly ? checks : processes)[curId] = doCheckUpdate(curId, script, urls, opts))
+        || !install && checks[curId]
+        || ((install ? processes : checks)[curId] = doCheckUpdate(curId, script, urls, opts))
       : force && fetchResources(script, { update: {}, ...opts });
   }).filter(Boolean);
   const results = await Promise.all(jobs);
@@ -116,23 +117,23 @@ async function doCheckUpdate(id, script, urls, opts) {
   let msgErr;
   try {
     // Installing after a running check so that the check won't report the version we install here
-    if (!opts.checkOnly) await checks[id];
+    if (opts.install) await checks[id];
     const { update } = await parseScript({
       id,
       code: await downloadUpdate(script, urls, opts),
       bumpDate: true,
-      props: { newVersion: null },
       update: { [kChecking]: false },
       ...opts,
     });
+    delete updatedVersions[id];
     msgOk = i18n('msgScriptUpdated', [getScriptName(update)]);
     res = true;
   } catch (update) {
-    msgErr = update.error
-      || !update[kChecking] && await fetchResources(script, opts);
-    if (opts.checkOnly && await saveNewVersion(script, update.newVersion)) {
+    if (!opts.install && saveNewVersion(id, update.newVersion)) {
       msgOk = `${getScriptName(script)}: ${update.message}`;
     }
+    msgErr = update.error
+      || !update[kChecking] && await fetchResources(script, opts);
     if (__.DEBUG) console.error(update);
   } finally {
     if (canNotify(script) && (msgOk || msgErr)) {
@@ -142,23 +143,22 @@ async function doCheckUpdate(id, script, urls, opts) {
         err: !!msgErr,
       };
     }
-    delete (opts.checkOnly ? checks : processes)[id];
+    delete (opts.install ? processes : checks)[id];
   }
   return res;
 }
 
 /**
- * @param {VMScript} script
+ * @param {number} id
  * @param {?string} [version] - null = no update, undefined = unknown e.g. a network error
- * @return {Promise<boolean>} true if this version wasn't reported yet
+ * @return {boolean} true if this version wasn't reported yet
  */
-async function saveNewVersion(script, version) {
-  const { id, newVersion } = script.props;
-  // Forgetting the response's ETag, otherwise the next update won't see anything new to install
-  if (version) await storage.mod.remove(getScriptUpdateUrl(script, { all: true }));
-  if (version === undefined || version === (newVersion ?? null)
+function saveNewVersion(id, version) {
+  if (version === undefined || version === (updatedVersions[id] ?? null)
   || !getScriptById(id)/* deleted while checking */) return false;
-  await updateScriptInfo(id, { props: { newVersion: version } });
+  if (version) updatedVersions[id] = version;
+  else delete updatedVersions[id];
+  broadcast('UpdateScript', { where: { id }, update: { $newVersion: version } });
   return !!version;
 }
 
@@ -182,7 +182,7 @@ async function downloadUpdate(script, urls, opts) {
       if (version) update.newVersion = null;
     } else if (!downloadURL) {
       announce(i18n('msgNewVersion'), { [kChecking]: false });
-    } else if (opts.checkOnly) {
+    } else if (!opts.install) {
       announce(i18n('labelNewVersion', version), { [kChecking]: false });
       update.newVersion = version;
     } else if (downloadURL === updateURL && data?.replace(METABLOCK_RE, '').trim()) {

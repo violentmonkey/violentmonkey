@@ -21,10 +21,10 @@
               </template>
             </Dropdown>
             <a class="btn-ghost" tabindex="0" @click="handleActionUpdate(null, $event.target)"
-               v-tooltip.bottom.start="checkOnly ? i18n('buttonUpdateAll') : i18n('updateScriptsAll')">
+               v-tooltip.bottom.start="autoInstall ? i18n('updateScriptsAll') : i18n('buttonUpdateAll')">
               <Icon name="refresh" />
             </a>
-            <a v-if="newVersions.length" class="btn-ghost" tabindex="0"
+            <a v-if="!autoInstall && newVersions.length" class="btn-ghost" tabindex="0"
                @click="handleActionUpdate(newVersions, $event.target)"
                v-tooltip.bottom.start="i18n('updateListedCmd', `${newVersions.length}`)">
               <IconUpdate />
@@ -190,7 +190,7 @@ import hookSetting from '@/common/hook-setting';
 import { keyboardService } from '@/common/keyboard';
 import { sendCmdDirectly } from '@/common/messaging';
 import { route } from '@/common/router';
-import { kUpdateCheckOnly } from '@/common/options-defaults';
+import { kAutoInstallUpdates } from '@/common/options-defaults';
 import { ALL_SITES_TAG } from '@/common/script';
 import { EXTERNAL_LINK_PROPS, showConfirmation, vFocus } from '@/common/ui';
 import Icon from '@/common/ui/icon';
@@ -232,7 +232,7 @@ const NEW_LINKS = [
   [i18n('buttonInstallFromURL'),
     { tabIndex: 0, onclick: handleInstallFromURL }],
 ];
-const checkOnly = ref(false);
+const autoInstall = ref(true);
 const newVersions = computed(() => store.scripts.filter(s => (
   s.$newVersion && s.$canUpdate > 0 && !s.config.removed
 )));
@@ -280,7 +280,7 @@ function onTagSelected({ target }) {
 }
 
 const startWatches = () => disposables.push(
-  hookSetting(kUpdateCheckOnly, val => { checkOnly.value = val; }),
+  hookSetting(kAutoInstallUpdates, val => { autoInstall.value = val; }),
   watch(showRecycle, resetList),
   watch(() => canRenderScripts.value && refList.value && draggableRaw.value,
     dr => toggleDragging(refList.value, moveScript, dr)),

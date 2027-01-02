@@ -201,6 +201,7 @@ let visitedRecentlyInterval;
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { route } from '@/common/router';
+import { trueJoin } from '@/common/string';
 import Dropdown from '@/common/ui/dropdown';
 import { vTooltip } from '@/common/ui/tooltip';
 import Icon from '@/common/ui/icon';
@@ -256,7 +257,8 @@ const description = computed(() => {
 });
 const message = computed(() => {
   const { message: msg, $newVersion: version } = props.script;
-  return msg || version && i18n('labelNewVersion', version);
+  const found = version && i18n('labelNewVersion', version);
+  return [msg, found !== msg && found]::trueJoin('\n');
 });
 const labelEnable = computed(() => {
   return isEnabled.value ? i18n('buttonDisable') : i18n('buttonEnable');
@@ -554,7 +556,7 @@ $removedItemHeight: calc(
     }
   }
   &-message {
-    white-space: nowrap;
+    white-space: pre;
   }
   .visit {
     color: var(--fill-8);

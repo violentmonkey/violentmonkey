@@ -126,10 +126,11 @@ export function getScriptUpdateUrl(script, { all, allowedOnly, enabledOnly } = {
 
 /**
  * @param {VMScript} script
- * @return {string | void} version found by the last check unless it was installed since then
+ * @param {?string} [version] - found by a check that didn't install it
+ * @return {string | void} the version unless it was installed since then
  */
-export function getScriptNewVersion({ meta, props: { newVersion } }) {
-  if (newVersion && compareVersion(meta.version, newVersion) < 0) return newVersion;
+export function getScriptNewVersion({ meta }, version) {
+  if (version && compareVersion(meta.version, version) < 0) return version;
 }
 
 /**

@@ -68,7 +68,7 @@ function initScript(script, sizes, code, showAllSites = filtersShowAllSites.valu
   if (code) $cache.code = code;
   script.$canUpdate = getScriptUpdateUrl(script)
     && (script.config.shouldUpdate ? 1 : -1 /* manual */);
-  script.$newVersion = script.$canUpdate && getScriptNewVersion(script);
+  script.$newVersion = script.$canUpdate && getScriptNewVersion(script, script.$newVersion);
   loadScriptIcon(script, store, true, $cache);
 }
 
@@ -86,7 +86,7 @@ async function requestData(id) {
   const query = makeOptionsDataQuery(route.paths[0], id);
   const data = allData ||
     await sendCmdDirectly('GetData', query, { retry: true });
-  const { [SCRIPTS]: allScripts, sizes, ...auxData } = data;
+  const { [SCRIPTS]: allScripts, sizes, updatedVersions, ...auxData } = data;
   const tags = [];
   const scripts = [];
   const removedScripts = [];
@@ -99,6 +99,7 @@ async function requestData(id) {
     const script = allScripts[i];
     const scriptId = script.props.id;
     if (!id || id === scriptId) {
+      script.$newVersion = updatedVersions?.[scriptId];
       initScript(script, sizes[i], '', showAllSites);
       if (id) res = script; else getScriptTags(script, tags);
       (script.config.removed ? removedScripts : scripts).push(script);

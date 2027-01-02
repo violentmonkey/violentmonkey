@@ -2,7 +2,7 @@ import { i18n } from '@/common';
 import { INCOGNITO, ROUTE_NEW_SCRIPT, TAB_RECYCLE, TAB_SCRIPTS } from '@/common/consts';
 import { sendCmdDirectly } from '@/common/messaging';
 import options from '@/common/options';
-import { kUpdateCheckOnly } from '@/common/options-defaults';
+import { kAutoInstallUpdates } from '@/common/options-defaults';
 import { lastHash, setRoute } from '@/common/router';
 import { trueJoin } from '@/common/string';
 import { showConfirmation, showErrorMessage } from '@/common/ui';
@@ -197,7 +197,7 @@ export async function handleActionUpdate(what, el) {
     ids: ensureArray(what).map(s => s.props.id),
     force: what.force,
   } : {
-    checkOnly: options.get(kUpdateCheckOnly),
+    install: options.get(kAutoInstallUpdates),
   });
   el?.remove('rotate');
 }
