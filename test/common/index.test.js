@@ -71,6 +71,11 @@ test('compareVersion', () => {
   expect(compareVersion('1.2.1', '1.2')).toEqual(1);
   expect(compareVersion('1.1.9', '1.2')).toEqual(-1);
   expect(compareVersion('1.10', '1.9')).toEqual(1);
+  expect(compareVersion('v1.5', 'v2.0')).toEqual(-1);
+  expect(compareVersion('V2', 'v1')).toEqual(1);
+  expect(compareVersion('v1.2.3', '1.2.3')).toEqual(0);
+  expect(compareVersion('v1.0.0-beta', 'v1.0.0')).toEqual(-1);
+  expect(compareVersion('1.0', undefined)).toEqual(1);
   expect([
     '1.2.3',
     '1.2.3-alpha',
