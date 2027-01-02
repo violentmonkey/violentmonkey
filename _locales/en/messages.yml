@@ -180,7 +180,6 @@ buttonUpdate:
 buttonUpdateAll:
   description: Check all scripts for updates.
   message: Check all for updates
-  touched: false
 buttonVacuum:
   description: Button to vacuum extension data.
   message: Vacuum database
@@ -480,6 +479,10 @@ labelAllowUpdate:
 labelAuthor:
   description: Label of author shown in the details of a script.
   message: 'Author: '
+labelAutoInstallUpdates:
+  description: >-
+    Sub-option for checking script updates, begins with a lowercase letter.
+  message: install automatically
 labelAutoReloadCurrentTab:
   description: Option to reload current tab after a script is switched on or off from menu.
   message: Reload current tab after switching on/off a script from menu
@@ -770,6 +773,9 @@ labelMcpUnreachable:
 labelName:
   description: Label of script name.
   message: 'Name:'
+labelNewVersion:
+  description: Shown for a script with an available update. $1 is the new version.
+  message: 'New version: $1'
 labelNoFrames:
   description: Label of script @noframes properties in custom meta data.
   message: 'Run in frames: '

@@ -25,7 +25,9 @@ import {
 import { installedOver, NEW_INSTALL } from './on-installed';
 import { permissionDownloads } from './permissions';
 import { initOptions, kVersion, setOption } from './options';
-import sessionData, { isNewSession, scriptSizes, setScriptSizes } from './session-data';
+import sessionData, {
+  isNewSession, scriptSizes, setScriptSizes, updatedVersions,
+} from './session-data';
 import storage, {
   S_CACHE, S_CODE, S_REQUIRE, S_SCRIPT, S_VALUE,
   S_CACHE_PRE, S_CODE_PRE, S_MOD_PRE, S_REQUIRE_PRE, S_SCRIPT_PRE, S_VALUE_PRE,
@@ -497,6 +499,7 @@ export async function getData({ id, ids, num, sync }) {
     scripts.forEach(inferScriptProps);
     // Sizes are matched to scripts by index, so they have to come from the same list
     res.sizes = scripts.map(getScriptSize);
+    res.updatedVersions = { ...updatedVersions };
     if (scripts.length) res.cache = await getIconCache(scripts);
   }
   res[kDownloads] = permissionDownloads;

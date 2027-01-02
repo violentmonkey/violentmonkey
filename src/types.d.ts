@@ -293,6 +293,8 @@ declare interface UIScriptCache {
 declare interface UIScript extends VMScript {
   $cache: Partial<UIScriptCache>;
   $canUpdate: 1 | -1 | void;
+  /** Version of the available update that isn't installed yet */
+  $newVersion?: string;
   safeIcon: string | null;
   noIcon: '' | null;
 }

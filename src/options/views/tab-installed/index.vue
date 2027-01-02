@@ -25,8 +25,13 @@
               <IconImport class="icon" />
             </a>
             <a class="btn-ghost" tabindex="0" @click="handleActionUpdate(null, $event.target)"
-               v-tooltip.bottom.start="i18n('updateScriptsAll')">
+               v-tooltip.bottom.start="autoInstall ? i18n('updateScriptsAll') : i18n('buttonUpdateAll')">
               <Icon name="refresh" />
+            </a>
+            <a v-if="!autoInstall && newVersions.length" class="btn-ghost" tabindex="0"
+               @click="handleActionUpdate(newVersions, $event.target)"
+               v-tooltip.bottom.start="i18n('updateListedCmd', `${newVersions.length}`)">
+              <IconUpdate />
             </a>
           </div>
           <div v-if="filteredScripts.length || state.batchAction.undo" class="btn-group filtered">
@@ -182,7 +187,7 @@ let initialized;
 </script>
 
 <script setup>
-import { nextTick, onActivated, onDeactivated, watch, watchEffect } from 'vue';
+import { computed, nextTick, onActivated, onDeactivated, ref, watch, watchEffect } from 'vue';
 import Dropdown from '@/common/ui/dropdown';
 import { vTooltip } from '@/common/ui/tooltip';
 import { i18n, debounce } from '@/common';
@@ -191,11 +196,13 @@ import hookSetting from '@/common/hook-setting';
 import { keyboardService } from '@/common/keyboard';
 import { sendCmdDirectly } from '@/common/messaging';
 import { route } from '@/common/router';
+import { kAutoInstallUpdates } from '@/common/options-defaults';
 import { ALL_SITES_TAG } from '@/common/script';
 import { EXTERNAL_LINK_PROPS, showConfirmation, vFocus } from '@/common/ui';
 import Icon from '@/common/ui/icon';
 import IconImport from '~icons/ri/upload-2-fill';
 import IconSort from '~icons/mdi/sort-ascending';
+import IconUpdate from '~icons/mdi/download';
 import SettingCheck from '@/common/ui/setting-check';
 import { onMediaWidth, NARROW_WIDTH, customCssText } from '@/common/ui/style';
 import ScriptSortModes from '@/common/ui/script-sort-modes';
@@ -234,6 +241,10 @@ const NEW_LINKS = [
   [i18n('buttonInstallFromURL'),
     { tabIndex: 0, onclick: handleInstallFromURL }],
 ];
+const autoInstall = ref(true);
+const newVersions = computed(() => store.scripts.filter(s => (
+  s.$newVersion && s.$canUpdate > 0 && !s.config.removed
+)));
 const columnsForTableMode = [];
 const columnsForCardsMode = [];
 const disposables = [];
@@ -277,6 +288,7 @@ function onTagSelected({ target }) {
 }
 
 const startWatches = () => disposables.push(
+  hookSetting(kAutoInstallUpdates, val => { autoInstall.value = val; }),
   watch(showRecycle, resetList),
   watch(() => canRenderScripts.value && refList.value && draggableRaw.value,
     dr => toggleDragging(refList.value, moveScript, dr)),

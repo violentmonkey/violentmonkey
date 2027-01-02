@@ -55,7 +55,9 @@ export async function requestNewer(url, opts) {
   }
   let multi, modOld, modDate;
   const isLocal = !isRemote(url);
-  if (!isLocal && opts && (multi = opts[MULTI])
+  // A check that doesn't install must not use or remember the response's ETag
+  const checkOnly = opts?.checkOnly;
+  if (!isLocal && !checkOnly && opts && (multi = opts[MULTI])
   && isObject(modOld = await storage.mod.getOne(url))) {
     [modOld, modDate] = modOld;
   }
@@ -78,8 +80,10 @@ export async function requestNewer(url, opts) {
         return;
       }
       if (get) {
-        if (mod) storage.mod.setOne(url, [mod, Date.now()]);
-        else if (modOld) storage.mod.remove(url);
+        if (!checkOnly) {
+          if (mod) storage.mod.setOne(url, [mod, Date.now()]);
+          else if (modOld) storage.mod.remove(url);
+        }
         return req;
       }
     }
