@@ -80,7 +80,7 @@
       <code v-text="store.blacklisted" v-if="store.blacklisted" class="ellipsis inline-block"/>
     </div>
     <div
-      v-for="{ name, list, title, totals } in injectionScopes"
+      v-for="{ name, list, title, totals, syntax } in injectionScopes"
       class="menu menu-scripts flex flex-col"
       :class="{
         expand: activeMenu === name,
@@ -94,8 +94,7 @@
         @click="toggleMenu(name)">
         <icon name="arrow" class="icon-collapse"></icon>
         <div class="flex-auto" :data-totals="totals">
-          <sup class="syntax" v-if="activeMenu !== name && list.some(item => item.syntax)"
-               v-text="i18n('msgSyntaxError')"/>
+          <sup class="syntax" v-if="syntax && activeMenu !== name" v-text="i18n('msgSyntaxError')"/>
           <span v-text="title"/>
         </div>
       </div>
@@ -369,6 +368,7 @@ function makeInjectionScopes() {
   for (const [listRaw, name, title, enabledState] of scopes) {
     let numEnabled = 0;
     let numTotal = 0;
+    let syntax = false;
     let list = /**@type{UIScriptPopup[]}*/ listRaw;
     if (enabledState != null || hideDisabled) {
       list = list.filter(({ config: { enabled } }) => (
@@ -380,6 +380,7 @@ function makeInjectionScopes() {
       numEnabled = numTotal = list.length;
     }
     for (const script of list) {
+      syntax ||= script.syntax;
       if (groupRunAt) {
         script[RUN_AT] = RUN_AT_ORDER.indexOf(getScriptRunAt(script));
       }
@@ -404,6 +405,7 @@ function makeInjectionScopes() {
       totals: numEnabled < numTotal
         ? `${numEnabled} / ${numTotal}`
         : `${numTotal}`,
+      syntax,
     };
   }
   scopes.length = numScopes;
