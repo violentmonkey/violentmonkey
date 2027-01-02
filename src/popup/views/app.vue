@@ -93,7 +93,11 @@
         :tabIndex
         @click="toggleMenu(name)">
         <icon name="arrow" class="icon-collapse"></icon>
-        <div class="flex-auto" v-text="title" :data-totals="totals" />
+        <div class="flex-auto" :data-totals="totals">
+          <sup class="syntax" v-if="activeMenu !== name && list.some(item => item.syntax)"
+               v-text="i18n('msgSyntaxError')"/>
+          <span v-text="title"/>
+        </div>
       </div>
       <div class="submenu">
         <div
