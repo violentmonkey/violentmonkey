@@ -1,5 +1,6 @@
-import { isEmpty, keepAlive, makePause } from '@/common';
+import { isEmpty, makePause } from '@/common';
 import { VALUES } from '@/common/consts';
+import { keepAlive } from '@/common/keep-alive';
 import { sendTabCmd } from '@/common/messaging';
 import { forEachEntry, forEachValue } from '@/common/object';
 import { isGmStorageGranted } from '@/common/script';
@@ -104,7 +105,7 @@ export async function addValueOpener(injectedScripts, tabId, frameId) {
       : script[VALUES];
     if (values) {
       ((openers[id] ||= {})[tabId] ||= {})[frameId] = { ...values };
-      if (__.MV3) keepers[tabId] ||= keepAlive();
+      if (__.MV3) keepers[tabId] ||= keepAlive('values');
     } else delete openers[id];
   }
 }

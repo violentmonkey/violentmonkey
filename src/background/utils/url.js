@@ -1,8 +1,9 @@
 import {
-  isCdnUrlRe, isDataUri, isRemote, keepAlive, makePause, noop, promiseResolvers, tryUrl,
+  isCdnUrlRe, isDataUri, isRemote, makePause, noop, promiseResolvers, tryUrl,
 } from '@/common';
 import { NO_CACHE, VM_HOME } from '@/common/consts';
 import { extensionOrigin, extensionRoot } from '@/common/consts-ext';
+import { keepAlive } from '@/common/keep-alive';
 import limitConcurrency from '@/common/limit-concurrency';
 import { makeRaw } from '@/common/string';
 import { addOwnCommands } from './init';
@@ -65,7 +66,7 @@ export async function request(url, options = {}) {
   const urlNoAuth = auth ? scheme + hostname + urlTail : url;
   const loadMethod = binaryTypes[responseType]
     || (responseType === 'json' ? responseType : 'text');
-  const keeper = __.MV3 && keepAlive();
+  const keeper = __.MV3 && keepAlive('fetch');
   const errCheck = __.MV3 && url.startsWith('https') && (info => {
     if (info.tabId === -1 && info.initiator === extensionOrigin) {
       errCheckLock.resolve(info.error);

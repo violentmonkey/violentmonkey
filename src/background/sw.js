@@ -1,3 +1,4 @@
+import './utils/why-alive'; // must be first
 import { registerInjector } from '@/common/browser-scripts-api';
 import {
   BGDATA, kAlarmRemove, kAlarmSync, kAlarmUpdate, kNotifications, pgOptions, pgPopup,

@@ -1,4 +1,4 @@
-import { debounce, keepAlive, noop } from '@/common';
+import { debounce, noop } from '@/common';
 import { TIMEOUT_HOUR } from '@/common/consts';
 import {
   SYNC_MERGE,
@@ -6,6 +6,7 @@ import {
   SYNC_PUSH,
   USER_CONFIG,
 } from '@/common/consts-sync';
+import { keepAlive } from '@/common/keep-alive';
 import { forEachEntry, normalizeKeys, objectSet } from '@/common/object';
 import { getScriptData, parseScriptData, serializeScriptData } from './script-format';
 import { getItemFilename, getURI } from './remote-name';
@@ -346,7 +347,7 @@ export function createSyncService({
         progress.finished += 1;
         onStateChange();
       });
-      if (__.MV3) keepAlive(chain);
+      if (__.MV3) keepAlive('sync', chain);
       return result;
     };
   }

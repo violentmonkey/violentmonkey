@@ -1,8 +1,9 @@
 import { CloseCode, ErrorCode, createClient, ToolCallError } from '@violentmonkey/mcp-client';
 import browser from '@/common/browser';
-import { getTab, i18n, keepAlive, tryUrl } from '@/common';
+import { getTab, i18n, tryUrl } from '@/common';
 import { VM_HOME } from '@/common/consts';
 import { extensionOptionsPage } from '@/common/consts-ext';
+import { ALIVE_CAUSES, keepAlive } from '@/common/keep-alive';
 import { kMcpHideTabTitle, kMcpTabUrl } from '@/common/options-defaults';
 import { getScriptRunAt } from '@/common/script';
 import { getScriptById, parseScript, removeScripts, updateScriptInfo } from './db';
@@ -53,7 +54,7 @@ const getState = () => ({
 const notifyState = () => broadcast('McpState', getState());
 
 // Incognito shares the storage and would keep replacing the regular connection
-if (!inIncognitoContext) {
+if (!inIncognitoContext && (!__.MV3 || ALIVE_CAUSES.mcpConnection)) {
   (async () => {
     if (init) await init;
     const { port, pairingKey } = await storage.base.getOne(STORAGE_KEY) || {};
@@ -269,7 +270,7 @@ function registerTools(c) {
     const call = beginCall(tabId, opts);
     if (call.isNew) {
       // With wait=false nothing else may keep the worker alive until the call settles.
-      if (__.MV3) keepAlive(call.promise);
+      if (__.MV3) keepAlive('mcpCall', call.promise);
       // Do not await transport delivery: the call timeout also covers a missing receiver.
       Promise.resolve().then(() => browser.tabs.sendMessage(tabId, { cmd: 'McpCall', data: call.message }, {
         frameId: call.result.frameId,

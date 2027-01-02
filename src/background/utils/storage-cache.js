@@ -1,4 +1,5 @@
-import { ignoreChromeErrors, isEmpty, keepAlive } from '@/common';
+import { ignoreChromeErrors, isEmpty } from '@/common';
+import { keepAlive } from '@/common/keep-alive';
 import initCache from '@/common/cache';
 import { cmdUndoImport, INFERRED, WATCH_STORAGE } from '@/common/consts';
 import { deepCopy, deepCopyDiff, deepSize, forEachEntry } from '@/common/object';
@@ -181,7 +182,7 @@ onRuntimeConnect[cmdUndoImport] = (arg, port) => {
 onRuntimeConnect[WATCH_STORAGE] = (arg, port) => {
   const { id, cfg, tabId } = JSON.parse(arg);
   const fn = id ? watchers[id] : port.postMessage.bind(port);
-  const resolve = __.MV3 && keepAlive();
+  const resolve = __.MV3 && keepAlive('watchStorage');
   watchStorage(fn, cfg);
   port.onDisconnect.addListener(() => {
     clearValueOpener(tabId);
@@ -285,7 +286,7 @@ function notifyWatchers(toFlush, toRemove) {
 async function undoImport(port) {
   let drop;
   let old;
-  const resolve = __.MV3 && keepAlive();
+  const resolve = __.MV3 && keepAlive('undoImport');
   port.onDisconnect.addListener(() => {
     ignoreChromeErrors();
     drop = true;

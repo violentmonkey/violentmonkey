@@ -4,6 +4,7 @@ import browser from './browser';
 import { memoize } from '@/common/util';
 import { U8_fromBase64 } from '@/common/consts';
 import { ICON_PREFIX } from '@/common/consts-ext';
+import { keepAlive } from '@/common/keep-alive';
 
 /** @type {typeof browser.windows} */
 export let browserWindows;
@@ -109,12 +110,6 @@ export const tryDecodeURI = (url, isComponent) => {
   }
 };
 
-/** @type {Set<Promise>} */
-const alivePromises = (__.DEV || __.DEBUG) && __.SW && (global.alivePromises = new Set());
-
-let keepAliveTimer;
-let keepAliveCount = 0;
-
 export function initHooks() {
   const hooks = new Set();
   return {
@@ -203,43 +198,6 @@ export function isEmpty(obj) {
 
 /**
  * @template T
- * @param {T} [promise]
- * @return {T | ((v?: any) => void)} original promise or a new promise's resolver
- */
-export function keepAlive(promise) {
-  // DEV-only workaround for MV2: exiting early because this function is included in DEV build,
-  // but Firefox<78 can't load the script due to (?<= in regex below.
-  if (!__.MV3) return;
-  let res = promise;
-  if (!res) ({ promise, resolve: res } = promiseResolvers());
-  keepAliveTimer ||= setInterval(chrome.runtime.getPlatformInfo, 25e3);
-  keepAliveCount++;
-  if (__.DEV || __.DEBUG) {
-    alivePromises.add(promise);
-    promise.trace = new Error().stack.match(/(?<=^\s*at )\S+/gm).join(' < ');
-    if (__.DEBUG) console.trace('%ckeepAlive +1 (%d):',
-      'color:green', alivePromises.size, promise);
-    promise.finally(() => {
-      onKeepAliveSettled();
-      alivePromises.delete(promise);
-      if (__.DEBUG) console.trace('%ckeepAlive -1 (%d): %o',
-        `color:${keepAliveCount ? 'blue' : 'red'}`, keepAliveCount, promise);
-    });
-  } else {
-    promise.finally(onKeepAliveSettled);
-  }
-  return res;
-}
-
-function onKeepAliveSettled() {
-  if (!--keepAliveCount) {
-    clearInterval(keepAliveTimer);
-    keepAliveTimer = 0;
-  }
-}
-
-/**
- * @template T
  * @param {number} [ms]
  * @param {T} [arg] - resolved value of the Promise
  * @return {Promise<T>}
@@ -248,5 +206,5 @@ export function makePause(ms, arg) {
   const res = ms < 0
     ? Promise.resolve(arg)
     : new Promise(resolve => setTimeout(resolve, ms, arg));
-  return __.SW && ms > 0 ? keepAlive(res) : res;
+  return __.SW && ms > 0 ? keepAlive('pause', res) : res;
 }
