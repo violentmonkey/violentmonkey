@@ -2,9 +2,7 @@ import { i18n } from '@/common';
 import {
   __CODE, FETCH_OPTS, kAlarmUpdate, METABLOCK_RE, MULTI, NO_CACHE, TIMEOUT_MAX,
 } from '@/common/consts';
-import {
-  getMissedCronTime, getNextCronTime, normalizeUpdateCron,
-} from '@/common/cron';
+import { normalizeUpdateCron } from '@/common/cron';
 import { kUpdateCron, kUpdateEnabledScriptsOnly } from '@/common/options-defaults';
 import { getScriptName, getScriptUpdateUrl } from '@/common/script';
 import { trueJoin } from '@/common/string';
@@ -15,6 +13,7 @@ import { addOwnCommands, init } from './init';
 import { aliveScripts, parseMeta } from './script';
 import { getOption, hookOptions, setOption } from './options';
 import { requestNewer } from './storage-fetch';
+import { decide } from './update-scheduler';
 
 const processes = {};
 const FAST_CHECK = {
@@ -23,7 +22,6 @@ const FAST_CHECK = {
   headers: { Accept: 'text/x-userscript-meta,*/*' },
 };
 const kChecking = 'checking';
-const UPDATE_START_DELAY = 20e3;
 let autoUpdateTimer;
 let scheduledAt;
 let lastSchedule = '';
@@ -185,11 +183,12 @@ function canNotify(script) {
     : script.config.notifyUpdates ?? allowed;
 }
 
-export function autoUpdate(runNow = false, forceRun = false) {
+/** @param {'start' | 'alarm'} [event] */
+export function autoUpdate(event = 'start') {
   autoUpdateTask = autoUpdateTask
     .then(async () => {
       if (init) await init;
-      return runNow ? runScheduledUpdate(forceRun) : scheduleAutoUpdate();
+      return handleUpdateEvent(event);
     })
     .catch(err => {
       if (__.DEBUG) console.error('update scheduler', err);
@@ -197,68 +196,47 @@ export function autoUpdate(runNow = false, forceRun = false) {
   return autoUpdateTask;
 }
 
-async function runScheduledUpdate(forceRun) {
-  const expression = getUpdateSchedule();
-  if (!expression) return;
-  // A stale or duplicated alarm reschedules instead of re-checking, but only
-  // when there is a previous check time to compare against.
-  const lastUpdate = getOption('lastUpdate');
-  if (lastUpdate && !getMissedCronTime(expression, lastUpdate)) {
-    await scheduleAutoUpdate(true);
+async function handleUpdateEvent(event) {
+  const cron = getUpdateSchedule();
+  const { check, wakeAt } = decide(event, {
+    cron,
+    lastUpdate: getOption('lastUpdate'),
+    now: Date.now(),
+    scheduledAt,
+  });
+  if (check) {
+    if (__.DEBUG) console.info('update check started', cron);
+    try {
+      await checkUpdate({ auto: true });
+    } finally {
+      await handleUpdateEvent('checked');
+    }
     return;
   }
-  if (!forceRun && scheduledAt != null && Date.now() + 1000 < scheduledAt) {
-    await scheduleAutoUpdate();
-    return;
-  }
-  scheduledAt = null;
-  if (__.DEBUG) console.info('update check started', expression);
-  try {
-    await checkUpdate({ auto: true });
-  } finally {
-    await scheduleAutoUpdate(true);
-  }
-}
-
-async function scheduleAutoUpdate(skipCurrent = false) {
   await clearAutoUpdate();
-  const expression = getUpdateSchedule();
-  if (!expression) return;
-  const now = Date.now();
-  const next = getNextCronTime(expression, now, !skipCurrent);
-  if (next == null) {
-    if (__.DEBUG) console.error('update schedule has no future occurrence', expression);
+  if (!wakeAt) {
+    if (__.DEBUG && cron) console.error('update schedule has no future occurrence', cron);
     return;
   }
-  // An occurrence that elapsed while the browser was off or asleep is caught
-  // up right after startup, rather than being skipped for a whole period.
-  const missed = skipCurrent
-    ? null
-    : getMissedCronTime(expression, getOption('lastUpdate'), now);
-  const target = missed != null ? now + UPDATE_START_DELAY : next;
-  scheduledAt = target;
   if (__.MV3) {
-    await chrome.alarms.create(kAlarmUpdate, { when: target });
+    await chrome.alarms.create(kAlarmUpdate, { when: wakeAt });
   } else {
+    scheduledAt = wakeAt; // the timer may fire earlier due to TIMEOUT_MAX
     autoUpdateTimer = setTimeout(
-      () => autoUpdate(true),
-      Math.min(TIMEOUT_MAX, target - Date.now()),
+      () => autoUpdate('alarm'),
+      Math.min(TIMEOUT_MAX, wakeAt - Date.now()),
     );
   }
-  if (__.DEBUG) console.info('update scheduled', {
-    expression,
-    next: new Date(target).toISOString(),
-    ...(missed != null && { missed: new Date(missed).toISOString() }),
-  });
+  if (__.DEBUG) console.info('update scheduled', { cron, next: new Date(wakeAt).toISOString() });
 }
 
 async function clearAutoUpdate() {
-  scheduledAt = null;
   if (__.MV3) {
     await chrome.alarms.clear(kAlarmUpdate);
   } else {
     clearTimeout(autoUpdateTimer);
     autoUpdateTimer = 0;
+    scheduledAt = null;
   }
 }
 
