@@ -142,8 +142,6 @@ if (__.MV3) {
   // a page changes its title, which some sites do every second.
   const { webNavigation } = chrome;
   webNavigation.onCompleted.addListener(info => onNavigated(info, 'complete'));
-  webNavigation.onHistoryStateUpdated.addListener(info => onNavigated(info));
-  webNavigation.onReferenceFragmentUpdated.addListener(info => onNavigated(info));
   webNavigation.onErrorOccurred.addListener(async info => {
     const tab = isActiveTop(info) && await getTab(info.tabId);
     // When aborted by another navigation there'll be a separate event for it

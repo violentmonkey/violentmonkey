@@ -59,7 +59,7 @@ const API_EVENTS = {
 };
 /** Chrome leaks empty dynamic registrations, https://crbug.com/526929792
  * @see ALIVE_CAUSES.allTabsXhr */
-const CHROME_REG_LEAK_BUG = __.MV3 && CHROME >= 146;
+const CHROME_REG_LEAK_BUG = __.MV3 && CHROME >= 146 && CHROME < 152;
 
 /** @param {chrome.webRequest.WebRequestDetails} details */
 function onHeadersReceived({ fromCache, [kResponseHeaders]: headers, requestId, tabId, url }) {
