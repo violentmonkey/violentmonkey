@@ -1,4 +1,5 @@
 import browser from '@/common/browser';
+import { DNR, xhrRules } from '@/background/utils/dnr';
 import { commands } from '@/background/utils/init';
 import {
   kRequestHeaders, requests, toggleHeaderInjector, verify,
@@ -552,4 +553,81 @@ test.each([
     { name: 'Accept', value: '*/*' },
     { name: 'Cookie', value: 'manual=1' },
   ]);
+});
+
+describe('MV3 DNR cookie rules', () => {
+  beforeEach(() => {
+    global.IS_FIREFOX = false;
+    __.MV3 = true;
+    DNR.updateSessionRules = jest.fn(async () => {});
+  });
+
+  afterEach(() => {
+    delete __.MV3;
+    delete DNR.updateSessionRules;
+    for (const k of Object.keys(xhrRules)) delete xhrRules[k];
+  });
+
+  async function runMv3(overrides) {
+    await commands.HttpRequest(makeHttpOpts(overrides), makeSrc());
+    return DNR.updateSessionRules.mock.calls[0][0].addRules[0].action;
+  }
+
+  test('anonymous without Cookie removes Cookie and Set-Cookie', async () => {
+    const action = await runMv3({ anonymous: true });
+    expect(action[kRequestHeaders]).toEqual([
+      { header: kCookie, operation: 'remove', value: undefined },
+      { header: 'origin', operation: 'remove', value: undefined },
+    ]);
+    expect(action[kResponseHeaders]).toEqual([
+      { header: 'set-cookie', operation: 'remove', value: undefined },
+    ]);
+  });
+
+  test('anonymous with custom Cookie sets it cleanly instead of append + remove', async () => {
+    const action = await runMv3({
+      anonymous: true,
+      headers: { Cookie: 'from_script=1' },
+    });
+    expect(action[kRequestHeaders]).toEqual([
+      { header: 'Cookie', operation: 'set', value: 'from_script=1' },
+      { header: 'origin', operation: 'remove', value: undefined },
+    ]);
+    expect(action[kResponseHeaders]).toEqual([
+      { header: 'set-cookie', operation: 'remove', value: undefined },
+    ]);
+  });
+
+  test('anonymous with duplicate Cookie keys keeps the last one as set', async () => {
+    const action = await runMv3({
+      anonymous: true,
+      headers: { Cookie: 'a=1', cookie: 'b=2' },
+    });
+    expect(action[kRequestHeaders]).toEqual([
+      { header: 'cookie', operation: 'set', value: 'b=2' },
+      { header: 'origin', operation: 'remove', value: undefined },
+    ]);
+  });
+
+  test('anonymous with nullish Cookie falls back to remove', async () => {
+    const action = await runMv3({
+      anonymous: true,
+      headers: { Cookie: undefined },
+    });
+    expect(action[kRequestHeaders]).toEqual([
+      { header: kCookie, operation: 'remove', value: undefined },
+      { header: 'origin', operation: 'remove', value: undefined },
+    ]);
+  });
+
+  test('non-anonymous with custom Cookie keeps append operation', async () => {
+    const action = await runMv3({
+      anonymous: false,
+      headers: { Cookie: 'extra=1' },
+    });
+    expect(action[kRequestHeaders]).toEqual([
+      { header: 'Cookie', operation: 'append', value: 'extra=1' },
+      { header: 'origin', operation: 'remove', value: undefined },
+    ]);
+  });
 });
